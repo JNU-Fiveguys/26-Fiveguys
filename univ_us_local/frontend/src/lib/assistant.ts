@@ -16,7 +16,7 @@ export type LlmSettings = {
   local: boolean;
   materialsConsent: boolean;
 };
-export type SourceCard = { title: string; section: string; dept: string; verifiedAt: string; sourceUrl: string; stale: boolean; text: string };
+export type SourceCard = { title: string; section: string; dept: string; publisher?: string; verifiedAt: string; sourceUrl: string; stale: boolean; text: string };
 export type MaterialCard = { title: string; page: number; course: string; text: string; href: string };
 export type LinkCard = { label: string; href: string };
 export type Pending = { id: string; tool: string; args: { title: string; at: string }; preview: string; expiresAt: string };

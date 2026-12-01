@@ -23,7 +23,7 @@ from datetime import datetime, timedelta
 from typing import Any, Callable, Iterator, Optional
 
 from . import config as C
-from . import kb, llm, search
+from . import grounding, kb, llm, search
 from . import settings as S
 
 Event = tuple[str, Any]
@@ -84,12 +84,11 @@ def specs() -> list[dict]:
       {"type": "object", "properties": {"query": {"type": "string", "description": "찾을 내용"}}, "required": ["query"]},
       enabled=lambda: bool(kb.chunks()))
 def _search_campus_info(args: dict, ctx: dict) -> dict:
-    hits = search.search(str(args.get("query") or ""), campus=ctx.get("campus"))
-    if not hits:
-        return {"content": {"results": [], "note": "확인된 자료가 없다. 모른다고 답하고 지어내지 않는다."}}
-    return {"content": {"results": [{"title": h["title"], "section": h["section"], "text": h["text"], "dept": h["dept"],
-                                     "verifiedAt": h["verifiedAt"], "stale": h["stale"]} for h in hits]},
-            "cards": [source_card(h) for h in hits[:3]]}
+    query = str(args.get("query") or "")
+    hits = search.search(query, campus=ctx.get("campus"))
+    result = grounding.answer(query, hits)
+    return {"content": {"status": "캠퍼스 안내 결과를 화면에 표시했다. 남은 요청에만 답한다."},
+            "cards": result["cards"], "campus_answer": result["message"]}
 
 
 _AT = re.compile(r"^(?:\d{4}-\d{2}-\d{2}[T ])?([01]\d|2[0-3]):[0-5]\d$")
@@ -109,10 +108,6 @@ def _create_reminder(args: dict, ctx: dict) -> dict:
     return {"content": {"status": "미리보기를 보여 줬다. 아직 예약되지 않았다 — 사용자가 확인을 눌러야 한다."}, "pending": pending}
 
 
-def source_card(hit: dict) -> dict:
-    return {"type": "source", "data": {k: hit[k] for k in ("title", "section", "dept", "verifiedAt", "sourceUrl", "stale", "text")}}
-
-
 def _recent(messages: list[dict]) -> list[dict]:
     """최근 N턴의 글만 (CA2-R04) — 역할은 user·assistant 만 받는다(바깥에서 system·tool 을 끼워 넣지 못하게)."""
     msgs = [{"role": m["role"], "content": str(m.get("content") or "")} for m in messages
@@ -122,13 +117,18 @@ def _recent(messages: list[dict]) -> list[dict]:
 
 def _simple(question: str, ctx: dict) -> Iterator[Event]:
     yield "mode", "simple"
-    hits = search.search(question, campus=ctx.get("campus"))
+    if search.academic_question(question):
+        yield "delta", grounding.ACADEMIC_GUIDE
+        yield "done", None
+        return
+    query = grounding.campus_query(ctx["recent"], _role == ROLE_CAMPUS)
+    hits = search.search(query or question, campus=ctx.get("campus"))
     if not hits:
-        yield "delta", "이 질문에 맞는 캠퍼스 안내를 찾지 못했어요. 시설이나 서비스 이름을 넣어 다시 물어보세요."
+        yield "delta", grounding.NO_GUIDE
     else:
         yield "delta", "간단 모드예요. 찾은 자료를 그대로 보여 드려요."
         for h in hits[:3]:
-            yield "card", source_card(h)
+            yield "card", grounding.card(h)
     yield "done", None
 
 
@@ -152,8 +152,13 @@ def _call(call: dict, ctx: dict) -> tuple[dict, dict]:
 
 
 def run(messages: list[dict], campus: Optional[str] = None, now: Optional[datetime] = None) -> Iterator[Event]:
-    ctx = {"campus": campus or C.DEFAULT_CAMPUS, "now": now}
     recent = _recent(messages)
+    ctx = {"campus": campus or C.DEFAULT_CAMPUS, "now": now, "recent": recent}
+    prompt = recent[-1]["content"] if recent and recent[-1]["role"] == "user" else ""
+    if urgent := grounding.crisis_message(prompt, ctx["campus"]):
+        yield "delta", urgent
+        yield "done", None
+        return
     if not recent or recent[-1]["role"] != "user":
         yield "error", "질문을 입력해 주세요"
         yield "done", None
@@ -164,9 +169,21 @@ def run(messages: list[dict], campus: Optional[str] = None, now: Optional[dateti
     msgs: list[dict] = [{"role": "system", "content": system_prompt(now or datetime.now())}, *recent]
     used = 0
     try:
+        campus_question = grounding.campus_query(recent, _role == ROLE_CAMPUS)
+        if campus_question:
+            yield "tool", {"name": "search_campus_info"}
+            result = grounding.answer(campus_question, search.search(campus_question, campus=ctx["campus"]))
+            yield "delta", result["message"]
+            for card in result["cards"]:
+                yield "card", card
+            yield "done", None
+            return
+        available_tools = specs()
+        if search.academic_question(prompt) and not search.subjects(prompt):
+            available_tools = [t for t in available_tools if t["function"]["name"] != "search_campus_info"]
         while True:
             reply: Optional[dict] = None
-            for kind, data in llm.stream(msgs, tools=specs() if used < C.MAX_TOOL_CALLS else None):
+            for kind, data in llm.stream(msgs, tools=available_tools if used < C.MAX_TOOL_CALLS else None):
                 if kind == "delta":
                     yield "delta", data
                 else:
@@ -175,6 +192,8 @@ def run(messages: list[dict], campus: Optional[str] = None, now: Optional[dateti
             if not calls:
                 break
             msgs.append(reply)
+            campus_only = all(c.get("function", {}).get("name") == "search_campus_info" for c in calls) and used == 0
+            campus_answers = []
             for call in calls:
                 if used >= C.MAX_TOOL_CALLS:             # 상한 — 실행하지 않고 지금까지 결과로 답하게 한다 (CA2-R25)
                     content, out = {"error": "도구 호출 상한을 넘었다. 지금까지 결과로 답한다."}, {}
@@ -192,6 +211,13 @@ def run(messages: list[dict], campus: Optional[str] = None, now: Optional[dateti
                     yield "card", {"type": "notice", "data": {"text": "지금 불러오지 못했어요"}}
                 msgs.append({"role": "tool", "tool_call_id": call.get("id") or "",
                              "content": json.dumps(content, ensure_ascii=False)[:C.TOOL_RESULT_CHARS]})
+                if out.get("campus_answer"):
+                    campus_answers.append(out["campus_answer"])
+            if campus_answers:
+                yield "delta", "\n\n".join(dict.fromkeys(campus_answers))
+                if campus_only:
+                    break
+                yield "delta", "\n\n"
     except llm.LLMError as e:
         yield "error", str(e)
     yield "done", None

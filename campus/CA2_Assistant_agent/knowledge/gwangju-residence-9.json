@@ -17,7 +17,8 @@
           "section": "A·B·C·D동 세탁실",
           "text": "예향관 입주자 안내문에는 C동 세탁실이 4층으로 표시돼 있습니다. A동·B동·D동의 세탁실은 각각 1층입니다."
         }
-      ]
+      ],
+      "publisher": "전남대학교 교육대학원"
     }
   ],
   "faq": [
@@ -33,7 +34,8 @@
       "category": "생활관",
       "dept": "전남대학교 생활관",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1"
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1",
+      "publisher": "전남대학교 영어교육과"
     },
     {
       "id": "dorm9-laundry",
@@ -48,7 +50,8 @@
       "category": "생활관",
       "dept": "전남대학교 생활관",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1"
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1",
+      "publisher": "전남대학교 영어교육과"
     },
     {
       "id": "dorm9-printing",
@@ -62,7 +65,8 @@
       "category": "생활관",
       "dept": "전남대학교 생활관",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1"
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1",
+      "publisher": "전남대학교 영어교육과"
     },
     {
       "id": "dorm9-study-lounge",
@@ -76,7 +80,8 @@
       "category": "생활관",
       "dept": "전남대학교 생활관",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1"
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1",
+      "publisher": "전남대학교 영어교육과"
     },
     {
       "id": "dorm9-repairs",
@@ -90,7 +95,8 @@
       "category": "생활관",
       "dept": "전남대학교 생활관",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=3"
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=3",
+      "publisher": "전남대학교 영어교육과"
     }
   ]
 }

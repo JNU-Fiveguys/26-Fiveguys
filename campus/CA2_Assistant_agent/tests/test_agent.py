@@ -28,23 +28,18 @@ def test_simple_mode_without_llm():
 
 
 def test_search_then_answer(fake_llm):
-    fake_llm.replies = [[_call("search_campus_info", {"query": "학생증 재발급"}), "[DONE]"],
-                        [_d(content="예시 행정실에서 "), _d(content="신청합니다."), "[DONE]"]]
+    fake_llm.reply = {"choices": [{"message": {"content": '{"use":[1]}'}}]}
     ev = _run("학생증 재발급 어디서 해?")
-    kinds = [k for k, _ in ev]
-    assert kinds[0] == "tool" and "card" in kinds and kinds[-3:] == ["delta", "delta", "done"]
-    first, second = (r["body"] for r in fake_llm.requests)
-    assert first["messages"][0]["role"] == "system" and [t["function"]["name"] for t in first["tools"]] == ["search_campus_info", "create_reminder"]
-    tool_msg = second["messages"][-1]
-    assert tool_msg["role"] == "tool" and tool_msg["tool_call_id"] == "c1" and "재발급" in tool_msg["content"]
-    assert second["messages"][-2]["tool_calls"][0]["function"]["name"] == "search_campus_info"
+    assert [k for k, _ in ev] == ["tool", "delta", "card", "done"]
+    sources = json.loads(fake_llm.requests[0]["body"]["messages"][-1]["content"])["sources"]
+    assert len(fake_llm.requests) == 1 and "재발급" in sources[0]["text"]
+    assert ev[1][1] == ev[2][1]["data"]["text"] == sources[0]["text"]
 
 
 def test_no_evidence_tells_model_not_to_invent(fake_llm):
-    fake_llm.replies = [[_call("search_campus_info", {"query": "asdf"}), "[DONE]"], [_d(content="확인된 자료가 없어요."), "[DONE]"]]
     ev = _run("asdf 어디야?")
     assert not any(k == "card" for k, _ in ev)
-    assert json.loads(fake_llm.requests[1]["body"]["messages"][-1]["content"])["results"] == []
+    assert not fake_llm.requests and "찾지 못했어요" in dict(ev)["delta"]
 
 
 def test_reminder_is_preview_only(fake_llm):
@@ -66,9 +61,9 @@ def test_bad_tool_and_bad_args_are_not_executed(fake_llm):
 
 def test_tool_call_cap(fake_llm, monkeypatch):
     monkeypatch.setattr(C, "MAX_TOOL_CALLS", 2)
-    loop = [_call("search_campus_info", {"query": "도서관"}), "[DONE]"]
+    loop = [_call("create_reminder", {"title": "연습", "at": "12:00"}), "[DONE]"]
     fake_llm.replies = [loop, loop, [_d(content="여기까지 찾았어요."), "[DONE]"]]
-    ev = _run("도서관")
+    ev = _run("알림을 만들어 줘")
     assert [k for k, _ in ev].count("tool") == 2 and ev[-1] == ("done", None)
     assert "tools" not in fake_llm.requests[2]["body"]               # 상한을 채우면 도구 없이 답하게 한다
 

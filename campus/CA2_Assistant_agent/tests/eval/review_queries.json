@@ -1,0 +1,21 @@
+{
+  "outOfScope": [
+    "내일 과제 뭐야", "오늘 날씨 어때", "아플 때 어디 가", "기숙사 신청 언제야", "분실물 어디서 찾아?",
+    "분실물 보관함 위치", "일반 신입생 생활관 모집 일정 알려줘", "다음주 시험 일정 알려줘", "도서관 분실물은 어디에 맡겨?",
+    "학내 ATM 출금 한도", "학생증으로 국제선 탈 수 있나?", "오늘 체감 온도는?", "졸업학점이 얼마나 남았어?",
+    "이번 학기 등록금 납부일", "열람실에 우산 두고 왔어", "예향관 한 달 기숙사비 얼마야", "헬스장 PT 트레이너 추천해줘",
+    "지금 공대 주차장 몇 자리 남았어?", "기숙사 야식 배달 규정", "백도에서 여권을 만들어 주나요?"
+  ],
+  "answerable": [
+    ["중앙도서관 운영시간", "central-library-hours"], ["도서관 몇 시까지 해?", "central-library-hours"],
+    ["홍도 자료실은 토요일에도 열어?", "main-library-hours"], ["백도 몇 시부터 들어갈 수 있지?", "annex-library-hours"],
+    ["Eduroam에 어떻게 접속해?", "eduroam-connect"], ["에듀롬 연결 방법", "eduroam-connect"],
+    ["학교 무선망 접속 순서를 알려줄래?", "eduroam-connect"], ["광주캠 학생식당 주간 식단표를 찾고 싶어", "cafeteria-weekly-menu"],
+    ["기숙사 세탁기는 예향관 어느 층에 있어?", "dorm9-laundry"], ["용봉에서 일반 학생증 다시 만들 때 수수료가 얼마예요?", "student-card-reissue-fee"],
+    ["정보마루 주말 몇 시에 문 닫아요?", "infomaru-saturday"], ["저녁에도 자습할 수 있는 백도 밤샘 공간은?", "baekdo-overnight"],
+    ["백도에서 출력이나 복사 어디서 하지?", "baekdo-copy-room"], ["교재 사러 교내 서점 가려는데 몇 층이지?", "coop-bookshop"],
+    ["캠퍼스 안 풋살할 수 있는 구장은 어디에 있나요?", "sports-futsal-locations"], ["보건진료소 가기 전에 전화할 번호가 필요해", "clinic-contact"],
+    ["학생생활상담센터에서 개인 상담 한 회 비용은?", "counsel-cost-duration"], ["학교 와이파이 로그인 계정 형식 알려줄래?", "eduroam-username"],
+    ["셔틀 타고 여수 다녀오는데 복귀편도 예매해야 하나?", "shuttle-return-booking"], ["책 대출 연장이 몇 번 되는지 궁금해", "library-loan-renewals"]
+  ]
+}

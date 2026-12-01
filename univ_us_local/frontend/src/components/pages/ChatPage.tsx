@@ -338,7 +338,7 @@ function Message({
             {c.stale && <Chip tone="warn">정보가 바뀌었을 수 있어요</Chip>}
           </p>
           <p className="text-faint">
-            {c.dept || "담당 부서 미상"} · 검증일 {c.verifiedAt || "없음"}
+            {c.dept || "담당 부서 미상"}{c.publisher && c.publisher !== c.dept && ` · 게시처 ${c.publisher}`} · 검증일 {c.verifiedAt || "없음"}
           </p>
           <p className="mt-1.5 whitespace-pre-wrap">{c.text}</p>
           {/^https?:\/\//.test(c.sourceUrl) && (
@@ -429,6 +429,12 @@ function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: 
   const [model, setModel] = useState(value.model);
   const [apiKey, setApiKey] = useState("");
   const [models, setModels] = useState<string[]>([]);
+  const modelListVersion = useRef(0);
+  function resetModels() {
+    modelListVersion.current += 1;
+    setModels([]);
+    setNote(null);
+  }
   const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const hint = value.providers.find((p) => p.key === provider)?.modelHint ?? "모델 이름";
 
@@ -458,7 +464,7 @@ function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: 
               setProvider(e.target.value);
               setBaseUrl(p?.baseUrl ?? "");
               setModel("");
-              setModels([]);
+              resetModels();
             }}
           >
             {value.providers.map((p) => (
@@ -470,7 +476,7 @@ function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: 
         </label>
         <label className="text-[13px] text-muted">
           주소
-          <input className="field mt-1" value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://…/v1" autoComplete="off" />
+          <input className="field mt-1" value={baseUrl} onChange={(e) => { setBaseUrl(e.target.value); resetModels(); }} placeholder="https://…/v1" autoComplete="off" />
         </label>
         <label className="text-[13px] text-muted">
           API 키 {value.source === "settings" && value.keyHint ? `(저장됨 ${value.keyHint})` : value.source === "env" ? "(.env 의 키 사용 중)" : ""}
@@ -478,32 +484,39 @@ function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: 
             className="field mt-1"
             type="password"
             value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
+            onChange={(e) => { setApiKey(e.target.value); resetModels(); }}
             placeholder="새 키를 넣을 때만 입력"
             autoComplete="off"
           />
         </label>
         <label className="text-[13px] text-muted">
           모델
-          <input className="field mt-1" value={model} onChange={(e) => setModel(e.target.value)} placeholder={hint} list="assistant-models" autoComplete="off" />
-          <datalist id="assistant-models">
-            {models.map((m) => (
-              <option key={m} value={m} />
-            ))}
-          </datalist>
+          <input className="field mt-1" value={model} onChange={(e) => setModel(e.target.value)} placeholder={hint} autoComplete="off" />
         </label>
+        {models.length > 0 && <label className="text-[13px] text-muted">
+          불러온 모델에서 선택
+          <select className="field mt-1" value={models.includes(model) ? model : ""} onChange={(e) => setModel(e.target.value)}>
+            <option value="" disabled>모델을 선택하세요</option>
+            {models.map((m) => <option key={m} value={m}>{m}</option>)}
+          </select>
+        </label>}
       </div>
       <div className="mt-4 flex flex-wrap gap-2">
         <button
           type="button"
           className="btn btn-sm"
-          onClick={() =>
-            run("모델 목록을 불러오는 중…", async () => {
+          onClick={async () => {
+            const version = ++modelListVersion.current;
+            setNote({text: "모델 목록을 불러오는 중…"});
+            try {
               const r = await assistantApi.models(baseUrl, apiKey);
+              if (version !== modelListVersion.current) return;
               setModels(r.models);
-              return `모델 ${r.models.length}개를 찾았습니다. 모델 칸에서 골라 주세요.`;
-            })
-          }
+              setNote({text: r.models.length ? `모델 ${r.models.length}개를 찾았습니다.` : "모델 목록이 비어 있어요. 모델 이름을 직접 입력할 수 있어요."});
+            } catch (e) {
+              if (version === modelListVersion.current) setNote({text: e instanceof Error ? e.message : "목록을 읽지 못했어요.", bad: true});
+            }
+          }}
         >
           모델 목록 불러오기
         </button>
@@ -539,6 +552,7 @@ function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: 
           onClick={() =>
             run("지우는 중…", async () => {
               onChange(await assistantApi.clear());
+              resetModels();
               setModel("");
               return "설정과 키를 지웠습니다.";
             })

@@ -32,7 +32,8 @@
           "section": "식당에서 식권 제시하기",
           "text": "구입한 표는 앱의 식권함에 있습니다. 쓸 식권을 열어 식당 스캐너에 QR코드를 읽히세요."
         }
-      ]
+      ],
+      "publisher": "전남대학교 신소재공학부"
     }
   ],
   "faq": [
@@ -78,7 +79,8 @@
       "category": "학생식당",
       "dept": "전남대학교 학생과",
       "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do"
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do",
+      "publisher": "전남대학교 신소재공학부"
     },
     {
       "id": "cafeteria-ticket-scan",
@@ -93,7 +95,8 @@
       "category": "학생식당",
       "dept": "전남대학교 학생과",
       "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do"
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do",
+      "publisher": "전남대학교 신소재공학부"
     },
     {
       "id": "cafeteria-counter-payment",
@@ -107,7 +110,8 @@
       "category": "학생식당",
       "dept": "전남대학교 학생과",
       "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/974598/artclView.do"
+      "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/974598/artclView.do",
+      "publisher": "전남대학교 소프트웨어공학과"
     }
   ]
 }

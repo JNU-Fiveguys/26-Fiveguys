@@ -17,7 +17,8 @@
           "section": "체크카드형과 국제학생증",
           "text": "금융 기능이 있는 학생증은 광주은행 전남대학교지점에서 대면 신청하거나 대학 홈페이지 학생증 메뉴의 QR코드로 비대면 신청할 수 있습니다. 국제학생증은 전남대학교 포털에서 신청하고 수수료를 납부합니다."
         }
-      ]
+      ],
+      "publisher": "전남대학교 불어불문학과"
     }
   ],
   "faq": [
@@ -33,7 +34,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33"
+      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33",
+      "publisher": "전남대학교 불어불문학과"
     },
     {
       "id": "student-card-visit-items",
@@ -47,7 +49,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://culture.jnu.ac.kr/bbs/culture/1905/970962/artclView.do"
+      "sourceUrl": "https://culture.jnu.ac.kr/bbs/culture/1905/970962/artclView.do",
+      "publisher": "전남대학교 문화전문대학원"
     },
     {
       "id": "student-card-reissue-fee",
@@ -62,7 +65,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://gpq.jnu.ac.kr/bbs/gpq/2647/828683/download.do#page=3"
+      "sourceUrl": "https://gpq.jnu.ac.kr/bbs/gpq/2647/828683/download.do#page=3",
+      "publisher": "전남대학교 식물방역대학원"
     },
     {
       "id": "student-card-bank-visit",
@@ -76,7 +80,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33"
+      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33",
+      "publisher": "전남대학교 불어불문학과"
     },
     {
       "id": "student-card-online",
@@ -90,7 +95,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33"
+      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33",
+      "publisher": "전남대학교 불어불문학과"
     },
     {
       "id": "student-card-international",
@@ -104,7 +110,8 @@
       "category": "학생증",
       "dept": "전남대학교 종합서비스센터",
       "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33"
+      "sourceUrl": "https://french.jnu.ac.kr/bbs/human/1819/828439/download.do#page=33",
+      "publisher": "전남대학교 불어불문학과"
     }
   ]
 }

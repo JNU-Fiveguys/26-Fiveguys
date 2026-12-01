@@ -91,6 +91,21 @@
       "dept": "전남대학교 정보화본부",
       "verifiedAt": "2026-11-26",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    },
+    {
+      "id": "eduroam-connect",
+      "questions": [
+        "에듀롬 무선 인터넷을 처음 설정하려면?",
+        "교내 무선망 처음 접속하는 절차",
+        "eduroam 와이파이를 연결하려면 어떻게 해야 해?"
+      ],
+      "answer": "휴대폰이나 노트북의 Wi-Fi 목록에서 eduroam을 선택하세요. 전남대 포털 아이디 뒤에 @jnu.ac.kr를 붙여 입력하고, 사용 중인 포털 비밀번호로 인증하세요.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do",
+      "topic": "wifi-setup"
     }
   ]
 }

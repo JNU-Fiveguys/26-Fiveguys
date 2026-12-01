@@ -35,7 +35,8 @@ def _split(text: str, limit: int) -> list[str]:
 
 def _meta(d: dict) -> dict:
     return {"campus": d.get("campus") or "common", "category": d.get("category") or "", "dept": d.get("dept") or "",
-            "verifiedAt": d.get("verifiedAt") or "", "sourceUrl": d.get("sourceUrl") or ""}
+            "verifiedAt": d.get("verifiedAt") or "", "sourceUrl": d.get("sourceUrl") or "",
+            "publisher": d.get("publisher") or "", "topic": d.get("topic") or ""}
 
 
 def chunks() -> list[dict]:
@@ -46,6 +47,8 @@ def chunks() -> list[dict]:
                 data = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 continue                                 # 깨진 파일 하나 때문에 대화가 멈추지 않게
+            if not isinstance(data, dict):
+                continue
             for doc in data.get("docs") or []:
                 for sec in doc.get("sections") or []:
                     for i, part in enumerate(_split(sec.get("text") or "", C.CHUNK_MAX_CHARS)):
@@ -56,7 +59,7 @@ def chunks() -> list[dict]:
                 qs = faq.get("questions") or []
                 out.append({"id": faq["id"], "kind": "faq", "docId": faq["id"], "title": qs[0] if qs else "",
                             "section": "자주 묻는 질문", "text": faq.get("answer") or "",
-                            "match": " ".join(qs) + " " + (faq.get("answer") or ""), **_meta(faq)})
+                            "questions": qs, "match": " ".join(qs) + " " + (faq.get("answer") or ""), **_meta(faq)})
     return out
 
 
