@@ -47,20 +47,35 @@ def _prepare(slot: Optional[S.Slot], messages: list[Message], tools: Optional[li
     slot = slot or S.slot()
     if not slot.ready:
         raise LLMError("LLM 이 연결되지 않았습니다 — 설정에서 API 키를 넣어 주세요")
-    if max_tokens is None:
-        max_tokens = C.OPENAI_MAX_OUTPUT_TOKENS if _uses_responses(slot) else 800
     if _uses_responses(slot):
-        return slot, _responses_body(slot, messages, tools, max_tokens)
-    body: dict[str, Any] = {"model": slot.model, "messages": messages, "temperature": temperature, "max_tokens": max_tokens}
+        return slot, _responses_body(slot, messages, tools, C.OPENAI_MAX_OUTPUT_TOKENS if max_tokens is None else max_tokens)
+    body: dict[str, Any] = {"model": slot.model, "messages": messages}
+    if _uses_openai_chat(slot):
+        body["max_completion_tokens"] = C.OPENAI_MAX_OUTPUT_TOKENS if max_tokens is None else max_tokens
+    else:
+        body.update(temperature=temperature, max_tokens=800 if max_tokens is None else max_tokens)
     if tools:
         body["tools"] = tools
     return slot, body
 
 
 def _uses_responses(slot: S.Slot) -> bool:
-    # Route by API provider, never by model name. Custom OpenAI-compatible
-    # endpoints retain their existing Chat Completions contract.
     return urlsplit(slot.base_url).hostname == "api.openai.com"
+
+
+def _uses_openai_chat(slot: S.Slot) -> bool:
+    # The school's direct OpenAI gateway exposes Chat Completions, including reasoning models.
+    url = urlsplit(slot.base_url)
+    return (url.scheme == "https" and url.hostname == "hello.timelyai.io"
+            and url.path.rstrip("/") == "/api/v2/chat/direct/openai")
+
+
+def _completed_chat(message: Message, reason: Optional[str]) -> Message:
+    if reason == "length":
+        raise LLMError("AI 응답이 토큰 상한에 도달했습니다. CA2_OPENAI_MAX_OUTPUT_TOKENS 설정을 확인해 주세요.")
+    if reason not in ("stop", "tool_calls") or not (message.get("content") or message.get("tool_calls")):
+        raise LLMError("AI 답변이나 도구 호출이 완료되지 않았습니다. 다시 시도해 주세요.")
+    return message
 
 
 def _responses_body(slot: S.Slot, messages: list[Message], tools: Optional[list[dict]], max_tokens: int) -> dict:
@@ -209,7 +224,9 @@ def chat(messages: list[Message], tools: Optional[list[dict]] = None, temperatur
             data = json.loads(r.read().decode("utf-8"))
         if _uses_responses(slot):
             return _response_message(data)
-        return _clean(data["choices"][0]["message"])
+        choice = data["choices"][0]
+        message = _clean(choice["message"])
+        return _completed_chat(message, choice.get("finish_reason")) if _uses_openai_chat(slot) else message
     except _ERRORS as e:
         raise LLMError(_why(e)) from e
 
@@ -220,6 +237,7 @@ def stream(messages: list[Message], tools: Optional[list[dict]] = None, temperat
     body["stream"] = True
     text: list[str] = []
     calls: list[dict] = []                               # 도구 호출은 조각으로 온다 — 이름·인자를 이어 붙인다 (_merge_call)
+    finish = None
     try:
         endpoint = "responses" if _uses_responses(slot) else "chat/completions"
         with _post(f"{slot.base_url}/{endpoint}", slot.api_key, body, C.LLM_TIMEOUT) as r:
@@ -234,6 +252,8 @@ def stream(messages: list[Message], tools: Optional[list[dict]] = None, temperat
                 if payload == "[DONE]":
                     break
                 choices = json.loads(payload).get("choices") or []
+                if choices and choices[0].get("finish_reason"):
+                    finish = choices[0]["finish_reason"]
                 delta = (choices[0].get("delta") or {}) if choices else {}
                 if delta.get("content"):
                     text.append(delta["content"])
@@ -242,7 +262,8 @@ def stream(messages: list[Message], tools: Optional[list[dict]] = None, temperat
                     _merge_call(calls, tc)
     except _ERRORS as e:
         raise LLMError(_why(e)) from e
-    yield "message", _clean({"content": "".join(text), "tool_calls": [{k: v for k, v in c.items() if k != "index"} for c in calls]})
+    message = _clean({"content": "".join(text), "tool_calls": [{k: v for k, v in c.items() if k != "index"} for c in calls]})
+    yield "message", _completed_chat(message, finish) if _uses_openai_chat(slot) else message
 
 
 def embed(texts: list[str]) -> list[list[float]]:
@@ -282,7 +303,7 @@ def probe(slot: Optional[S.Slot] = None) -> dict:
     slot = slot or S.slot()
     # Responses counts reasoning as well as visible output. The legacy probe's
     # 16/64-token caps can reject a working reasoning model before it can answer.
-    budget = C.OPENAI_MAX_OUTPUT_TOKENS if _uses_responses(slot) else None
+    budget = C.OPENAI_MAX_OUTPUT_TOKENS if _uses_responses(slot) or _uses_openai_chat(slot) else None
     try:
         msg = chat(ask, tools=_PING, max_tokens=budget if budget is not None else 64, slot=slot)
         return {"ok": True, "tools": bool(msg.get("tool_calls")), "error": None}

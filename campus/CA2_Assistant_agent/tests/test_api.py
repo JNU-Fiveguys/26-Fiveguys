@@ -86,5 +86,19 @@ def test_privacy_patterns():
     assert privacy.find("도서관 몇 시까지 해? 3,000원 09:00") == []
 
 
+@pytest.mark.parametrize("text", ["지난주에 포털 비번 바꿨는데 폰에도 다시 넣어야겠지?",
+                                  "비밀번호를 변경했는데 다시 인증해야 하나요?", "포털 암호를 바꾸면?"])
+def test_discussing_a_password_change_does_not_require_confirmation(text):
+    assert not privacy.find(text)
+
+
+@pytest.mark.parametrize("text", ["비번은 가상문자열", "비밀번호: 변경했는데", "password=example-only",
+                                  "비번 바꿨는데 새 비번은 변경1234!", "패스워드는 test-only-123",
+                                  "암호=abc", "비번 변경했는데 example123!로 로그인하면 돼?"])
+def test_password_values_still_require_confirmation_before_sending(client, fake_llm, text):
+    ev = _events(client.post("/v1/agent/chat", json={"messages": [{"role": "user", "content": text}]}).text)
+    assert ev[0][0] == "warn" and ev[0][1]["kinds"] == ["비밀번호"] and not fake_llm.requests
+
+
 def test_kb_search(client):
     assert client.get("/v1/kb/search", params={"q": "학생증 재발급"}).json()["results"][0]["section"] == "재발급"

@@ -134,3 +134,72 @@ def test_followups_keep_campus_and_stop_at_a_private_turn(public):
     q = grounding.campus_query(turns("정보마루는 평일 몇 시까지 해?", "그럼 토요일은?", "그럼 방학 중 평일은?"), standalone=False)
     assert search.search(q)[0]["id"] == "infomaru-weekday"
     assert not grounding.campus_query(turns("여수 보건진료소 운영시간은?", "내 과제 마감일", "그럼 토요일은?"), standalone=False)
+
+
+@pytest.mark.parametrize(("turns", "expected"), [
+    (["백도에서 토욜에 간식 살 곳 있어?", "직원 있을 때 가려면 평일 몇 시까지 돼?"], "coop-library-store"),
+    (["공대 쿱스켓 언제 가?", "거기 편의점 점원 몇 시에 퇴근해?"], "coop-engineering-store"),
+    (["백도 매점 유인 운영이 몇 시까지야?", "그럼 공대는?"], "coop-engineering-store"),
+    (["공대 편의점에 밤에도 갈 수 있어?", "거기 편의점에 점원이 있는 시간이 궁금해",
+      "평일 몇 시에 가면 돼?"], "coop-engineering-store"),
+    (["새 폰에서 에듀롬 아이디에 학번만 넣어?", "포털 비번 바꿨는데 폰에도 다시 넣어야 해?"], "eduroam-reconnect"),
+    (["와이파이 네트워크 이름은?", "포털 암호를 바꿨어. 다시 인증해야 해?"], "eduroam-reconnect"),
+    (["풋살장 예약 며칠 전부터야?", "다른 대학 친구도 같이 오면 교내 가격을 내?"], "sports-external-guest"),
+])
+def test_implicit_public_followup_recovers_its_referent(public, turns, expected):
+    history = [{"role": "user", "content": text} for text in turns]
+    query = grounding.campus_query(history, standalone=False)
+    assert query and search.search(query)[0]["id"] == expected
+
+
+def test_wifi_followup_does_not_inherit_an_unrelated_or_private_facility(public):
+    for previous in ("공대 매점 몇 시까지 해?", "내 와이파이 과제 강의자료를 요약해 줘"):
+        turns = [{"role": "user", "content": q} for q in (previous, "포털 비번 바꿨는데 다시 로그인해?")]
+        assert not grounding.campus_query(turns, standalone=False)
+
+
+def test_campus_is_preserved_when_a_followup_repeats_only_the_service(public):
+    turns = [{"role": "user", "content": s} for s in
+             ("여수 캠퍼스 매점은 어디에 있어?", "그 매점에 직원이 있을 때는 언제야?", "그럼 평일 몇 시까지야?")]
+    query = grounding.campus_query(turns, standalone=False)
+    assert "여수" in query and not search.search(query, campus="gwangju")
+
+
+@pytest.mark.parametrize("question", [
+    "휴대용 독서확대기 찾으러 지원센터로 가야 해, 열람실로 가야 해?",
+    "휴대용 독서확대기는 장애학생지원센터에서 받아, 아니면 열람실에서 받아?",
+    "휴대용 독서확대기는 장애학생지원센터랑 열람실 중 어디에 있어?",
+])
+def test_two_destinations_for_one_item_are_one_question(public, question):
+    groups = search.search_groups(question)
+    assert len(groups) == 1 and "accessibility-reading-aids" in [hit["id"] for hit in groups[0][1][:3]]
+
+
+def test_staffed_hours_selection_exposes_meaning_and_only_the_requested_branch(public, monkeypatch):
+    messages = [{"role": "user", "content": q} for q in
+                ("도서관 별관 편의점은 밤에도 들어갈 수 있어?", "점원한테 물어보려면 몇 시 전에 가야 해?")]
+    assert [hit["id"] for hit in search.search(messages[0]["content"])] == ["coop-library-store"]
+    def choose(prompt):
+        data = json.loads(prompt[-1]["content"])
+        assert set(data["aspects"]) == {"운영시간", "유인"}
+        assert len(data["sources"]) == 1 and "백도" in data["sources"][0]["text"]
+        return {"content": '{"use":[1]}'}
+    monkeypatch.setattr(llm, "chat", choose)
+    answer = grounding.campus_answer(grounding.campus_query(messages, False), "gwangju")
+    assert "17:30" in answer["message"] and len(answer["cards"]) == 1
+
+
+@pytest.mark.parametrize("question", [
+    "타대생 친구랑 풋살장 빌리면 교내 요금이야?",
+    "다른 학교 학생과 테니스장을 같이 빌려도 일반 요금이야?",
+    "타대생이랑 운동장 빌릴 때 적용되는 요금은?",
+])
+def test_borrowing_a_facility_is_booking(public, question):
+    assert search.search(question)[0]["id"] == "sports-external-guest"
+
+
+@pytest.mark.parametrize("question", ["풋살장에서 축구화를 빌리면 얼마야?", "테니스장에서 라켓 대여해?",
+                                      "공대 쿱스켓에 컵라면 재고가 있어?", "백도 컬러 복사 500원이면 충분해?",
+                                      "예향관 프린터로 스캔도 가능해?"])
+def test_a_location_alone_does_not_answer_questions_about_services_prices_or_stock(public, question):
+    assert not search.search(question)
