@@ -1,0 +1,95 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-student-counseling",
+      "title": "학생생활상담센터 개인상담 이용",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/counsel/13380/subview.do",
+      "sections": [
+        {
+          "section": "신청 후 첫 일정",
+          "text": "상담 신청이 접수되면 담당 상담자를 배정합니다. 상담자가 학생에게 연락해 처음 만날 시간을 조율합니다."
+        },
+        {
+          "section": "비용과 소요시간",
+          "text": "개인 심리상담은 무료이고 통상 주 1회, 한 번에 50분입니다. 전체 횟수와 기간은 상황에 따라 달라집니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "counsel-office",
+      "questions": [
+        "용봉 학생생활상담센터는 어디에 있어?",
+        "광주캠퍼스 심리상담센터 전화번호",
+        "학생상담센터 찾아가는 곳"
+      ],
+      "answer": "광주 학생생활상담센터는 제1학생마루(옛 제1학생회관) 2층에 있습니다. 문의 전화는 062-530-3787입니다.",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/counsel/index.do"
+    },
+    {
+      "id": "counsel-cost-duration",
+      "questions": [
+        "학생생활상담센터 개인상담 비용과 시간은?",
+        "학교 심리상담 한 번에 몇 분이야?",
+        "상담센터에서 일대일 상담받으면 돈 내?"
+      ],
+      "answer": "학생생활상담센터의 개인상담은 무료입니다. 보통 주 1회 50분씩 만나며, 전체 상담 기간은 상담자와 조율합니다.",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/counsel/13380/subview.do"
+    },
+    {
+      "id": "counsel-application",
+      "questions": [
+        "개인상담 신청할 때 어떤 서류를 내야 해?",
+        "학교 상담센터 신청서랑 동의서 어디서 받아?",
+        "심리상담 온라인 신청서 양식"
+      ],
+      "answer": "학생생활상담센터의 ‘개인상담 온라인 신청 안내’에서 신청서와 무단 불참 관리 동의서를 받으세요. 공지의 견본을 참고해 작성한 뒤 센터가 안내한 이메일로 두 서류를 보냅니다.",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/bbs/counsel/2012/913199/artclView.do"
+    },
+    {
+      "id": "counsel-eligibility",
+      "questions": [
+        "대학원생도 학생생활상담센터에 신청할 수 있어?",
+        "학부생만 학교 개인상담 대상이야?",
+        "전남대 학생 심리상담 자격"
+      ],
+      "answer": "전남대학교 학부생과 대학원생 모두 학생생활상담센터에 개인상담을 신청할 수 있습니다.",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/bbs/counsel/2012/913199/artclView.do"
+    },
+    {
+      "id": "counsel-psych-test",
+      "questions": [
+        "개인상담 없이 심리검사만 받을 수 있어?",
+        "교내 온라인 심리검사 CAPD 신청",
+        "학생생활상담센터 심리검사를 따로 하고 싶어"
+      ],
+      "answer": "개인상담 신청 여부와 관계없이 교내 심리검사만 받을 수 있습니다. 센터의 ‘심리검사 신청 바로가기’로 CAPD를 열고, 학생생활상담센터의 심리검사 메뉴에서 검사와 시간을 선택하세요.",
+      "campus": "gwangju",
+      "category": "학생생활상담",
+      "dept": "전남대학교 학생생활상담센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://counsel.jnu.ac.kr/counsel/13386/subview.do"
+    }
+  ]
+}

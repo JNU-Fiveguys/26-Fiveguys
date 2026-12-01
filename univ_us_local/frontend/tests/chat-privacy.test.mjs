@@ -70,6 +70,24 @@ function harness({q = '', settings = async () => ({configured: true, materialsCo
 
 const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
 
+test('simple mode offers a campus question that can be sent without connecting a model', async () => {
+  const h = harness({settings: async () => ({configured: false, materialsConsent: false})});
+  await settle();
+  const example = h.find((n) => n.type === 'button' && n.props.children === '오늘 학식 메뉴는 어디서 봐?');
+  assert.ok(example);
+  assert.equal(h.find((n) => n.type === 'button' && n.props.children === '다음 시험 언제야?'), undefined);
+  example.props.onClick();
+  assert.equal(h.calls[0].messages[0].content, '오늘 학식 메뉴는 어디서 봐?');
+});
+
+test('connected chat offers both campus and academic questions', async () => {
+  const h = harness();
+  await settle();
+  for (const text of ['오늘 학식 메뉴는 어디서 봐?', '다음 시험 언제야?']) {
+    assert.ok(h.find((n) => n.type === 'button' && n.props.children === text));
+  }
+});
+
 test('unapproved private question is blocked from later turns and removed on rejection', async () => {
   const h = harness();
   h.send('전화번호 010-1234-5678');

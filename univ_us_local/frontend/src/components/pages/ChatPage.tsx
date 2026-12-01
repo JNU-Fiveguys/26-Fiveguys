@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, FileText, KeyRound, MessageCircle, Send, Trash2, TriangleAlert } from "lucide-react";
+import { ArrowRight, FileText, KeyRound, MessageCircle, Send, Trash2 } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { Banner } from "@/components/ui/Feedback";
 import { Chip } from "@/components/ui/Chip";
@@ -10,7 +10,7 @@ import { useQueryValue } from "@/lib/useQueryState";
 import { assistantApi, type LinkCard, type LlmSettings, type MaterialCard, type Pending, type SourceCard } from "@/lib/assistant";
 
 // /chat — 내 데이터로 답하는 대화 (CA2 대화 엔진 + 이 PC 에 모아 둔 학사일정·과제·시험·출결·졸업 학점·강의자료 도구).
-// 내 AI API 키를 넣으면 켜진다. 강의자료 본문은 동의한 뒤에만 AI 로 나간다. 쓰기(알림 예약)는 미리보기 카드를 확인해야만 실행된다.
+// 모델 연결 전에는 공개 캠퍼스 자료를 검색한다. 강의자료 본문은 동의한 뒤에만 외부 AI 로 나간다. 알림 예약은 미리보기를 확인한다.
 // 대화 기록은 이 화면에만 있다.
 
 type Msg =
@@ -30,7 +30,8 @@ type Msg =
       warn?: { text: string; question: string };
     };
 
-const EXAMPLES = ["이번 주 마감 뭐 남았어?", "다음 시험 언제야?", "졸업까지 몇 학점 남았어?"];
+const CAMPUS_EXAMPLES = ["오늘 학식 메뉴는 어디서 봐?", "교내 서점은 어디야?", "풋살장 예약은 며칠 전부터 돼?"];
+const CONNECTED_EXAMPLES = [CAMPUS_EXAMPLES[0], "이번 주 마감 뭐 남았어?", "다음 시험 언제야?", "졸업까지 몇 학점 남았어?"];
 const TOOL_LABEL: Record<string, string> = {
   search_campus_info: "자료를 찾는 중…",
   create_reminder: "알림 미리보기를 만드는 중…",
@@ -196,8 +197,8 @@ export default function ChatPage() {
       )}
       {showSettings && settingsLoading && <p role="status" className="mb-4 text-[13px] text-muted">AI 연결 설정을 불러오는 중…</p>}
       {settings && !settings.configured && (
-        <Banner tone="warn" className="mb-4" icon={<TriangleAlert aria-hidden />}>
-          AI 가 연결되지 않았습니다. ‘AI 연결 설정’에서 내 API 키를 넣으면 대화가 켜집니다.
+        <Banner tone="info" className="mb-4">
+          간단 모드에서는 전남대 캠퍼스 안내를 검색할 수 있습니다. 이어서 대화하려면 ‘AI 연결 설정’에서 모델을 연결하세요.
         </Banner>
       )}
       {showSettings && settings && <SettingsPanel value={settings} onChange={setSettings} />}
@@ -205,9 +206,11 @@ export default function ChatPage() {
         <div className="flex-1 space-y-3 p-4 md:p-6" aria-live="polite">
           {msgs.length === 0 && (
             <div className="py-10 text-center">
-              <p className="mb-3 text-[14px] text-muted">내 일정·과제·시험·출결·졸업 학점·강의자료를 물어보세요</p>
+              <p className="mb-3 text-[14px] text-muted">
+                {settings?.configured ? "캠퍼스 생활이나 내 일정·과제·강의자료를 물어보세요." : "이용하려는 시설이나 서비스에 대해 물어보세요."}
+              </p>
               <div className="flex flex-wrap justify-center gap-2">
-                {EXAMPLES.map((e) => (
+                {(settings?.configured ? CONNECTED_EXAMPLES : CAMPUS_EXAMPLES).map((e) => (
                   <button key={e} type="button" className="btn btn-sm" onClick={() => void send(e)}>
                     {e}
                   </button>
@@ -266,7 +269,7 @@ export default function ChatPage() {
             id="chat-in"
             rows={1}
             className="field min-h-[42px] flex-1 resize-none py-2.5"
-            placeholder="예) 운영체제 5주차 강의자료에서 교착 상태 설명해 줘"
+            placeholder={settings?.configured ? "예) 운영체제 5주차 강의자료에서 교착 상태 설명해 줘" : "예) 백도에서 노트북 쓸 수 있는 열람실은 어디야?"}
             value={text}
             disabled={awaitingWarning}
             onChange={(e) => setText(e.target.value)}

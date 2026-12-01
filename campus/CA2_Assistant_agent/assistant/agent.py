@@ -80,7 +80,7 @@ def specs() -> list[dict]:
     return [t["spec"] for t in _TOOLS.values() if _on(t)]
 
 
-@tool("search_campus_info", "캠퍼스 생활 자료(생활관·도서관·편의시설·학생증·보건·교통)를 검색한다. 학사 정보는 없다.",
+@tool("search_campus_info", "학교의 공개 생활 안내를 검색한다. 도서관·식당·매장·교통·체육시설·생활관·보건·상담·장애학생 지원·학생증·와이파이를 다룬다.",
       {"type": "object", "properties": {"query": {"type": "string", "description": "찾을 내용"}}, "required": ["query"]},
       enabled=lambda: bool(kb.chunks()))
 def _search_campus_info(args: dict, ctx: dict) -> dict:
@@ -124,7 +124,7 @@ def _simple(question: str, ctx: dict) -> Iterator[Event]:
     yield "mode", "simple"
     hits = search.search(question, campus=ctx.get("campus"))
     if not hits:
-        yield "delta", "AI 가 연결되지 않아 답할 수 없어요. ‘AI 연결 설정’에서 내 API 키를 넣어 주세요."
+        yield "delta", "이 질문에 맞는 캠퍼스 안내를 찾지 못했어요. 시설이나 서비스 이름을 넣어 다시 물어보세요."
     else:
         yield "delta", "간단 모드예요. 찾은 자료를 그대로 보여 드려요."
         for h in hits[:3]:

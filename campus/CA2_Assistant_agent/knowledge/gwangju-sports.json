@@ -1,0 +1,111 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-gym-guide",
+      "title": "스포츠센터 헬스장 정규 운영시간",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do",
+      "sections": [
+        {
+          "section": "평일 이용과 휴관일",
+          "text": "헬스장은 평일에 오전 6시부터 오후 1시까지, 오후 2시부터 밤 10시까지 운영합니다. 주말·공휴일과 개교기념일인 6월 9일은 휴관일입니다."
+        }
+      ]
+    },
+    {
+      "id": "yongbong-field-booking",
+      "title": "풋살장·운동장·테니스장 대관",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do",
+      "sections": [
+        {
+          "section": "시설 선택과 예약 가능일",
+          "text": "스포츠센터 시설물대관신청 안내에서 종합운동장, 풋살장, 테니스장을 확인할 수 있습니다. 이용일 일주일 전부터 예약할 수 있으며 풋살장은 종합운동장과 공과대학에 나뉘어 있습니다."
+        },
+        {
+          "section": "교내 구성원 이용 기준",
+          "text": "사용자 전원이 전남대학교 학생이나 교직원이면 교내 구성원으로 신청합니다. 함께 이용하는 사람 중 외부인이 있으면 일반 이용자로 구분합니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "sports-gym-hours",
+      "questions": [
+        "학교 헬스장은 평일에 몇 시까지 열어?",
+        "점심 한 시 반에 학교 헬스장 운동할 수 있어?",
+        "스포츠센터 헬스장 이용시간"
+      ],
+      "answer": "스포츠센터 헬스장의 평일 운영시간은 06:00~13:00와 14:00~22:00입니다. 13:00~14:00은 두 운영 시간 사이의 휴식 시간입니다.",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do"
+    },
+    {
+      "id": "sports-gym-closures",
+      "questions": [
+        "학교 헬스장은 주말이나 공휴일에도 해?",
+        "스포츠센터 헬스장 개교기념일 휴관",
+        "토요일에 헬스장 열려?"
+      ],
+      "answer": "스포츠센터 헬스장은 토·일요일, 공휴일, 전남대 개교기념일인 6월 9일에 쉽니다.",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do"
+    },
+    {
+      "id": "sports-reservation-window",
+      "questions": [
+        "학교 풋살장 대관은 며칠 전부터 예약해?",
+        "테니스코트 예약 언제 열려?",
+        "종합운동장 이용 신청 기간"
+      ],
+      "answer": "스포츠센터 안내에 따르면 종합운동장·풋살장·테니스장은 사용일 1주일 전부터 예약할 수 있습니다. 원하는 날짜의 빈 시간은 시설물대관신청에서 확인하세요.",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
+    },
+    {
+      "id": "sports-futsal-locations",
+      "questions": [
+        "용봉캠퍼스에 풋살장은 어디 어디 있어?",
+        "공대에도 풋살 코트가 있어?",
+        "전남대 풋살경기장 위치"
+      ],
+      "answer": "풋살장은 종합운동장에 2면, 공과대학에 2면 있습니다. 예약할 때 어느 쪽 경기장인지 확인하세요.",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
+    },
+    {
+      "id": "sports-external-guest",
+      "questions": [
+        "외부인 친구랑 풋살장 쓰면 교내 요금이야?",
+        "학생 아닌 사람 포함해서 테니스장 예약",
+        "운동장 대관 교내구성원 기준",
+        "풋살 모임에 타대생이 있어도 학생 요금을 적용해?"
+      ],
+      "answer": "운동장·풋살장·테니스장 대관 때는 이용자 전원이 전남대 학생이나 교직원이어야 교내 구성원으로 구분됩니다. 타대생 등 외부인이 한 명이라도 함께하면 일반 요금 기준이 적용됩니다.",
+      "campus": "gwangju",
+      "category": "체육시설",
+      "dept": "전남대학교 스포츠센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "docs": [
+    {
+      "id": "jnu-eduroam-guide",
+      "title": "전남대학교 에듀롬(eduroam) 무선 인터넷",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do",
+      "sections": [
+        {
+          "section": "교내 무선 네트워크 선택과 로그인",
+          "text": "노트북이나 휴대폰의 Wi-Fi 목록에서 eduroam을 선택합니다. 기기의 인증 화면에 전남대 포털 아이디 뒤에 @jnu.ac.kr를 붙여 입력하고 포털 비밀번호로 로그인하세요."
+        },
+        {
+          "section": "참여 기관에서 연결하기",
+          "text": "에듀롬은 참여 대학·연구기관이 함께 제공하는 무선 로밍 서비스입니다. 방문한 기관에서도 eduroam이 보이면 전남대 계정으로 연결할 수 있습니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "eduroam-network",
+      "questions": [
+        "학교에서 에듀롬을 쓰려면 와이파이 목록에서 뭘 골라?",
+        "노트북 교내 와이파이 이름이 뭐야?",
+        "전남대 와이파이 eduroam 연결할 네트워크"
+      ],
+      "answer": "기기의 와이파이 목록에서 이름이 eduroam인 네트워크를 선택하세요. 노트북과 스마트폰 모두 이용할 수 있습니다.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    },
+    {
+      "id": "eduroam-username",
+      "questions": [
+        "전남대 학생은 에듀롬 아이디를 어떤 형식으로 입력해?",
+        "학교 와이파이 아이디 뒤에 뭘 붙여?",
+        "eduroam 로그인 계정 형식"
+      ],
+      "answer": "기기의 와이파이 설정에서 사용자 이름을 ‘포털아이디@jnu.ac.kr’ 형식으로 입력하고 전남대 포털 비밀번호로 인증하세요.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    },
+    {
+      "id": "eduroam-reconnect",
+      "questions": [
+        "에듀롬을 처음 설정한 뒤에도 연결할 때마다 다시 인증해야 해?",
+        "학교 와이파이 매번 로그인해야 돼?",
+        "포털 비밀번호 바꾸면 에듀롬은 어떻게 돼?"
+      ],
+      "answer": "기기에 에듀롬 설정을 저장했다면 포털 비밀번호가 그대로인 동안에는 연결할 때마다 인증할 필요가 없습니다. 포털 비밀번호를 변경했다면 새 비밀번호로 인증하세요.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    },
+    {
+      "id": "eduroam-roaming",
+      "questions": [
+        "다른 대학에 갔을 때도 내 학교 계정으로 와이파이를 쓸 수 있어?",
+        "타대학 방문할 때 전남대 에듀롬 접속",
+        "해외 대학에서도 eduroam 로밍 돼?"
+      ],
+      "answer": "방문한 대학이나 연구기관이 에듀롬에 참여하고 그곳에서 eduroam 네트워크가 잡히면, 전남대 계정으로 와이파이를 이용할 수 있습니다.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    },
+    {
+      "id": "eduroam-help",
+      "questions": [
+        "에듀롬 이용 문의는 어디로 하면 돼?",
+        "eduroam 연결 문의 전화번호",
+        "학교 에듀롬 고객센터 연락처",
+        "에듀롬이 안 잡힐 때 문의할 곳은?"
+      ],
+      "answer": "전남대 정보화본부가 안내하는 에듀롬 문의처는 02-882-5363입니다. 전화 연결 후 ARS 6번을 선택하세요.",
+      "campus": "common",
+      "category": "정보화",
+      "dept": "전남대학교 정보화본부",
+      "verifiedAt": "2026-11-26",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+    }
+  ]
+}

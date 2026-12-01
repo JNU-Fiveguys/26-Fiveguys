@@ -1,6 +1,6 @@
 """지식 베이스 — knowledge/*.json 의 문서·FAQ 를 읽어 검색할 조각(chunk)으로 만든다. 표준 라이브러리만.
 
-자동 수집은 하지 않는다(CG5) — 사람이 정리한 JSON 만 읽는다. 형식은 knowledge/sample.json · README.
+공식 원문을 확인해 작성한 JSON을 읽는다(CG5). 형식과 등록된 자료는 knowledge/README.md에 정리한다.
     문서  {id, title, sourceUrl, campus, category, dept, verifiedAt, sections: [{section, text}]}
     FAQ   {id, questions[], answer, campus, category, dept, verifiedAt, sourceUrl}
 조각 메타는 정의서 6절: docId · section · campus · category · verifiedAt · sourceUrl · dept.

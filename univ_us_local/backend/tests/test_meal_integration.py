@@ -184,3 +184,30 @@ def test_responses_schedule_and_assignments_through_desktop_api(desktop_app, cli
     assert "중간 발표" in outputs[0]["output"] and "보고서 제출" in outputs[1]["output"]
     assert "private-grade" not in json.dumps(requests) and "private-score" not in json.dumps(requests)
     assert '"href": "/assignments"' in response.text
+
+
+def test_public_campus_answer_through_desktop_chat_without_key(client, monkeypatch):
+    from app import assistant as bridge
+    from assistant import llm, settings
+
+    monkeypatch.setattr(settings, "slot", lambda: settings.Slot("", "", "", "none"))
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("간단 모드의 공개 FAQ 검색이 모델이나 학사 도구를 호출했습니다.")
+
+    monkeypatch.setattr(llm, "_post", unexpected_call)
+    monkeypatch.setattr(bridge, "_api", unexpected_call)
+    response = client.post("/api/assistant/v1/agent/chat", json={
+        "campus": "gwangju",
+        "messages": [{"role": "user", "content": "오늘 학식 메뉴는 어디서 봐?"}],
+    })
+    assert response.status_code == 200
+    assert 'event: mode\ndata: "simple"' in response.text
+    assert "event: done" in response.text and "event: error" not in response.text
+
+    prefix = "event: card\ndata: "
+    cards = [json.loads(event.removeprefix(prefix)) for event in response.text.split("\n\n")
+             if event.startswith(prefix)]
+    assert any(card["type"] == "source" and "주간식단" in card["data"]["text"] and
+               card["data"]["sourceUrl"] == "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
+               for card in cards)

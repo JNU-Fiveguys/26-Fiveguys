@@ -1,0 +1,114 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-accessible-equipment",
+      "title": "장애학생용 학습 보조기기와 비치 장소",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do",
+      "sections": [
+        {
+          "section": "읽기 보조기기",
+          "text": "센터의 보유 목록에서 휴대용 독서확대기의 비치 장소는 장애학생지원센터입니다. 고정형 독서확대기와 화면 확대 프로그램은 장애학생열람실에 있습니다."
+        },
+        {
+          "section": "열람실 책상",
+          "text": "장애학생열람실에는 높이조절책상과 휠체어 맞춤형 테이블이 있습니다. 특정 기기의 당일 이용 가능 여부는 센터에 문의하세요."
+        }
+      ]
+    },
+    {
+      "id": "yongbong-accessible-student-life",
+      "title": "장애학생 생활관 입주 지원과 지도교수제",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do",
+      "sections": [
+        {
+          "section": "생활관 신청",
+          "text": "생활관 입주 서류는 모집 기간에 생활관 행정실로 제출합니다. 학교는 장애학생이 BTL 생활관 1층에 우선 입주할 수 있도록 지원합니다."
+        },
+        {
+          "section": "지도교수의 지원 범위",
+          "text": "장애학생 지도교수제는 대학생활을 설계할 수 있도록 학습, 생활 적응, 진로에 관한 지도를 제공합니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "accessibility-center-contact",
+      "questions": [
+        "장애학생지원센터에 어디로 연락해?",
+        "용봉 장애학생 지원센터 전화번호와 위치",
+        "장애학생지원센터 방문 문의"
+      ],
+      "answer": "광주 장애학생지원센터 홈페이지에 나온 대표번호는 062-530-1073입니다. 방문 장소는 도서관 별관 1층 학생과로 안내되어 있습니다.",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/index.do"
+    },
+    {
+      "id": "accessibility-reading-aids",
+      "questions": [
+        "학교에서 휴대용 독서확대기는 어디에 있어?",
+        "저시력 학생용 확대기 있는 곳",
+        "장애학생지원센터 글씨 확대 보조기기"
+      ],
+      "answer": "휴대용 독서확대기는 장애학생지원센터에, 고정형 독서확대기는 장애학생열람실에 비치된 것으로 안내됩니다. 사용하려는 날짜에 이용할 수 있는지는 센터에 확인하세요.",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do"
+    },
+    {
+      "id": "accessibility-adjustable-desks",
+      "questions": [
+        "높이 조절 책상이나 휠체어용 테이블은 어디 있어?",
+        "장애학생열람실에 높낮이 책상이 있어?",
+        "휠체어 맞춤형 테이블 비치 장소"
+      ],
+      "answer": "센터의 학습기자재 목록에 따르면 높이조절책상과 휠체어 맞춤형 테이블은 장애학생열람실에 있습니다.",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do"
+    },
+    {
+      "id": "accessibility-housing",
+      "questions": [
+        "장애학생 생활관 우선입주는 어떻게 신청해?",
+        "기숙사 1층 우선 배정 신청할 곳",
+        "장애학생 BTL 입주 서류 어디에 내?"
+      ],
+      "answer": "생활관 입주 신청 기간에 생활관 행정실로 서류를 제출하세요. 장애학생이 BTL 생활관 1층을 우선 이용할 수 있도록 지원하는 제도입니다.",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do"
+    },
+    {
+      "id": "accessibility-advisor",
+      "questions": [
+        "장애학생 지도교수제에서 어떤 도움을 받을 수 있어?",
+        "장애 학생의 대학생활이나 진로를 지도해 주는 제도",
+        "장애학생 지도교수 역할"
+      ],
+      "answer": "장애학생 지도교수제는 학습, 대학생활, 진로를 함께 계획하고 실천하도록 지도하는 제도입니다.",
+      "campus": "gwangju",
+      "category": "장애학생 지원",
+      "dept": "전남대학교 장애학생지원센터",
+      "verifiedAt": "2026-11-28",
+      "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do"
+    }
+  ]
+}

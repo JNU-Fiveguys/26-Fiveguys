@@ -22,7 +22,9 @@ def test_simple_mode_without_llm():
     ev = _run("프린터 어디 있어?")
     assert ev[0] == ("mode", "simple") and ev[-1] == ("done", None)
     assert any(k == "card" and d["type"] == "source" for k, d in ev)
-    assert [k for k, _ in _run("asdf")] == ["mode", "delta", "done"]
+    empty = _run("asdf")
+    assert [k for k, _ in empty] == ["mode", "delta", "done"]
+    assert "캠퍼스 안내를 찾지 못했어요" in empty[1][1]
 
 
 def test_search_then_answer(fake_llm):
