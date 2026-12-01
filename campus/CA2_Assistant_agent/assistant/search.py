@@ -10,6 +10,7 @@ import math
 import re
 from collections import Counter
 from functools import lru_cache
+from itertools import zip_longest
 from typing import Optional
 
 from . import config as C
@@ -34,7 +35,7 @@ _SUBJECT_WORDS = {
     "학생식당": "학식 학생식당 식단표 식권 햇들마루", "생협 매장": "간식 과자 매점 서점 교재 문구 기념품 쿱스켓 편의점",
     "교통": "셔틀 정류장 정류소 나들목 우편번호", "체육시설": "풋살 테니스 헬스장 스포츠센터",
     "학생생활상담": "개인상담 심리상담 학생상담 학생생활상담 심리검사",
-    "장애학생 지원": "장애학생 장애지원 휠체어 높낮이 확대기",
+    "장애학생 지원": "장애학생 장애지원 휠체어 높낮이 높이조절책상 확대기",
 }
 _SUBJECTS = {category: tuple(words.split()) for category, words in _SUBJECT_WORDS.items()}
 # 검색된 문단에도 질문의 구체적인 대상이 있어야 한다. 새 자료를 등록하면 같은 규칙으로 검색된다.
@@ -44,13 +45,33 @@ _FACETS = [re.compile(words, re.I) for words in (
     r"퍼스널트레이닝|트레이너|(?<![a-z])pt(?![a-z])", r"간식|과자|매점|편의점|쿱스켓", r"세탁|빨래", r"택배|우편물",
 )]
 _HOUSING_ADMISSION = re.compile(r"(기숙사|생활관).*(신청|모집|입주)|(신청|모집|입주).*(기숙사|생활관)")
-_ACADEMIC = re.compile(r"과제|시험일정|시험시간표|졸업.{0,6}학점|내성적|수강신청|성적표|내시간표|시험언제|강의자료|강의노트|강의록|pdf")
+_ACADEMIC = re.compile(r"과제|시험일정|시험시간표|졸업.{0,6}학점|내성적|수강신청|성적표|내시간표|시험언제|수업일정|수업시간표|내수업|강의자료|강의노트|강의록|pdf")
 _PERSONAL_STATUS = re.compile(r"(접수|처리|승인|입금|취소)(됐|되었|상태|여부)|내(신청|민원|접수)내역")
 # 조사가 붙은 목적어나 구체적인 물건·규정이 자료 어디에도 등장하지 않으면 시설 이름만으로 답하지 않는다.
 _OBJECT = re.compile(r"(?:^|\s)([가-힣]{2,})(?:을|를)(?=\s|[?.!,]|$)")
 _QUALIFIED_NOUN = re.compile(r"([가-힣]{2,})\s+(?:주기|규정|[가-힣]+권도|비밀번호|성분표|동반|기록)")
+_REQUEST_TARGET = re.compile(r"(?:^|\s)([가-힣a-z0-9]{2,})\s+(?=빌릴|빌려|대여|보관|충전|동반|반입|환불|대관료|수강료|가격|판매)", re.I)
+_ROOM_TARGET = re.compile(r"(?:^|\s)([가-힣]{1,}실)(?:은|는|이|도|의)?\s+(?=어디|몇\s*층|있|위치|이용|개방)")
 _GENERIC_OBJECTS = frozenset("이용 신청 발급 학교 전남대 전남대학교 캠퍼스 서비스 방법 절차 정보 안내 문의 위치 시간 시간대 곳 이름 번호 사용 수 있는 일 것 도움 설명 내용 알고 학생 방문 얼마 자격 결제 카드 돈 준비 필요 어떻게".split())
+_NON_ITEMS = _GENERIC_OBJECTS | _QUESTION_WORDS | {"직접", "미리", "따로", "다시", "일반"}
+# 장소와 물건이 맞아도, 비치·사용 안내만으로 대여·충전·환불이나 가격을 안내할 수 없다.
+_SERVICE_EVIDENCE = [(re.compile(asked), re.compile(answer)) for asked, answer in (
+    (r"빌릴|빌려|빌리(?!러)|대여", r"빌릴|빌려|빌리|대여|대출(?!반납실)"),
+    (r"충전", r"충전"),
+    (r"환불", r"환불|취소"),
+    (r"가격|대관료|수강료|수수료|비용|얼마(?:야|예요|인가|일까|내|$)", r"가격|요금|비용|수수료|발급비|무료|유료|[0-9]원"),
+)]
 _CAMPUS_NAMES = {"gwangju": ("광주", "용봉"), "yeosu": ("여수",), "hwasun": ("화순",)}
+_CONJUNCTION = re.compile(r"(?<=[가-힣0-9])(?:이랑|랑|하고|와|과)(?=\s)|[,，]|[?？](?=\s*\S)|\s+(?:그리고|및)\s+")
+_SERVICES = ("택배", "세탁", "복사", "출력", "분실물", "주차", "식권", "매점", "회의실")
+# 대화에서 다시 쓸 수 있는 것은 공개 장소·용도·요일뿐이다.
+_ASPECTS = {
+    "운영시간": r"운영시간|이용시간|개관|몇시|문[을이]?(?:열|닫)|열어|닫아",
+    "전화번호": r"전화|연락처|대표번호", "위치": r"위치|어디|몇층|어느층",
+    "비용": r"비용|요금|수수료|얼마|가격", "계정 형식": r"아이디|사용자이름|계정형식",
+    "좌석": r"빈자리|잔여좌석", "예약": r"예약|예매",
+}
+_PERIODS = ("평일", "토요일", "일요일", "주말", "방학", "학기중", "공휴일", "점심시간")
 
 
 def compact(text: str) -> str:
@@ -67,6 +88,54 @@ def subject_terms(question: str) -> list[str]:
     return [word for words in _SUBJECTS.values() for word in words if word in text]
 
 
+def campus_terms(question: str) -> list[str]:
+    text = compact(question)
+    return [names[0] for names in _CAMPUS_NAMES.values() if any(n in text for n in names)]
+
+
+def aspects(question: str) -> list[str]:
+    text = compact(question)
+    return [label for label, pattern in _ASPECTS.items() if re.search(pattern, text)]
+
+
+def periods(question: str) -> list[str]:
+    text = compact(question)
+    return [period for period in _PERIODS if period in text]
+
+
+def _requested_items(query: str) -> list[tuple[str, ...]]:
+    items = []
+    for word in [*_REQUEST_TARGET.findall(query.lower()), *_ROOM_TARGET.findall(query)]:
+        stem = word[:-1] if len(word) > 2 and word[-1] in "을를은는이가도" else word
+        if stem not in _NON_ITEMS:
+            items.append((word, stem))
+    return items
+
+
+def question_parts(query: str) -> list[str]:
+    """각 쪽에 공개 시설이나 서비스가 있는 병렬 질문만 나눈다."""
+    parts = [s.strip() for s in _CONJUNCTION.split(query) if s.strip()]
+    if not 2 <= len(parts) <= 3 or not all(subjects(s) or _requested_items(s) or any(v in s for v in _SERVICES) for s in parts):
+        return [query]
+    named = [subject_terms(s) for s in parts]
+    # 두 지명 사이의 셔틀처럼 하나의 대상을 설명하는 문장을 보존한다.
+    if not all(named) and not any(_requested_items(p) for p in parts) and len(set(v for s in parts for v in _SERVICES if v in s)) < 2:
+        return [query]
+    shared_names = next((v for v in named if v), []) if sum(bool(v) for v in named) == 1 else []
+    shared_campus = campus_terms(query)
+    result = []
+    for part, names in zip(parts, named):
+        extra = []
+        if len(shared_campus) == 1 and not campus_terms(part):
+            extra.extend(shared_campus)
+        if not names:
+            extra.extend(shared_names)
+        if not aspects(part) and not periods(part):
+            extra.extend([*periods(parts[-1]), *aspects(parts[-1])])
+        result.append(" ".join([part, *extra]))
+    return result
+
+
 def coverage_question(question: str) -> bool:
     text = compact(question)
     return any(pattern.search(text) for pattern in _FACETS)
@@ -80,6 +149,25 @@ def academic_question(question: str) -> bool:
 
 
 def _specific_topic(text: str, subject: set[str]) -> str:
+    if "학생증" in subject and "재발급" in text and not re.search(r"국제|체크카드", text):
+        if re.search(r"망가|훼손|파손|손상", text):
+            return "card-reissue-office"
+        if re.search(r"돈내|수수료|얼마|비용|무료|유료", text) and not re.search(r"어디|창구", text):
+            return "card-reissue-fee"
+    if re.search(r"백도|별관", text) and re.search(r"노트북|계산기", text) and not re.search(r"몇층|어느층", text):
+        return "annex-laptop-use"
+    if "정보화" in subject and re.search(r"계정형식|아이디|사용자이름", text):
+        if not re.search(r"재인증|매번|때마다|변경|다른|해외|타대", text):
+            return "wifi-account"
+    if "학생식당" in subject and re.search(r"식권|결제", text):
+        if re.search(r"현장|오프라인|앱없이|안사고", text):
+            return "meal-counter"
+        if re.search(r"qr|스캔|스캐너|식권함", text):
+            return "meal-redemption"
+        if re.search(r"모바일|휴대폰|앱", text) and re.search(r"결제|구매|구입|주문|미리사", text):
+            return "meal-mobile"
+    if "보건" in subject and "전화번호" in aspects(text) and not re.search(r"전문의|진료과|가정의학|정신건강|예약", text):
+        return "clinic-phone"
     if re.search(r"백도|별관", text) and re.search(r"자리|좌석", text) and re.search(r"남|빈자리|잔여|지금|현재", text):
         return "seat-availability"
     if "도서관" in subject and not re.search(r"매점|간식|과자|복사|반납|대출|연장|예약|밤샘|밤새|새벽|노트북|24시간|백야", text):
@@ -119,15 +207,14 @@ def _unsupported_object(query: str, corpus: list[dict]) -> bool:
     return any(not known(term) for term in qualifiers) or bool(objects and not any(map(known, objects)))
 
 
-def search(query: str, campus: Optional[str] = None, category: Optional[str] = None, k: Optional[int] = None,
-           chunks: Optional[list[dict]] = None) -> list[dict]:
-    """→ 점수 높은 순 [{…조각, score, stale}]. 문턱을 못 넘으면 빈 목록."""
-    campus = campus or C.DEFAULT_CAMPUS
+def _rank(query: str, campus: str, category: Optional[str], k: int, chunks: list[dict]) -> list[dict]:
     subject = subjects(query)
     plain = compact(query)
     topic = _specific_topic(plain, subject)
     facets = [pattern for pattern in _FACETS if pattern.search(plain)]
-    corpus = [c for c in (kb.chunks() if chunks is None else chunks) if c["campus"] in (campus, "common")]
+    services = [evidence for asked, evidence in _SERVICE_EVIDENCE if asked.search(plain)]
+    requested_items = _requested_items(query)
+    corpus = [c for c in chunks if c["campus"] in (campus, "common")]
     if "셔틀" not in plain and any(name in plain for code, names in _CAMPUS_NAMES.items() if code != campus for name in names):
         corpus = [c for c in corpus if c["campus"] == "common"]
     if _PERSONAL_STATUS.search(plain) or _unsupported_object(query, corpus):
@@ -144,6 +231,10 @@ def search(query: str, campus: Optional[str] = None, category: Optional[str] = N
             continue
         evidence = compact(c["match"])
         if any(not f.search(evidence) for f in facets):
+            continue
+        if any(not service.search(compact(c["text"])) for service in services):
+            continue
+        if any(not any(form in evidence for form in forms) for forms in requested_items):
             continue
         if _HOUSING_ADMISSION.search(plain) and not re.search(r"장애|우선|세탁|택배|수리|고장|출력", plain):
             if c["category"] == "장애학생 지원" or not re.search(r"입주자?모집|입주신청|입사신청|모집기간|입주접수|입주일정", evidence):
@@ -180,4 +271,24 @@ def search(query: str, campus: Optional[str] = None, category: Optional[str] = N
     scored.sort(key=lambda row: (row[0], row[1]), reverse=True)
     return [{**{key: value for key, value in c.items() if key not in ("match", "questions", "topic")},
              "score": round(score, 3), "stale": kb.is_stale(c["verifiedAt"])}
-            for _, score, c in scored[:k or C.SEARCH_TOP_K]]
+            for _, score, c in scored[:k]]
+
+
+def search_groups(query: str, campus: Optional[str] = None, category: Optional[str] = None, k: Optional[int] = None,
+                  chunks: Optional[list[dict]] = None) -> list[tuple[str, list[dict]]]:
+    corpus = kb.chunks() if chunks is None else chunks
+    limit = C.SEARCH_TOP_K if k is None else max(0, k)
+    return [(part, _rank(part, campus or C.DEFAULT_CAMPUS, category, limit, corpus)) for part in question_parts(query)]
+
+
+def search(query: str, campus: Optional[str] = None, category: Optional[str] = None, k: Optional[int] = None,
+           chunks: Optional[list[dict]] = None) -> list[dict]:
+    groups = search_groups(query, campus, category, k, chunks)
+    if len(groups) == 1:
+        return groups[0][1]
+    unique = {}
+    for rank in zip_longest(*(hits for _, hits in groups)):
+        for hit in rank:
+            if hit:
+                unique.setdefault(hit["id"], hit)
+    return list(unique.values())[:C.SEARCH_TOP_K if k is None else max(0, k)]

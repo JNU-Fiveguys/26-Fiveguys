@@ -99,3 +99,38 @@ def test_public_search_does_not_end_a_mixed_tool_turn(public, monkeypatch):
     assert len(rounds) == 2 and any(k == "pending" for k, _ in events)
     assert any(k == "card" and data["type"] == "source" for k, data in events)
     assert "알림 미리보기" in "".join(data for k, data in events if k == "delta")
+
+
+@pytest.mark.parametrize("question", ["홍도랑 백도 토요일 운영시간 각각 알려줘", "백도랑 홍도 토요일 운영시간 각각 알려줘"])
+def test_multi_facility_selection_uses_one_request_and_keeps_both_sources(public, monkeypatch, question):
+    payloads = []
+    def choose(messages):
+        payload = json.loads(messages[-1]["content"])
+        payloads.append(payload)
+        ids = [next(row["id"] for row in payload["sources"] if row["part"] == part) for part in (1, 2)]
+        return {"content": json.dumps({"use": ids})}
+    monkeypatch.setattr(llm, "chat", choose)
+    result = grounding.campus_answer(question, "gwangju")
+    assert len(payloads) == 1 and len(result["cards"]) == 2
+    assert "토요일에는 휴관" in result["message"] and "06:00~24:00" in result["message"]
+    assert result["message"] == "\n\n".join(c["data"]["text"] for c in result["cards"])
+
+
+def test_partial_multi_question_identifies_the_missing_part(public, monkeypatch):
+    monkeypatch.setattr(llm, "chat", lambda messages: {"content": '{"use":[1]}'})
+    result = grounding.campus_answer("홍도 운영시간이랑 기숙사 입주 모집일 알려줘", "gwangju")
+    assert len(result["cards"]) == 1 and "본관" in result["cards"][0]["data"]["text"]
+    assert "기숙사 입주 모집일" in result["message"] and "찾지 못" in result["message"]
+    monkeypatch.setattr(llm, "chat", lambda *a: pytest.fail("근거 없는 요청을 외부로 보냈습니다"))
+    result = grounding.campus_answer("학생식당 유아차 대여랑 헬스장 캐리어 보관", "gwangju")
+    assert not result["cards"] and result["message"] == grounding.NO_GUIDE
+
+
+def test_followups_keep_campus_and_stop_at_a_private_turn(public):
+    def turns(*items):
+        return [{"role":"user", "content":s} for s in items]
+    q = grounding.campus_query(turns("여수 보건진료소 운영시간은?", "그럼 점심시간은?"), standalone=False)
+    assert "여수" in q and "보건진료소" in q and not search.search(q)
+    q = grounding.campus_query(turns("정보마루는 평일 몇 시까지 해?", "그럼 토요일은?", "그럼 방학 중 평일은?"), standalone=False)
+    assert search.search(q)[0]["id"] == "infomaru-weekday"
+    assert not grounding.campus_query(turns("여수 보건진료소 운영시간은?", "내 과제 마감일", "그럼 토요일은?"), standalone=False)

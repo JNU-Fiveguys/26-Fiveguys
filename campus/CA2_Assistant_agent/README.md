@@ -45,7 +45,7 @@ cd campus/CA2_Assistant_agent
 | `assistant/llm.py` | OpenAI 호환 호출 — 대화 · 스트리밍 · 도구 호출 조립 · 모델 목록 · 연결 시험 |
 | `assistant/kb.py` · `search.py` | `knowledge/*.json` 을 조각내 키워드(BM25) 검색 — 캠퍼스 필터 · 근거 문턱 · 오래된 문서 표시 |
 | `assistant/agent.py` | 도구 고르기(등록 방식) · 한 턴 상한 · 알림 미리보기 · LLM 없을 때 간단 모드 |
-| `assistant/grounding.py` | 공개 생활 질문의 근거 선택 · 후속 질문의 시설명 연결 · 위기 연락처 안내 |
+| `assistant/grounding.py` | 복수 시설별 공개 근거 선택 · 후속 질문의 시설·캠퍼스·시간대 연결 · 위기 연락처 안내 |
 | `assistant/pdfsearch.py` | 강의자료 PDF 를 쪽별 글자로 읽어(캐시) 질문과 맞는 쪽만 고른다 — 출처 '파일 p.N'. 쪽수 상한을 넘으면 답하지 않는다 |
 | `assistant/privacy.py` | 학번·주민등록번호·비밀번호처럼 보이면 보내기 전에 묻기 |
 | `assistant/api.py` · `web/index.html` | 로컬 API(127.0.0.1 전용) + 시험용 화면 |

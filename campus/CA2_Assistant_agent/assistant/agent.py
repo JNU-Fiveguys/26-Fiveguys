@@ -85,8 +85,7 @@ def specs() -> list[dict]:
       enabled=lambda: bool(kb.chunks()))
 def _search_campus_info(args: dict, ctx: dict) -> dict:
     query = str(args.get("query") or "")
-    hits = search.search(query, campus=ctx.get("campus"))
-    result = grounding.answer(query, hits)
+    result = grounding.campus_answer(query, ctx["campus"])
     return {"content": {"status": "캠퍼스 안내 결과를 화면에 표시했다. 남은 요청에만 답한다."},
             "cards": result["cards"], "campus_answer": result["message"]}
 
@@ -122,13 +121,20 @@ def _simple(question: str, ctx: dict) -> Iterator[Event]:
         yield "done", None
         return
     query = grounding.campus_query(ctx["recent"], _role == ROLE_CAMPUS)
-    hits = search.search(query or question, campus=ctx.get("campus"))
-    if not hits:
+    if not query and grounding.followup(question):
+        yield "delta", grounding.CLARIFY
+        yield "done", None
+        return
+    groups = search.search_groups(query or question, campus=ctx.get("campus"))
+    if not any(hits for _, hits in groups):
         yield "delta", grounding.NO_GUIDE
     else:
         yield "delta", "간단 모드예요. 찾은 자료를 그대로 보여 드려요."
-        for h in hits[:3]:
-            yield "card", grounding.card(h)
+        for part, hits in groups:
+            if not hits:
+                yield "delta", "\n\n" + grounding.missing_part(part)
+            for hit in hits[:3 if len(groups) == 1 else 1]:
+                yield "card", grounding.card(hit)
     yield "done", None
 
 
@@ -172,10 +178,14 @@ def run(messages: list[dict], campus: Optional[str] = None, now: Optional[dateti
         campus_question = grounding.campus_query(recent, _role == ROLE_CAMPUS)
         if campus_question:
             yield "tool", {"name": "search_campus_info"}
-            result = grounding.answer(campus_question, search.search(campus_question, campus=ctx["campus"]))
+            result = grounding.campus_answer(campus_question, ctx["campus"])
             yield "delta", result["message"]
             for card in result["cards"]:
                 yield "card", card
+            yield "done", None
+            return
+        if grounding.needs_clarification(prompt):
+            yield "delta", grounding.CLARIFY
             yield "done", None
             return
         available_tools = specs()

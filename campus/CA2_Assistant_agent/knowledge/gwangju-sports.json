@@ -6,7 +6,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do",
       "sections": [
         {
@@ -21,7 +21,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do",
       "sections": [
         {
@@ -43,11 +43,11 @@
         "점심 한 시 반에 학교 헬스장 운동할 수 있어?",
         "스포츠센터 헬스장 이용시간"
       ],
-      "answer": "스포츠센터 헬스장의 평일 운영시간은 06:00~13:00와 14:00~22:00입니다. 13:00~14:00은 두 운영 시간 사이의 휴식 시간입니다.",
+      "answer": "스포츠센터 헬스장은 평일 06:00~13:00와 14:00~22:00에 이용할 수 있습니다. 13:00~14:00은 운영시간에서 제외됩니다.",
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do"
     },
     {
@@ -61,7 +61,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/13492/subview.do"
     },
     {
@@ -75,7 +75,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
     },
     {
@@ -89,7 +89,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
     },
     {
@@ -104,7 +104,7 @@
       "campus": "gwangju",
       "category": "체육시설",
       "dept": "전남대학교 스포츠센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sports.jnu.ac.kr/sports/19358/subview.do"
     }
   ]

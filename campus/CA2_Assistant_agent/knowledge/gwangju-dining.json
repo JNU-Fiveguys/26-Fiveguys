@@ -5,13 +5,13 @@
       "title": "용봉 학생식당 주간식단 확인",
       "campus": "gwangju",
       "category": "학생식당",
-      "dept": "전남대학교 미디어포털",
-      "verifiedAt": "2026-11-28",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx",
       "sections": [
         {
           "section": "식당과 날짜 고르기",
-          "text": "전남대학교 미디어포털의 ‘주간식단’에는 용봉의 제1학생마루식당, 햇들마루, 제2학생마루식당이 따로 나옵니다. 가려는 식당에서 날짜와 끼니를 맞춰 메뉴를 확인하세요."
+          "text": "전남대학교 미디어포탈의 ‘주간식단’에는 용봉의 제1학생마루식당, 햇들마루, 제2학생마루식당이 따로 나옵니다. 가려는 식당에서 날짜와 끼니를 맞춰 메뉴를 확인하세요."
         }
       ]
     },
@@ -21,8 +21,8 @@
       "campus": "gwangju",
       "category": "학생식당",
       "dept": "전남대학교 학생과",
-      "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
       "sections": [
         {
           "section": "식당을 고르고 결제하기",
@@ -46,11 +46,11 @@
         "전대 학식 오늘 뭐야?",
         "학교 밥 뭐 나와?"
       ],
-      "answer": "전남대 미디어포털 ‘주간식단’에서 용봉의 식당 이름을 찾고 원하는 날짜의 메뉴를 확인하세요. 제1학생마루, 햇들마루, 제2학생마루 식단이 따로 나옵니다.",
+      "answer": "전남대 미디어포탈 ‘주간식단’에서 용봉의 식당 이름을 찾고 원하는 날짜의 메뉴를 확인하세요. 제1학생마루, 햇들마루, 제2학생마루 식단이 따로 나옵니다.",
       "campus": "gwangju",
       "category": "학생식당",
-      "dept": "전남대학교 미디어포털",
-      "verifiedAt": "2026-11-28",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
     },
     {
@@ -63,8 +63,8 @@
       "answer": "용봉 제1학생마루식당은 062-530-0340, 햇들마루 식당은 062-530-0015로 문의하세요.",
       "campus": "gwangju",
       "category": "학생식당",
-      "dept": "전남대학교 미디어포털",
-      "verifiedAt": "2026-11-28",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
     },
     {
@@ -78,9 +78,10 @@
       "campus": "gwangju",
       "category": "학생식당",
       "dept": "전남대학교 학생과",
-      "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do",
-      "publisher": "전남대학교 신소재공학부"
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
+      "publisher": "전남대학교 신소재공학부",
+      "topic": "meal-mobile"
     },
     {
       "id": "cafeteria-ticket-scan",
@@ -94,9 +95,10 @@
       "campus": "gwangju",
       "category": "학생식당",
       "dept": "전남대학교 학생과",
-      "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do",
-      "publisher": "전남대학교 신소재공학부"
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
+      "publisher": "전남대학교 신소재공학부",
+      "topic": "meal-redemption"
     },
     {
       "id": "cafeteria-counter-payment",
@@ -109,9 +111,10 @@
       "campus": "gwangju",
       "category": "학생식당",
       "dept": "전남대학교 학생과",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/974598/artclView.do",
-      "publisher": "전남대학교 소프트웨어공학과"
+      "publisher": "전남대학교 소프트웨어공학과",
+      "topic": "meal-counter"
     }
   ]
 }

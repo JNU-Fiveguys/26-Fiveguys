@@ -6,7 +6,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do",
       "sections": [
         {
@@ -32,7 +32,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
     },
     {
@@ -46,7 +46,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/1013355/artclView.do",
       "publisher": "전남대학교 소프트웨어공학과"
     },
@@ -61,7 +61,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
     },
     {
@@ -75,7 +75,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
     },
     {
@@ -89,7 +89,7 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
     },
     {
@@ -103,8 +103,9 @@
       "campus": "gwangju",
       "category": "보건",
       "dept": "전남대학교 보건진료소",
-      "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do",
+      "topic": "clinic-phone"
     }
   ]
 }

@@ -6,7 +6,7 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do",
       "sections": [
         {
@@ -32,7 +32,7 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
     },
     {
@@ -46,8 +46,9 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
-      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do",
+      "topic": "wifi-account"
     },
     {
       "id": "eduroam-reconnect",
@@ -60,7 +61,7 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
     },
     {
@@ -74,7 +75,7 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
     },
     {
@@ -89,7 +90,7 @@
       "campus": "common",
       "category": "정보화",
       "dept": "전남대학교 정보화본부",
-      "verifiedAt": "2026-11-26",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://ucc.jnu.ac.kr/ucc/2614/subview.do"
     },
     {

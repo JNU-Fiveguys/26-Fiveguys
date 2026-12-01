@@ -6,12 +6,12 @@
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do",
       "sections": [
         {
           "section": "읽기 보조기기",
-          "text": "센터의 보유 목록에서 휴대용 독서확대기의 비치 장소는 장애학생지원센터입니다. 고정형 독서확대기와 화면 확대 프로그램은 장애학생열람실에 있습니다."
+          "text": "장애학생지원센터에 휴대용 독서확대기(피코)가 있습니다. 장애학생열람실에는 독서확대기(센스뷰)와 화면확대프로그램(줌텍스트)이 비치되어 있습니다."
         },
         {
           "section": "열람실 책상",
@@ -25,7 +25,7 @@
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do",
       "sections": [
         {
@@ -47,12 +47,12 @@
         "용봉 장애학생 지원센터 전화번호와 위치",
         "장애학생지원센터 방문 문의"
       ],
-      "answer": "광주 장애학생지원센터 홈페이지에 나온 대표번호는 062-530-1073입니다. 방문 장소는 도서관 별관 1층 학생과로 안내되어 있습니다.",
+      "answer": "장애학생지원센터 대표번호는 062-530-1073입니다. 센터의 위치 안내 본문은 광주 도서관 별관 1층 학생과로 안내합니다. 방문 전 대표번호로 확인하세요.",
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
-      "sourceUrl": "https://support.jnu.ac.kr/support/index.do"
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://support.jnu.ac.kr/support/13726/subview.do"
     },
     {
       "id": "accessibility-reading-aids",
@@ -61,11 +61,11 @@
         "저시력 학생용 확대기 있는 곳",
         "장애학생지원센터 글씨 확대 보조기기"
       ],
-      "answer": "휴대용 독서확대기는 장애학생지원센터에, 고정형 독서확대기는 장애학생열람실에 비치된 것으로 안내됩니다. 사용하려는 날짜에 이용할 수 있는지는 센터에 확인하세요.",
+      "answer": "센터 보유 목록에는 휴대용 독서확대기(피코)는 장애학생지원센터, 독서확대기(센스뷰)는 장애학생열람실에 있다고 나옵니다. 사용하려는 날짜에 이용 가능한지는 센터에 확인하세요.",
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do"
     },
     {
@@ -79,7 +79,7 @@
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/7735/subview.do"
     },
     {
@@ -93,7 +93,7 @@
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do"
     },
     {
@@ -107,7 +107,7 @@
       "campus": "gwangju",
       "category": "장애학생 지원",
       "dept": "전남대학교 장애학생지원센터",
-      "verifiedAt": "2026-11-28",
+      "verifiedAt": "2026-12-01",
       "sourceUrl": "https://support.jnu.ac.kr/support/13729/subview.do"
     }
   ]

@@ -1,12 +1,13 @@
 """배포할 캠퍼스 자료를 실제 검색 API와 대화 출처 카드로 확인한다."""
 import json
+import re
 from datetime import date
 from urllib.parse import urlsplit
 
 import pytest
 from fastapi.testclient import TestClient
 
-from assistant import agent, api, config
+from assistant import agent, api, config, kb, search
 
 
 @pytest.fixture
@@ -27,7 +28,9 @@ def test_public_question_returns_citable_faq(public_client, question, expected):
     assert expected in visible, list(visible)
     hit = visible[expected]
     url = urlsplit(hit["sourceUrl"])
-    assert url.scheme == "https" and url.hostname.endswith(".jnu.ac.kr")
+    assert url.scheme == "https" and (url.hostname.endswith(".jnu.ac.kr")
+                                      or (hit["id"] == "student-card-international"
+                                          and hit["sourceUrl"] == "https://www.isic.co.kr/chunnam/chunnamIndex.jsp"))
     assert hit["kind"] == "faq" and hit["text"] and hit["dept"]
     date.fromisoformat(hit["verifiedAt"])
 
@@ -113,3 +116,53 @@ def test_public_evidence_reaches_chat_cards_without_a_key(public_client, questio
     assert 'event: mode\ndata: "simple"' in response.text
     cards = [part for part in response.text.split("\n\n") if part.startswith("event: card\n")]
     assert any(answer_fragment in card and source_url in card for card in cards)
+
+
+def test_evidence_ledger_matches_every_bundled_section_and_faq(monkeypatch):
+    folder = config.ROOT / "knowledge"
+    monkeypatch.setattr(config, "KNOWLEDGE_DIRS", (folder,))
+    ledger = (folder / "출처검토.md").read_text(encoding="utf-8")
+    refs = dict(re.findall(r"^\[(s\d+)\]: (https://\S+)$", ledger, re.M))
+    rows = re.findall(r"^\| `([^`]+)` \| [^|]+ \| \[[^\]]+\]\[(s\d+)\] \|$", ledger, re.M)
+    assert rows and len(dict(rows)) == len(rows)
+    expected = {(hit["docId"] + "#" + hit["section"] if hit["kind"] == "doc" else hit["id"]): hit["sourceUrl"]
+                for hit in kb.chunks()}
+    assert {key: refs[ref] for key, ref in rows} == expected
+
+
+@pytest.mark.parametrize(("question", "fragments", "url_part"), [
+    ("예향관 9C동 세탁기가 몇 층에 있어?", ("1층과 4층",), "/Facility/Status/9"),
+    ("기숙사 9호관 택배 받는 곳이 몇 층이야?", ("상가 1층", "06:00~24:00"), "/Facility/Status/9"),
+    ("예향관 독서실 몇 층이야?", ("상가 2층", "9B동 4층", "24시간"), "/Facility/Status/9"),
+    ("예향관 시설 고장 수리 문의 전화번호", ("062-460-5114",), "/Organization"),
+    ("정보마루 2층 멀티미디어존 토요일에 써도 돼?", ("멀티미디어존", "토요일에 운영하지"), "/info/83"),
+    ("훼손된 일반 학생증 반납하면 재발급 비용이 들어?", ("현금 2,000원", "반납", "면제"), "/studentID"),
+    ("체크카드 겸용 학생증은 어디에서 방문 신청해?", ("방문 수령", "광주은행", "학기의 발급 공지"), "/studentID"),
+    ("국제학생증은 어디에서 신청해?", ("학적 승인", "발급비"), "/chunnam/chunnamIndex.jsp"),
+])
+def test_corrected_facts_link_to_the_page_that_supports_them(public_client, question, fragments, url_part):
+    hits = public_client.get("/v1/kb/search", params={"q": question}).json()["results"]
+    assert hits and url_part in hits[0]["sourceUrl"]
+    assert all(fragment in hits[0]["text"] for fragment in fragments)
+
+
+@pytest.mark.parametrize("question", [
+    "백도에서 노트북 빌릴 수 있어?", "예향관에서 세탁기를 대여할 수 있어?", "백도에서 노트북을 충전할 수 있어?",
+    "예향관 무인 프린터 가격 알려줘", "제1학생마루에서 기념품은 얼마야?", "교내 서점에서 교재를 대여해?",
+    "학식 식권 환불 기준은 어떻게 돼?", "보건진료소에서 진료비를 카드로 결제할 수 있어?",
+])
+def test_knowledge_of_an_item_does_not_imply_an_unlisted_service(public_client, question):
+    assert public_client.get("/v1/kb/search", params={"q": question}).json()["results"] == []
+
+
+def test_broken_local_records_leave_valid_local_and_bundled_facts_readable(monkeypatch, tmp_path):
+    data = {"docs": [{"id":"bad-section","sections":[{"text":42},False]}, None],
+            "faq": [[], {"questions":["누락"]}, {"id":"bad","campus":[],"questions":["오류"],"answer":"오류"},
+                    {"id":"local-valid","questions":[None, "임시 시설 안내"],"answer":"임시 시설 운영 안내"}]}
+    (tmp_path / "mixed.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "bad.json").write_text("[", encoding="utf-8")
+    monkeypatch.setattr(config, "KNOWLEDGE_DIRS", (config.ROOT / "knowledge", tmp_path))
+    chunks = kb.chunks()
+    local = next(c for c in chunks if c["id"] == "local-valid")
+    assert local["questions"] == ["임시 시설 안내"] and local["campus"] == "common"
+    assert search.search("예향관 택배보관실 위치", chunks=chunks)[0]["id"] == "dorm9-parcels"
