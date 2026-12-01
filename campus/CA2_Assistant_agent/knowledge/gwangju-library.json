@@ -1,0 +1,206 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-library-annex",
+      "title": "도서관 별관(백도) 층별 이용 안내",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/64",
+      "sections": [
+        {
+          "section": "뒷동의 노트북 열람실과 백야 위치",
+          "text": "백도 뒷동 2층의 제3열람실, 3층의 제5열람실, 4층의 제8열람실이 노트북 열람실입니다. 백야는 뒷동 4층에 있습니다."
+        },
+        {
+          "section": "열람실 좌석 예약",
+          "text": "백도 열람실에서 쓸 자리는 전남대학교 모바일도서관 앱에서 예약합니다."
+        },
+        {
+          "section": "앞동 복사실",
+          "text": "복사할 곳은 백도 앞동 2층의 무인복사실입니다. 같은 층에 그룹스터디룸도 있습니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "baekdo-laptop-rooms",
+      "questions": [
+        "백도에서 노트북 쓰려면 몇 열람실로 가야 해?",
+        "백도 놋북 가능한 열람실",
+        "별관에서 노트북이나 계산기 써도 되는 자리는?"
+      ],
+      "answer": "백도에서는 제3·제5·제8열람실과 백야에서 노트북이나 계산기를 쓸 수 있습니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/83",
+      "topic": "annex-laptop-use"
+    },
+    {
+      "id": "baekdo-seat-booking",
+      "questions": [
+        "백도 열람실 좌석은 어디에서 예약해?",
+        "백도 자리 예약하는 앱이 뭐야?",
+        "도서관 별관 좌석 신청 방법",
+        "열람실 좌석 발권할 때 쓰는 앱을 알려줘"
+      ],
+      "answer": "전남대학교 모바일도서관 앱에서 백도 열람실 좌석을 예약하세요.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/64"
+    },
+    {
+      "id": "baekdo-overnight",
+      "questions": [
+        "백도에서 24시간 이용할 수 있는 공간은 어디야?",
+        "별관에서 밤새 공부할 수 있어?",
+        "새벽에도 여는 도서관 열람실",
+        "시험기간 끝나도 밤샘 공부할 자리가 있어?"
+      ],
+      "answer": "백도의 24시간 열람 공간은 백야입니다. 시험기간에 밤새 여는 다른 열람실은 도서관이 별도 공지합니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/83"
+    },
+    {
+      "id": "infomaru-weekday",
+      "questions": [
+        "정보마루 평일 운영시간은 학기 중과 방학에 어떻게 달라?",
+        "방학 때 정보마루 평일 몇 시까지 해?",
+        "학기 중 정보마루 평일 마감 시간"
+      ],
+      "answer": "정보마루의 평일 기본 운영시간은 학기 중 09:00~22:00, 방학 중 09:00~18:00입니다. 2층 멀티미디어존은 학기와 방학 모두 평일 09:00~18:00입니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/83",
+      "topic": "infomaru-hours"
+    },
+    {
+      "id": "infomaru-saturday",
+      "questions": [
+        "토요일에 정보마루는 몇 시까지 열어?",
+        "정보마루 토요일 주말 개관 시간",
+        "토요일 오후에도 정보마루 이용 가능해?"
+      ],
+      "answer": "정보마루의 토요일 기본 운영시간은 09:00~13:00입니다. 2층 멀티미디어존은 토요일에 운영하지 않습니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/83",
+      "topic": "infomaru-hours"
+    },
+    {
+      "id": "baekdo-copy-room",
+      "questions": [
+        "백도에서 복사하려면 어디로 가?",
+        "백도 복사기 위치",
+        "별관 무인복사실 몇 층이야?"
+      ],
+      "answer": "도서관 별관(백도) 앞동 2층에 무인복사실이 있습니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/64"
+    },
+    {
+      "id": "library-return-exceptions",
+      "questions": [
+        "자동반납기에 넣을 수 없는 책도 있어?",
+        "CD가 부록으로 딸린 책도 무인 반납돼?",
+        "예약 도서나 다른 캠퍼스 책은 어디에 반납해?"
+      ],
+      "answer": "CD 등 딸림자료가 있는 책, 예약도서, 다른 캠퍼스 도서관 책은 운영시간에 대출반납실로 가져가세요. 이 자료들은 자동반납기에서 처리할 수 없습니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/45"
+    },
+    {
+      "id": "library-loan-renewals",
+      "questions": [
+        "도서 대출 기간은 몇 번까지 연장할 수 있어?",
+        "빌린 책 연장 횟수랑 신청 방법",
+        "전자책 대출 연장은 몇 번 돼?"
+      ],
+      "answer": "일반 대출 도서는 한 권당 최대 두 번, 전자책은 한 번 연장할 수 있습니다. 도서관 홈페이지의 My Library에서 ‘대출 현황’을 열고 책을 선택하세요. 다른 이용자가 예약했거나 본인에게 연체 중인 책이 있으면 연장이 제한됩니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/45"
+    },
+    {
+      "id": "central-library-hours",
+      "questions": [
+        "용봉 중앙도서관 건물별 개관 시간",
+        "도서관은 평일에 언제 문을 닫아?",
+        "광주캠 도서관 이용시간 비교"
+      ],
+      "answer": "광주 중앙도서관은 건물마다 운영시간이 다릅니다. 본관(홍도)은 평일 09:00~18:00이며 토요일은 휴관합니다. 정보마루는 평일 학기 중 09:00~22:00, 방학 중 09:00~18:00이고 토요일은 09:00~13:00입니다. 별관(백도)은 06:00~24:00이며 백야 열람실은 24시간 운영합니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/122",
+      "topic": "library-hours"
+    },
+    {
+      "id": "main-library-hours",
+      "questions": [
+        "중앙도서관 본관 평일 이용시간",
+        "홍도 주말에 책 빌리러 갈 수 있어?",
+        "도서관 본관은 몇 시에 열어?"
+      ],
+      "answer": "중앙도서관 본관(홍도)의 정규 이용시간은 평일 09:00~18:00입니다. 토요일에는 휴관합니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/122",
+      "topic": "main-hours"
+    },
+    {
+      "id": "annex-library-hours",
+      "questions": [
+        "별관 백도 열람실 정규 개방 시간",
+        "백도는 아침 몇 시에 문 열어?",
+        "백도 열람실 몇 시까지 이용 가능해?"
+      ],
+      "answer": "도서관 별관(백도) 일반 열람실은 06:00~24:00에 이용할 수 있습니다. 백야 열람실은 24시간 운영합니다.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/122",
+      "topic": "annex-hours"
+    },
+    {
+      "id": "baekdo-seat-availability",
+      "questions": [
+        "백도에 남아 있는 좌석은 어디서 확인해?",
+        "백도 열람실 빈자리 현황",
+        "별관에서 지금 앉을 수 있는 자리 확인 방법"
+      ],
+      "answer": "백도의 실시간 빈자리 수는 이 대화에서 확인할 수 없어요. 좌석을 이용하려면 ‘전남대학교 모바일도서관’ 앱에서 일반 열람실 좌석을 발권하세요.",
+      "campus": "gwangju",
+      "category": "도서관",
+      "dept": "전남대학교 도서관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://lib.jnu.ac.kr/webcontent/info/89",
+      "topic": "seat-availability"
+    }
+  ]
+}

@@ -25,7 +25,7 @@ from fastapi import APIRouter, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
-from . import agent, llm, pdfsearch, privacy, search  # noqa: F401 — pdfsearch 는 붙이는 쪽(PC 앱)이 이 모듈로 꺼내 쓴다
+from . import agent, grounding, llm, pdfsearch, privacy, search  # noqa: F401 — pdfsearch 는 붙이는 쪽(PC 앱)이 이 모듈로 꺼내 쓴다
 from . import config as C
 from . import settings as S
 
@@ -112,7 +112,8 @@ def _sse(event: str, data: Any) -> str:
 @router.post("/v1/agent/chat")
 def chat(body: ChatRequest) -> StreamingResponse:
     last = next((m for m in reversed(body.messages) if isinstance(m, dict) and m.get("role") == "user"), {})
-    found = [] if body.confirmPii or not llm.available() else privacy.find(str(last.get("content") or ""))
+    text = str(last.get("content") or "")
+    found = [] if body.confirmPii or grounding.crisis_message(text, body.campus or "") or not llm.available() else privacy.find(text)
 
     def events():
         if found:                                        # 보내기 전에 한 번 묻는다 (CA2-R32)

@@ -1,0 +1,120 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-weekly-dining",
+      "title": "용봉 학생식당 주간식단 확인",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx",
+      "sections": [
+        {
+          "section": "식당과 날짜 고르기",
+          "text": "전남대학교 미디어포탈의 ‘주간식단’에는 용봉의 제1학생마루식당, 햇들마루, 제2학생마루식당이 따로 나옵니다. 가려는 식당에서 날짜와 끼니를 맞춰 메뉴를 확인하세요."
+        }
+      ]
+    },
+    {
+      "id": "yongbong-meal-ticket-guide",
+      "title": "교내식당 모바일 식권 구입과 사용",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 학생과",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
+      "sections": [
+        {
+          "section": "식당을 고르고 결제하기",
+          "text": "‘대학생활’ 앱에서 이용할 식당을 먼저 고른 뒤 메뉴를 선택해 주문을 결제합니다."
+        },
+        {
+          "section": "식당에서 식권 제시하기",
+          "text": "구입한 표는 앱의 식권함에 있습니다. 쓸 식권을 열어 식당 스캐너에 QR코드를 읽히세요."
+        }
+      ],
+      "publisher": "전남대학교 신소재공학부"
+    }
+  ],
+  "faq": [
+    {
+      "id": "cafeteria-weekly-menu",
+      "questions": [
+        "오늘 용봉 학식 메뉴는 어디서 봐?",
+        "학생식당 이번 주 식단표 확인",
+        "제2학생마루 점심 뭐 나와?",
+        "전대 학식 오늘 뭐야?",
+        "학교 밥 뭐 나와?"
+      ],
+      "answer": "전남대 미디어포탈 ‘주간식단’에서 용봉의 식당 이름을 찾고 원하는 날짜의 메뉴를 확인하세요. 제1학생마루, 햇들마루, 제2학생마루 식단이 따로 나옵니다.",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
+    },
+    {
+      "id": "cafeteria-phone",
+      "questions": [
+        "햇들마루 식당 전화번호 알려줘",
+        "제1학생마루 학식 문의 연락처",
+        "용봉 학생식당 전화로 물어보고 싶어"
+      ],
+      "answer": "용봉 제1학생마루식당은 062-530-0340, 햇들마루 식당은 062-530-0015로 문의하세요.",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 미디어포탈",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
+    },
+    {
+      "id": "cafeteria-mobile-order",
+      "questions": [
+        "일반 학식 식권을 모바일로 미리 사려면 무슨 앱을 써?",
+        "대학생활 앱 식권 구매 순서",
+        "교내식당 사전결제 어떻게 해?"
+      ],
+      "answer": "‘대학생활’ 앱에서 이용할 식당과 메뉴를 고른 뒤 ‘바로 주문하기’로 결제하세요.",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 학생과",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
+      "publisher": "전남대학교 신소재공학부",
+      "topic": "meal-mobile"
+    },
+    {
+      "id": "cafeteria-ticket-scan",
+      "questions": [
+        "사 놓은 식권 QR코드는 어디에서 열어?",
+        "학생식당 스캐너에 뭘 찍어?",
+        "학식 바코드가 있는 식권함 찾는 법",
+        "식권 결제하고 식당 입구에서 어떤 화면을 보여줘야 해?"
+      ],
+      "answer": "‘대학생활’ 앱의 식권함에서 사용할 표를 열고, 식당 스캐너에 화면의 QR코드를 찍으세요.",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 학생과",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://mse.jnu.ac.kr/bbs/mse/2060/832274/download.do#page=1",
+      "publisher": "전남대학교 신소재공학부",
+      "topic": "meal-redemption"
+    },
+    {
+      "id": "cafeteria-counter-payment",
+      "questions": [
+        "앱 없이 학식 현장 결제도 돼?",
+        "모바일 식권 안 사고 학생식당에서 바로 계산할 수 있어?",
+        "햇들마루 오프라인 결제"
+      ],
+      "answer": "학교 학생과는 모바일 사전결제와 기존 현장 결제를 함께 운영한다고 안내합니다. 결제 방식은 식당 운영에 따라 달라질 수 있습니다.",
+      "campus": "gwangju",
+      "category": "학생식당",
+      "dept": "전남대학교 학생과",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/974598/artclView.do",
+      "publisher": "전남대학교 소프트웨어공학과",
+      "topic": "meal-counter"
+    }
+  ]
+}

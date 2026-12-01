@@ -1,0 +1,114 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-student-card-guide",
+      "title": "용봉캠퍼스 일반 학생증과 체크카드형 학생증 발급",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainUniLife/ProofIssue/studentID",
+      "sections": [
+        {
+          "section": "일반 학생증 방문 발급",
+          "text": "금융 기능이 없는 일반 학생증은 신분증과 증명사진을 가지고 제2학생마루 1층 종합서비스센터에서 신청·수령할 수 있습니다."
+        },
+        {
+          "section": "체크카드형 신청과 수령",
+          "text": "학생증 체크카드는 포털에서 사진과 개인정보 제공 동의를 등록하고 승인을 받은 뒤 대학 홈페이지의 신청 링크나 QR코드로 신청합니다. 수령은 우편 또는 방문 중에 선택하며 광주의 방문 수령 장소는 광주은행 전남대학교지점입니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "student-card-reissue-office",
+      "questions": [
+        "일반 학생증을 잃어버렸는데 용봉캠퍼스 어디로 가야 해?",
+        "학생증 분실 재발급 어디서 해?",
+        "금융 기능 없는 학생증 다시 받는 곳",
+        "망가진 일반 학생증도 반납하면 재발급 비용이 들어?"
+      ],
+      "answer": "일반 학생증 재발급은 용봉캠퍼스 제2학생마루 1층 종합서비스센터에서 신청하세요. 분실 재발급은 현금 2,000원이고, 훼손된 기존 학생증을 반납하면 재발급 수수료가 면제됩니다.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainUniLife/ProofIssue/studentID",
+      "topic": "card-reissue-office"
+    },
+    {
+      "id": "student-card-visit-items",
+      "questions": [
+        "일반 학생증을 방문 발급할 때 뭘 챙겨 가야 해?",
+        "학생증 만들 때 증명사진이랑 신분증 필요해?",
+        "일반 학생증 발급 준비물"
+      ],
+      "answer": "일반 학생증을 대면 신청할 때는 신분증과 증명사진을 챙겨 제2학생마루 1층 종합서비스센터에 방문하세요.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainUniLife/ProofIssue/studentID"
+    },
+    {
+      "id": "student-card-reissue-fee",
+      "questions": [
+        "일반 학생증은 처음 받을 때와 다시 받을 때 수수료가 달라?",
+        "학생증 분실 재발급은 무료야?",
+        "일반 학생증 재발급 비용이 들어?",
+        "학생증 잃어버리면 돈 얼마나 내야 해?"
+      ],
+      "answer": "2026학년도 신입생 발급 안내 기준으로 일반 학생증은 처음 발급할 때 무료이고, 분실해서 재발급할 때는 2,000원입니다.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://gpq.jnu.ac.kr/bbs/gpq/2647/828683/download.do#page=3",
+      "publisher": "전남대학교 식물방역대학원",
+      "topic": "card-reissue-fee"
+    },
+    {
+      "id": "student-card-bank-visit",
+      "questions": [
+        "체크카드 겸용 학생증은 어디에서 방문 신청해?",
+        "학생증 체크카드 직접 만들려면 어느 은행에 가?",
+        "금융 기능 있는 학생증 대면 창구"
+      ],
+      "answer": "광주에서 학생증 체크카드를 방문 수령하는 곳은 광주은행 전남대학교지점입니다. 학교가 상시 안내하는 신청 절차는 포털 등록·승인 후 온라인 신청입니다. 은행 창구에서 직접 신청하려면 해당 학기의 발급 공지를 확인하세요.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainUniLife/ProofIssue/studentID"
+    },
+    {
+      "id": "student-card-online",
+      "questions": [
+        "체크카드 겸용 학생증은 온라인으로도 신청할 수 있어?",
+        "은행 안 가고 학생증 체크카드 비대면 신청하는 방법",
+        "학생증 체크카드 신청 QR코드 어디 있어?"
+      ],
+      "answer": "전남대 포털 서비스데스크의 스마트카드(학생증)에서 사진 등록·개인정보 제공 동의를 마치고 승인을 받으세요. 그다음 대학 홈페이지 ‘대학생활 → 증명발급 → 학생증’의 신청 링크 또는 QR코드로 들어갑니다. 이미 등록·동의한 재학생은 신청 단계부터 진행하세요.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "전남대학교 종합서비스센터",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainUniLife/ProofIssue/studentID"
+    },
+    {
+      "id": "student-card-international",
+      "questions": [
+        "국제학생증은 어디에서 신청해?",
+        "국제 학생증 발급 절차",
+        "포털에서 국제학생증 신청하는 방법"
+      ],
+      "answer": "전남대 재학생·휴학생은 국제학생증(ISIC) 전남대학교 발급 안내에서 캠퍼스를 고르고 교내 시스템에 로그인해 온라인 신청서를 등록하세요. 학적 승인을 받은 뒤 발급비를 결제합니다.",
+      "campus": "gwangju",
+      "category": "학생증",
+      "dept": "ISIC 국제학생증 전남대학교 발급 안내",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.isic.co.kr/chunnam/chunnamIndex.jsp"
+    }
+  ]
+}

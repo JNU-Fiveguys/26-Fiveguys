@@ -2,7 +2,7 @@
 
 담당: AI·데이터 2 · 정의서: [CA2](../docs/캠퍼스에이전트_기능정의서_CA1_CA2.md#ca2--캠퍼스-생활-qa--에이전트-대화)
 
-캠퍼스 생활 질문에는 **공식 자료를 근거로** 답하고, 추천·메뉴 같은 요청은 알맞은 기능을 **대신 불러 주는** 대화입니다. 캠퍼스 앱의 허브라서 새 기능이 붙을 때마다 도구가 하나씩 늘어납니다.
+유니버스 PC 앱의 대화창에서 전남대 캠퍼스 생활을 물어볼 수 있습니다. “백도 좌석은 어떤 앱으로 예약해?”라고 물으면 API 키 없이도 학교 안내와 출처 카드를 찾습니다. 모델을 연결하면 질문에 필요한 문단을 고르고, 앱이 그 문단과 출처를 함께 보여 줍니다. 당일 학식은 학교 주간식단으로, 백도의 빈자리는 모바일도서관 앱으로 안내합니다.
 
 ## 모듈 계획
 
@@ -45,6 +45,7 @@ cd campus/CA2_Assistant_agent
 | `assistant/llm.py` | OpenAI 호환 호출 — 대화 · 스트리밍 · 도구 호출 조립 · 모델 목록 · 연결 시험 |
 | `assistant/kb.py` · `search.py` | `knowledge/*.json` 을 조각내 키워드(BM25) 검색 — 캠퍼스 필터 · 근거 문턱 · 오래된 문서 표시 |
 | `assistant/agent.py` | 도구 고르기(등록 방식) · 한 턴 상한 · 알림 미리보기 · LLM 없을 때 간단 모드 |
+| `assistant/grounding.py` | 복수 시설별 공개 근거 선택 · 후속 질문의 시설·캠퍼스·시간대 연결 · 위기 연락처 안내 |
 | `assistant/pdfsearch.py` | 강의자료 PDF 를 쪽별 글자로 읽어(캐시) 질문과 맞는 쪽만 고른다 — 출처 '파일 p.N'. 쪽수 상한을 넘으면 답하지 않는다 |
 | `assistant/privacy.py` | 학번·주민등록번호·비밀번호처럼 보이면 보내기 전에 묻기 |
 | `assistant/api.py` · `web/index.html` | 로컬 API(127.0.0.1 전용) + 시험용 화면 |
@@ -53,8 +54,8 @@ cd campus/CA2_Assistant_agent
 - 서버·폰 앱 없이 로컬 서버 하나. 키는 서버가 아니라 사용자 PC 의 암호 저장소에 둔다(사용자가 자기 키를 넣는다).
 - 검색은 키워드(BM25)만 — 임베딩·하이브리드(D3)는 아직 없다. 형태소 분석기 대신 글자 2개 묶음을 쓴다.
 - 도구는 `search_campus_info` · `create_reminder`(미리보기까지만, 실제 알림 발송 없음) 둘. 식사·학식·날씨·오늘 맥락 도구는 없다.
-- 대화 기록은 화면 메모리에만 있다(새로 고치면 지워진다). 피드백 · 관리자 화면 · 평가셋은 아직 없다.
-- `knowledge/` 는 비어 있다 — 비어 있는 동안 `search_campus_info` 도구는 꺼져 있다. 지어낸 예시는 `tests/fixtures/sample.json` 에만 있다.
+- 대화 기록은 화면 메모리에 둔다. 공개 생활 질문의 검색 순위와 자료 밖 질문의 오답 수는 `python tests/eval/benchmark.py --details`로 확인할 수 있다. 피드백·관리자 화면은 후속 작업이다.
+- [캠퍼스 생활 자료 목록](knowledge/README.md)에서 용봉캠퍼스의 학식·교통·도서관·학생 지원 등 주제별 안내와 전남대 공통 에듀롬 자료를 찾을 수 있다. 대화는 `search_campus_info`로 이를 검색하고, AI 연결 전에도 간단 모드에서 답과 출처 카드를 보여 준다.
 - **유니버스 PC 앱에 붙으면 '내 데이터로 답하기'가 된다(2026-11-14 팀 합의).** 학사 백엔드(`univ_us_local/backend/app/assistant.py`)가 이 폴더의
   `agent.tool` 로 내 일정·과제·시험·출결·졸업 학점·강의자료 도구를 등록하고 `agent.set_role` 로 역할을 바꾼다. 성적은 넘기지 않는다.
   이 폴더는 학사 코드를 import 하지 않는다(방향은 학사 → CA2 뿐). 정의서의 '학사 질문은 답하지 않는다'(CA2-R30)와 달라진 점이다.
@@ -67,7 +68,8 @@ cd campus/CA2_Assistant_agent
 - `temperature`와 `reasoning.effort`는 보내지 않고 모델 기본값을 사용한다. `max_output_tokens`는 추론과 출력의 합계 상한이며, `CA2_OPENAI_MAX_OUTPUT_TOKENS`로 설정한다(기본 4096, 연결 시험에도 적용). 직접 `max_tokens` 인자를 전달한 호출은 그 상한을 그대로 따른다. 실제 생성량에 따라 과금되며, 모델에 따라 추론 시간과 사용량은 달라진다.
 - 함수 정의·실행 결과·스트리밍 응답을 기존 에이전트 인터페이스로 변환한다. 응답 완료를 확인한 뒤에만 도구를 실행하며, 실패·중단·토큰 상한 도달·빈 응답은 오류로 처리한다.
 - `store: false`로 요청하고, 도구 실행에 필요한 출력 항목(암호화된 추론 상태·phase·call ID)은 같은 턴의 메모리에서만 이어 보낸다. UI나 로컬 대화 기록에는 넣지 않는다. API 키는 기존 OS 암호 저장소를 사용한다.
-- Gemini·Ollama·K-EXAONE·사용자 지정 주소는 기존 `/chat/completions` 형식과 옵션을 유지한다. 지원되지 않는 모델을 다른 모델로 자동 교체하지 않는다.
+- 학교 TimelyAI의 OpenAI 전용 주소 `https://hello.timelyai.io/api/v2/chat/direct/openai`에는 `/chat/completions`로 요청한다. 연결 시험과 대화 모두 `max_completion_tokens`에 같은 출력 상한을 적용하고 모델 기본 온도를 사용한다.
+- Gemini·Ollama·K-EXAONE과 그 밖의 사용자 지정 주소는 기존 `/chat/completions` 형식과 옵션을 사용한다. 사용자가 선택한 모델로 연결한다.
 - 회귀 테스트는 실제 키 없이 로컬 가짜 HTTP 서버로 연결 시험·스트리밍·도구 실행 왕복·중단 처리를 검증한다. 실제 모델별 연결과 응답 품질은 별도 확인이 필요하다.
 
 참고: [Responses 마이그레이션](https://developers.openai.com/api/docs/guides/migrate-to-responses), [추론 모델의 출력 토큰 상한](https://developers.openai.com/api/docs/guides/reasoning).

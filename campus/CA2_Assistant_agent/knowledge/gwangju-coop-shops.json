@@ -1,0 +1,96 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-coop-locations",
+      "title": "용봉캠퍼스 생활협동조합 매장 안내",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1",
+      "sections": [
+        {
+          "section": "교재·필기구 구입",
+          "text": "서적을 파는 서점과 문구류·전산용품·기념품을 취급하는 문구점은 제1학생마루 1층에 있습니다. 두 매장 모두 주말과 공휴일에 쉽니다."
+        },
+        {
+          "section": "공부하는 곳 가까운 편의점",
+          "text": "공대2호관 1층과 도서관 별관(백도) 2층에 쿱스켓이 있습니다. 제1학생마루와 제2학생마루에도 각각 1층에 쿱스켓이 있습니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "coop-bookshop",
+      "questions": [
+        "교내 서점에서 전공책 사려면 어디로 가?",
+        "제1학생마루 서점 평일 운영시간",
+        "학교 안에 전공 교재 파는 곳 있어?"
+      ],
+      "answer": "용봉 교내서점은 제1학생마루 1층입니다. 학기 중과 방학 모두 평일 08:30~18:00에 운영하고 주말과 공휴일에는 쉽니다.",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1"
+    },
+    {
+      "id": "coop-stationery",
+      "questions": [
+        "학교에서 볼펜이랑 문구류 어디서 사?",
+        "교내 기념품 문구점 위치",
+        "제1학생마루 문구점 언제 열어?",
+        "캠퍼스 안에서 필기구 파는 가게"
+      ],
+      "answer": "제1학생마루 1층 문구점에서 필기구 등 문구류와 전산용품·기념품을 팝니다. 평일 09:00~18:00에 운영하고 주말·공휴일에는 쉽니다.",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1"
+    },
+    {
+      "id": "coop-library-store",
+      "questions": [
+        "백도에서 간식 살 매점 몇 층이야?",
+        "도서관 별관 쿱스켓 위치",
+        "백도 편의점 어디에 있어?"
+      ],
+      "answer": "도서관 쿱스켓은 백도 2층에 있습니다. 생협 안내에 따르면 평일 유인 운영은 08:30~17:30이고, 무인으로도 24시간 운영합니다.",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1"
+    },
+    {
+      "id": "coop-engineering-store",
+      "questions": [
+        "공대 편의점은 어느 건물에 있어?",
+        "공대 쿱스켓 위치 몇 호관",
+        "공학대 쪽 매점에서 음료 살 곳"
+      ],
+      "answer": "공대 쿱스켓은 공대2호관 1층입니다. 평일에는 08:30~19:00에 직원이 있고 무인으로도 24시간 운영합니다.",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1"
+    },
+    {
+      "id": "coop-student-hall-night",
+      "questions": [
+        "학생마루 편의점은 밤에도 쓸 수 있어?",
+        "제1학생회관 제2학생회관 24시간 무인매장",
+        "야간에 학생마루에서 간식 살 곳"
+      ],
+      "answer": "제1학생마루와 제2학생마루의 1층 쿱스켓은 모두 무인으로 24시간 운영합니다. 직원이 있는 평일 시간은 제1학생마루 08:30~18:00, 제2학생마루 08:30~17:30입니다.",
+      "campus": "gwangju",
+      "category": "생협 매장",
+      "dept": "전남대학교 생활협동조합",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://coop.jnu.ac.kr/ezboard.php?BID=store&GID=root&category=1"
+    }
+  ]
+}

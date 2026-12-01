@@ -184,3 +184,56 @@ def test_responses_schedule_and_assignments_through_desktop_api(desktop_app, cli
     assert "중간 발표" in outputs[0]["output"] and "보고서 제출" in outputs[1]["output"]
     assert "private-grade" not in json.dumps(requests) and "private-score" not in json.dumps(requests)
     assert '"href": "/assignments"' in response.text
+
+
+def test_public_campus_answer_through_desktop_chat_without_key(client, monkeypatch):
+    from app import assistant as bridge
+    from assistant import llm, settings
+
+    monkeypatch.setattr(settings, "slot", lambda: settings.Slot("", "", "", "none"))
+
+    def unexpected_call(*args, **kwargs):
+        pytest.fail("간단 모드의 공개 FAQ 검색이 모델이나 학사 도구를 호출했습니다.")
+
+    monkeypatch.setattr(llm, "_post", unexpected_call)
+    monkeypatch.setattr(bridge, "_api", unexpected_call)
+    response = client.post("/api/assistant/v1/agent/chat", json={
+        "campus": "gwangju",
+        "messages": [{"role": "user", "content": "오늘 학식 메뉴는 어디서 봐?"}],
+    })
+    assert response.status_code == 200
+    assert 'event: mode\ndata: "simple"' in response.text
+    assert "event: done" in response.text and "event: error" not in response.text
+
+    prefix = "event: card\ndata: "
+    cards = [json.loads(event.removeprefix(prefix)) for event in response.text.split("\n\n")
+             if event.startswith(prefix)]
+    assert any(card["type"] == "source" and "주간식단" in card["data"]["text"] and
+               card["data"]["sourceUrl"] == "https://cnutoday.jnu.ac.kr/Program/MealPlan.aspx"
+               for card in cards)
+
+
+def test_connected_campus_question_uses_public_sources_only(client, monkeypatch):
+    from app import assistant as bridge
+    from assistant import llm
+
+    def select(messages):
+        assert [m["role"] for m in messages] == ["system", "user"]
+        assert "가상의 과제명" not in str(messages)
+        prompt = json.loads(messages[-1]["content"])
+        assert prompt["question"] == "보건소 점심시간"
+        assert "12:00~13:00" in prompt["sources"][0]["text"]
+        return {"content": '{"use":[1]}'}
+
+    monkeypatch.setattr(llm, "available", lambda: True)
+    monkeypatch.setattr(llm, "chat", select)
+    monkeypatch.setattr(bridge, "_api", lambda *a, **kw: pytest.fail("공개 안내가 학사 데이터를 조회했습니다"))
+    response = client.post("/api/assistant/v1/agent/chat", json={"messages": [
+        {"role": "user", "content": "가상의 과제명 확인"}, {"role": "assistant", "content": "이전 학사 답변"},
+        {"role": "user", "content": "보건소 점심시간"},
+    ]})
+    events = [(event.splitlines()[0], json.loads(event.splitlines()[1].removeprefix("data: ")))
+              for event in response.text.split("\n\n") if event]
+    answer = next(data for name, data in events if name == "event: delta")
+    card = next(data for name, data in events if name == "event: card")["data"]
+    assert card["text"] == answer and "소프트웨어" in card["publisher"]

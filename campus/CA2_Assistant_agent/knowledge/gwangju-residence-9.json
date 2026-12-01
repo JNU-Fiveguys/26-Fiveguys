@@ -1,0 +1,97 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-residence-9-facilities",
+      "title": "광주 생활관 9동(예향관) 입주자 편의시설",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://dormitory.jnu.ac.kr/Facility/Status/9",
+      "sections": [
+        {
+          "section": "택배보관실과 학습 공간",
+          "text": "생활관 9동 상가 1층에 택배보관실, 상가 2층에 반디라운지가 있습니다. 두 시설은 06:00~24:00에 운영합니다. 9B동 4층 독서실은 24시간 운영하며 내부 사정에 따라 이용시간이 바뀔 수 있습니다."
+        },
+        {
+          "section": "A·B·C·D동 세탁실",
+          "text": "예향관 세탁실은 9C동 1층과 4층 두 곳에 있습니다. 9A·9B·9D동은 각각 1층입니다."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "dorm9-parcels",
+      "questions": [
+        "생활관 9동 택배는 어디에서 찾아?",
+        "예향관 택배보관실 위치",
+        "기숙사 9호관 택배 받는 곳이 몇 층이야?"
+      ],
+      "answer": "예향관(생활관 9동) 택배보관실은 상가 1층입니다. 생활관이 안내하는 이용시간은 06:00~24:00입니다.",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://dormitory.jnu.ac.kr/Facility/Status/9"
+    },
+    {
+      "id": "dorm9-laundry",
+      "questions": [
+        "생활관 9동 C동 세탁실은 몇 층이야?",
+        "기숙사 9C 세탁기 어디 있어?",
+        "예향관 A동 B동 D동 빨래방 위치",
+        "예향관 C동 기숙사에서 빨래하는 곳"
+      ],
+      "answer": "예향관 세탁실은 9C동 1층과 4층 두 곳에 있습니다. 9A·9B·9D동은 각각 1층입니다.",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://dormitory.jnu.ac.kr/Facility/Status/9"
+    },
+    {
+      "id": "dorm9-printing",
+      "questions": [
+        "기숙사 9동에서 과제 출력할 수 있는 곳이 있어?",
+        "예향관 프린터 어디 있어?",
+        "9호관 인쇄할 곳"
+      ],
+      "answer": "예향관(생활관 9동) 중앙광장 2층에 무인 프린터가 있습니다.",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://engedu.jnu.ac.kr/bbs/engedu/2411/854474/download.do#page=1",
+      "publisher": "전남대학교 영어교육과"
+    },
+    {
+      "id": "dorm9-study-lounge",
+      "questions": [
+        "생활관 9동 반디라운지는 어디에 있어?",
+        "예향관 독서실 몇 층이야?",
+        "기숙사 9동에서 공부할 공간"
+      ],
+      "answer": "예향관 반디라운지는 상가 2층이며 이용시간은 06:00~24:00입니다. 24시간 이용할 수 있는 독서실은 9B동 4층입니다.",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://dormitory.jnu.ac.kr/Facility/Status/9"
+    },
+    {
+      "id": "dorm9-repairs",
+      "questions": [
+        "생활관 9동 방에 있는 시설이 고장 나면 어디에 연락해?",
+        "예향관 시설 고장 수리 문의 전화번호",
+        "기숙사 9호관 시설 불편 신고"
+      ],
+      "answer": "예향관(생활관 9동)의 고장·수리 등 시설 문의는 062-460-5114로 전화하세요.",
+      "campus": "gwangju",
+      "category": "생활관",
+      "dept": "전남대학교 생활관",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://dormitory.jnu.ac.kr/Organization"
+    }
+  ]
+}

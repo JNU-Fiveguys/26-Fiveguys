@@ -44,7 +44,7 @@
     <h1>캠퍼스 도우미 <span class="note">CA2 프로토타입</span></h1>
     <button id="openSettings">AI 연결 설정</button>
   </header>
-  <div class="band" id="simpleBand">간단 모드 — AI 가 연결되지 않아 저장된 자료 검색만 합니다. ‘AI 연결 설정’에서 내 API 키를 넣으면 대화가 켜집니다.</div>
+  <div class="band" id="simpleBand">간단 모드에서는 전남대 캠퍼스 안내를 검색할 수 있습니다. 이어서 대화하려면 ‘AI 연결 설정’에서 모델을 연결하세요.</div>
 
   <section class="panel" id="settings">
     <strong>AI 연결 설정</strong>
@@ -52,7 +52,8 @@
     <label for="provider">제공자</label><select id="provider"></select>
     <label for="baseUrl">주소</label><input id="baseUrl" placeholder="https://…/v1" autocomplete="off">
     <label for="apiKey">API 키 <span id="keyHint"></span></label><input id="apiKey" type="password" placeholder="새 키를 넣을 때만 입력" autocomplete="off">
-    <label for="model">모델</label><input id="model" list="modelList" placeholder="모델 이름" autocomplete="off"><datalist id="modelList"></datalist>
+    <label for="model">모델</label><input id="model" placeholder="모델 이름" autocomplete="off">
+    <div id="modelChoices" hidden><label for="modelList">불러온 모델에서 선택</label><select id="modelList"></select></div>
     <div class="row">
       <button id="loadModels" type="button">모델 목록 불러오기</button>
       <button id="save" type="button" class="primary">저장</button>
@@ -84,9 +85,21 @@ const api = async (path, method = "GET", body) => {
 let history = [];        // 대화는 이 화면(메모리)에만 있다 — 새로 고치면 지워진다
 let providers = [];
 let busy = false;
+let modelListVersion = 0;
+function resetModels() {
+  modelListVersion++;
+  $("modelChoices").hidden = true;
+  $("modelList").replaceChildren();
+  $("settingsMsg").textContent = "";
+}
+$("baseUrl").addEventListener("input", resetModels);
+$("apiKey").addEventListener("input", resetModels);
+$("modelList").addEventListener("change", () => { $("model").value = $("modelList").value; });
+$("model").addEventListener("input", () => { $("modelList").value = $("model").value; });
 
 // ── 설정 ──
 function showSettings(v) {
+  resetModels();
   providers = v.providers;
   const sel = $("provider");
   sel.replaceChildren(...providers.map((p) => { const o = el("option", null, p.label); o.value = p.key; return o; }));
@@ -103,17 +116,22 @@ $("provider").addEventListener("change", () => {
   $("baseUrl").value = p.baseUrl || "";
   $("model").value = "";
   $("model").placeholder = p.modelHint || "모델 이름";
-  $("modelList").replaceChildren();
+  resetModels();
 });
 const say = (t, bad) => { $("settingsMsg").textContent = t; $("settingsMsg").className = bad ? "note err" : "note"; };
 $("openSettings").addEventListener("click", () => { const s = $("settings"); s.style.display = s.style.display === "block" ? "none" : "block"; });
 $("loadModels").addEventListener("click", async () => {
+  const version = ++modelListVersion;
   say("모델 목록을 불러오는 중…");
   try {
     const { models } = await api("/v1/settings/llm/models", "POST", { baseUrl: $("baseUrl").value, apiKey: $("apiKey").value });
-    $("modelList").replaceChildren(...models.map((m) => { const o = el("option"); o.value = m; return o; }));
-    say(`모델 ${models.length}개를 찾았어요. 모델 칸에서 골라 주세요.`);
-  } catch (e) { say(e.message, true); }
+    if (version !== modelListVersion) return;
+    const prompt = el("option", null, "모델을 선택하세요"); prompt.value = ""; prompt.disabled = true;
+    $("modelList").replaceChildren(prompt, ...models.map((m) => { const o = el("option", null, m); o.value = m; return o; }));
+    $("modelList").value = models.includes($("model").value) ? $("model").value : "";
+    $("modelChoices").hidden = !models.length;
+    say(models.length ? `모델 ${models.length}개를 찾았어요.` : "모델 목록이 비어 있어요. 이름을 직접 입력할 수 있어요.");
+  } catch (e) { if (version === modelListVersion) say(e.message, true); }
 });
 $("save").addEventListener("click", async () => {
   try {
@@ -137,7 +155,7 @@ const TOOL_LABEL = { search_campus_info: "자료를 찾는 중…", create_remin
 function sourceCard(d) {
   const box = el("div", "cardbox" + (d.stale ? " stale" : ""));
   box.append(el("div", "t", `${d.title} · ${d.section}`));
-  box.append(el("div", "m", `${d.dept || "담당 부서 미상"} · 검증일 ${d.verifiedAt || "없음"}${d.stale ? " · 정보가 바뀌었을 수 있어요" : ""}`));
+  box.append(el("div", "m", `${d.dept || "담당 부서 미상"}${d.publisher && d.publisher !== d.dept ? " · 게시처 " + d.publisher : ""} · 검증일 ${d.verifiedAt || "없음"}${d.stale ? " · 정보가 바뀌었을 수 있어요" : ""}`));
   box.append(el("div", "q", d.text));
   if (/^https?:\/\//.test(d.sourceUrl || "")) { const a = el("a", null, "원문 열기"); a.href = d.sourceUrl; a.target = "_blank"; a.rel = "noopener noreferrer"; box.append(a); }
   return box;
@@ -198,7 +216,7 @@ async function ask(text, confirmPii = false) {
   busy = false; $("send").disabled = false; wrap.scrollIntoView({ block: "end" });
 }
 $("ask").addEventListener("submit", (e) => { e.preventDefault(); const t = $("text").value; $("text").value = ""; ask(t); });
-for (const q of ["학생증 재발급 어디서 해?", "도서관 몇 시까지 해?", "휴학 신청 언제까지야?"]) {
+for (const q of ["학생증 재발급 어디서 해?", "오늘 학식 메뉴는 어디서 봐?", "풋살장 예약은 며칠 전부터 돼?"]) {
   const b = el("button", null, q); b.type = "button"; b.addEventListener("click", () => ask(q)); $("examples").append(b);
 }
 api("/v1/settings/llm").then(showSettings).catch((e) => say(e.message, true));

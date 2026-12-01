@@ -1,0 +1,111 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-clinic-guide",
+      "title": "용봉캠퍼스 보건진료소 이용 안내",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do",
+      "sections": [
+        {
+          "section": "찾아가는 길과 문의",
+          "text": "교내 보건진료소는 제1학생마루 2층에 있습니다. 방문 전에 확인할 사항이 있으면 062-530-3602 또는 062-530-3603으로 문의하세요."
+        },
+        {
+          "section": "전문의 진료와 예약",
+          "text": "학생·대학원생·교직원이 전문의 진료와 상담을 이용할 수 있습니다. 정규 진료표에서 가정의학과는 월·수·목, 정신건강의학과는 화·금에 배정되어 있고 시간은 각각 14:00~17:00입니다. 정신건강의학과는 062-530-3602로 미리 예약하세요. 방문할 날짜의 변경 사항은 보건진료소 공지를 확인하세요."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "id": "clinic-location",
+      "questions": [
+        "용봉캠퍼스 보건진료소는 어느 건물 몇 층이야?",
+        "학교 보건실 어떻게 찾아가?",
+        "교내 보건소 위치 알려줘"
+      ],
+      "answer": "용봉캠퍼스 보건진료소는 제1학생마루 2층에 있습니다.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
+    },
+    {
+      "id": "clinic-office-hours",
+      "questions": [
+        "학교 보건진료소는 평일 점심시간에도 창구를 이용할 수 있어?",
+        "교내 보건소 점심시간이 언제야?",
+        "평일 보건실 몇 시에 열고 닫아?"
+      ],
+      "answer": "용봉 보건진료소는 평일 09:00~18:00에 운영하고 12:00~13:00은 점심시간입니다. 점심 전이나 13:00 이후에 방문하세요. 전문의 진료는 진료과별 일정에 따릅니다.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://sw.jnu.ac.kr/bbs/sw/1038/1013355/artclView.do",
+      "publisher": "전남대학교 소프트웨어공학과"
+    },
+    {
+      "id": "clinic-eligibility",
+      "questions": [
+        "대학원생도 보건진료소 전문의 진료를 이용할 수 있어?",
+        "교내 보건소 이용 대상은 누구야?",
+        "교직원도 학교에서 전문의 상담을 받을 수 있어?"
+      ],
+      "answer": "용봉캠퍼스 보건진료소의 전문의 진료·상담 대상에는 학생, 대학원생, 교직원이 포함됩니다.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
+    },
+    {
+      "id": "clinic-family-medicine",
+      "questions": [
+        "가정의학과 진료는 무슨 요일, 몇 시야?",
+        "보건소 가정의학과 선생님 오는 날은?",
+        "교내 가정의학과 전문의 진료 시간표"
+      ],
+      "answer": "용봉 보건진료소의 정규 가정의학과 진료 시간은 월·수·목요일 14:00~17:00입니다. 특정 날짜에 방문할 때는 그달의 진료 공지나 보건진료소(062-530-3602)에서 일정을 확인하세요.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
+    },
+    {
+      "id": "clinic-mental-health-booking",
+      "questions": [
+        "정신건강의학과 상담은 어떻게 예약해?",
+        "교내 보건소 정신과 예약 전화번호",
+        "학교 정신건강의학과는 무슨 요일에 진료해?"
+      ],
+      "answer": "용봉 보건진료소 정신건강의학과는 062-530-3602로 전화해 예약합니다. 정규 진료 시간은 화·금요일 14:00~17:00이며 방문 일정은 예약할 때 확인하세요.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do"
+    },
+    {
+      "id": "clinic-contact",
+      "questions": [
+        "보건진료소에 방문 전에 전화하려면 어디로 연락해?",
+        "용봉 보건실 문의 연락처",
+        "학교 보건소 대표 전화번호가 뭐야?"
+      ],
+      "answer": "용봉캠퍼스 보건진료소의 문의 번호는 062-530-3602와 062-530-3603입니다.",
+      "campus": "gwangju",
+      "category": "보건",
+      "dept": "전남대학교 보건진료소",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://health.jnu.ac.kr/health/13436/subview.do",
+      "topic": "clinic-phone"
+    }
+  ]
+}

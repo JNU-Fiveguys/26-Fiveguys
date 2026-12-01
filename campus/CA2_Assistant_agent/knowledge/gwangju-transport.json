@@ -1,0 +1,113 @@
+{
+  "docs": [
+    {
+      "id": "yongbong-campus-arrival",
+      "title": "용봉캠퍼스 정문·후문과 차량 접근",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교 대표 홈페이지",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainIntro/CampusInfo/Way",
+      "sections": [
+        {
+          "section": "버스에서 내릴 곳",
+          "text": "용봉캠퍼스 정문으로 갈 때는 ‘전남대’, 후문으로 갈 때는 ‘전남대 후문’ 정류소에서 내립니다."
+        },
+        {
+          "section": "자동차 길찾기",
+          "text": "내비게이션에서 북구 용봉로 77을 찾으세요. 고속도로에서 학교로 들어올 때 쓰는 용봉IC는 진출 전용이어서 돌아갈 때는 서광주IC를 이용합니다."
+        }
+      ]
+    },
+    {
+      "id": "yongbong-shuttle-booking",
+      "title": "광주에서 여수캠퍼스로 가는 셔틀 예약",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://oceaneng.jnu.ac.kr/bbs/oceaneng/173/1052709/artclView.do",
+      "sections": [
+        {
+          "section": "예약 경로와 회차",
+          "text": "2026학년도 2학기 광주·여수 셔틀은 9월 1일~12월 21일에 운행하며 토·일·공휴일은 쉽니다. 교직원과 재학생이 포털의 셔틀버스예약이나 전남대스토어의 버스 메뉴에서 출발 시각마다 따로 신청합니다. 좌석은 교직원, 교차수강·복수전공 신청 학생, 나머지 재학생 순으로 배정합니다."
+        }
+      ],
+      "publisher": "전남대학교 조선해양공학과"
+    }
+  ],
+  "faq": [
+    {
+      "id": "transport-campus-address",
+      "questions": [
+        "용봉캠퍼스 주소랑 우편번호 알려줘",
+        "내비에 전남대 광주캠퍼스 뭐라고 찍어?",
+        "전대 용봉동 도로명 주소"
+      ],
+      "answer": "용봉캠퍼스는 북구 용봉로 77(용봉동)이고 우편번호는 61186입니다. 내비게이션에 이 도로명 주소를 입력하세요.",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교 대표 홈페이지",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainIntro/CampusInfo/Way"
+    },
+    {
+      "id": "transport-gate-stops",
+      "questions": [
+        "전대 정문하고 후문 버스 정류장 이름이 뭐야?",
+        "용봉 정문에서 내리려면 무슨 정류소야?",
+        "전남대후문 시내버스 정거장"
+      ],
+      "answer": "용봉캠퍼스 정문은 ‘전남대’ 정류소, 후문은 ‘전남대 후문’ 정류소에서 내리세요.",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교 대표 홈페이지",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainIntro/CampusInfo/Way"
+    },
+    {
+      "id": "transport-expressway",
+      "questions": [
+        "용봉IC에서 다시 고속도로로 올라갈 수 있어?",
+        "차로 학교 올 때와 나갈 때 어느 나들목을 써?",
+        "서광주IC 전남대 정문 고속도로 진입"
+      ],
+      "answer": "고속도로에서 용봉캠퍼스로 들어올 때는 용봉IC로 나옵니다. 용봉IC는 진출 전용이라서, 학교에서 고속도로에 올라갈 때는 서광주IC를 이용하세요.",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교 대표 홈페이지",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://www.jnu.ac.kr/MainIntro/CampusInfo/Way"
+    },
+    {
+      "id": "shuttle-booking-channel",
+      "questions": [
+        "광주에서 여수 가는 셔틀버스 어디서 예약해?",
+        "전남대스토어 앱에서 캠퍼스 셔틀 신청",
+        "여수행 셔틀버스 예약 사이트"
+      ],
+      "answer": "2026학년도 2학기에는 교직원·재학생이 전남대스토어의 셔틀버스 메뉴에서 ‘버스탑승 예약’을 누르거나, PC 포털의 ‘서비스 바로가기 → 셔틀버스예약’에서 신청합니다.",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://oceaneng.jnu.ac.kr/bbs/oceaneng/173/1052709/artclView.do",
+      "publisher": "전남대학교 조선해양공학과"
+    },
+    {
+      "id": "shuttle-return-booking",
+      "questions": [
+        "광주 여수 셔틀버스는 왕복을 한 번에 예약해?",
+        "여수에서 돌아오는 셔틀도 따로 예매해야 해?",
+        "캠퍼스 셔틀 출발편마다 신청"
+      ],
+      "answer": "광주·여수 셔틀은 출발 시각마다 예약하므로 왕복하려면 가는 편과 돌아오는 편을 따로 신청하세요. 2026학년도 2학기 공지의 운행 기간은 9월 1일~12월 21일이며 토·일·공휴일은 제외합니다.",
+      "campus": "gwangju",
+      "category": "교통",
+      "dept": "전남대학교",
+      "verifiedAt": "2026-12-01",
+      "sourceUrl": "https://oceaneng.jnu.ac.kr/bbs/oceaneng/173/1052709/artclView.do",
+      "publisher": "전남대학교 조선해양공학과"
+    }
+  ]
+}

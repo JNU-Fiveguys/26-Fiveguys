@@ -134,6 +134,50 @@ def test_other_providers_keep_correct_contracts():
         assert llm._prepare(slot, messages, None, 0.2, None)[1]["max_tokens"] == 800
 
 
+@pytest.fixture
+def school_gateway(fake_llm, monkeypatch):
+    base = "https://hello.timelyai.io/api/v2/chat/direct/openai"
+    monkeypatch.setattr(C, "LLM_BASE_URL", base)
+    post = llm._post
+
+    def local_only(url, key, body, timeout):
+        assert url == base + "/chat/completions"
+        return post(fake_llm.url + "/chat/completions", key, body, timeout)
+
+    monkeypatch.setattr(llm, "_post", local_only)
+    return fake_llm
+
+
+@pytest.mark.parametrize("model", ["gpt-4o-mini", "gpt-5-nano", "future-model"])
+def test_school_gateway_uses_one_contract_for_probe_chat_and_stream(school_gateway, monkeypatch, model):
+    monkeypatch.setattr(C, "LLM_MODEL", model)
+    ping = {"id": "a", "type": "function", "function": {"name": "ping", "arguments": "{}"}}
+    school_gateway.replies = [
+        {"choices": [{"finish_reason": "tool_calls", "message": {"tool_calls": [ping]}}]},
+        {"choices": [{"finish_reason": "stop", "message": {"content": "완료"}}]},
+        [{"choices": [{"delta": {"content": "완료"}, "finish_reason": "stop"}]}, "[DONE]"],
+    ]
+    messages = [{"role": "user", "content": "테스트"}]
+    assert llm.probe() == {"ok": True, "tools": True, "error": None}
+    assert llm.chat(messages)["content"] == "완료"
+    assert list(llm.stream(messages, max_tokens=200))[-1][1]["content"] == "완료"
+    bodies = [r["body"] for r in school_gateway.requests]
+    assert [b["max_completion_tokens"] for b in bodies] == [C.OPENAI_MAX_OUTPUT_TOKENS, C.OPENAI_MAX_OUTPUT_TOKENS, 200]
+    assert all(b["model"] == model and not {"temperature", "max_tokens"} & b.keys() for b in bodies)
+
+
+def test_school_gateway_rejects_empty_and_truncated_generation(school_gateway):
+    school_gateway.reply = {"choices": [{"finish_reason": "length", "message": {"content": ""}}]}
+    assert not llm.probe()["ok"]
+    school_gateway.reply = {"choices": [{"finish_reason": "stop", "message": {"content": ""}}]}
+    with pytest.raises(llm.LLMError):
+        llm.chat([{"role": "user", "content": "테스트"}])
+    call = {"index": 0, "id": "a", "function": {"name": "ping", "arguments": "{"}}
+    school_gateway.reply = [{"choices": [{"delta": {"tool_calls": [call]}}]}, "[DONE]"]
+    with pytest.raises(llm.LLMError):
+        list(llm.stream([{"role": "user", "content": "테스트"}]))
+
+
 def test_configurable_budget_and_explicit_call_limit(responses_llm, monkeypatch):
     monkeypatch.setattr(C, "OPENAI_MAX_OUTPUT_TOKENS", 2048)
     responses_llm.reply = {"status": "completed", "output": [_text("연결됨")]}
