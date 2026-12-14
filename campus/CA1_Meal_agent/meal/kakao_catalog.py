@@ -18,7 +18,7 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from .availability import DISTRICTS, candidate_active
+from .availability import DISTRICTS, USER_EXCLUDED_KAKAO_IDS, candidate_active
 from .import_places import (
     DEFAULT_REGISTRY as LEGACY_REGISTRY, ImportPlacesError, _assert_unchanged,
     _atomic_write, _check_place, _encoded, _json, _lock, _read_optional, _registry,
@@ -110,6 +110,9 @@ def _merge(row: dict, old: dict | None, pid: str, checked_at: str) -> dict:
         "addressVerified": True, "nearby": True,
         "reason": f"공개 카카오맵에서 동일 주소의 전남대 {row['district']} 식당으로 확인(네이버 지도 접근 불가 환경)",
     }
+    if kid in USER_EXCLUDED_KAKAO_IDS:
+        # 조사 기록은 남기되 사용자 지정 제외는 명단을 다시 적용해도 되살리지 않는다.
+        value["availability"].update(status="excluded", reason=USER_EXCLUDED_KAKAO_IDS[kid])
     priced = [{k: copy.deepcopy(m[k]) for k in ("name", "price", "main", "orderWindow") if k in m} for m in row["menus"]
               if type(m.get("price")) is int and m["price"] > 0 and type(m.get("main")) is bool
               and m.get("priceContext", row["priceContext"]) == "in_store"]

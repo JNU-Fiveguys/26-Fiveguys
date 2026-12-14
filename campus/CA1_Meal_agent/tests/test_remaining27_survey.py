@@ -35,8 +35,8 @@ def test_nine_more_ready_places_preserve_existing_ids_attrs_and_research(places)
     assert newly_ready == {"p_0014", "p_0127", "p_0110", "p_0148", "p_0056", "p_0137", "p_0101", "p_0114", "p_0102"}
     # 80곳 − 사용자 제외 써브웨이 + 2026-12-14 쪽문 조사 23곳.
     assert sum(recommendation_ready(p) for p in places.values()) == 102
-    # 쪽문 조사 미완 5곳 추가. 우리할매떡볶이는 카카오 가격 미게시라 현재 가격 확인을 요청한다.
-    assert queue()["counts"] == {"total": 23, "menus": 14, "hours": 13, "saved": 0}
+    # 쪽문 조사 미완 4곳 추가(우리할매떡볶이는 가격 미게시로 사용자 지정 제외).
+    assert queue()["counts"] == {"total": 22, "menus": 13, "hours": 13, "saved": 0}
 
 
 @pytest.mark.parametrize("pid,price", [("p_0148", 6000), ("p_0056", 23000), ("p_0137", 18900),

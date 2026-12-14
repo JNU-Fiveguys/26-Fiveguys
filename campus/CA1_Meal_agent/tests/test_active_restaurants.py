@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from meal import service
 from meal.api import app
-from meal.availability import USER_EXCLUDED_NAVER_IDS, candidate_active, place_identity
+from meal.availability import USER_EXCLUDED_KAKAO_IDS, USER_EXCLUDED_NAVER_IDS, candidate_active, place_identity
 from meal.places import DATA_DIR, effective_menus, load_places, recommendation_ready
 from meal.routing import EstimateRouter
 
@@ -35,8 +35,8 @@ def test_active_catalog_matches_checked_identity_and_fifteen_minute_osm_walks(ac
     active = [p for p in actual_places.values() if candidate_active(p)]
     naver_active = {i for pr, i in (place_identity(p["availability"]) for p in active) if pr == "naver"}
     kakao_active = {i for pr, i in (place_identity(p["availability"]) for p in active) if pr == "kakao"}
-    assert len(selected) == 98 and len(kakao) == 28 and len(active) == 125
-    assert naver_active == set(selected) - set(USER_EXCLUDED_NAVER_IDS) and kakao_active == set(kakao)
+    assert len(selected) == 98 and len(kakao) == 28 and len(active) == 124
+    assert naver_active == set(selected) - set(USER_EXCLUDED_NAVER_IDS) and kakao_active == set(kakao) - set(USER_EXCLUDED_KAKAO_IDS)
     assert audit["rule"]["maxWalkMin"] == 15
     assert {e["id"]: e["verification"]["status"] for e in audit["entrances"]}["eng_side_boundary"] == "confirmed"
     assert set(p["availability"]["district"] for p in active) == {"정문", "상대", "후문", "예대", "공대쪽문"}
@@ -53,13 +53,16 @@ def test_active_catalog_matches_checked_identity_and_fifteen_minute_osm_walks(ac
     assert set(selected).isdisjoint({"2097663323", "1400747026", "1148897279"})
     assert naver_active.isdisjoint(USER_EXCLUDED_NAVER_IDS) and "1426527361" in USER_EXCLUDED_NAVER_IDS
     assert audited["1426527361"]["status"] == "user_excluded"
+    # 카카오 가격 미게시로 현재 가격을 확인할 수 없는 우리할매떡볶이도 사용자 지정으로 뺐다.
+    assert audited["kakao:1869305771"]["status"] == "user_excluded"
+    assert actual_places["p_0077"]["availability"]["status"] == "excluded"
 
 
 def test_original_ids_and_researched_values_survive_replacement(actual_places):
     baseline = read("baseline_catalog.json")["places"]
     assert len(baseline) == 100
-    # 37곳 − 사용자 제외 써브웨이 + 쪽문 조사로 되살린 공공 후보 4곳.
-    assert sum(candidate_active(actual_places[p["id"]]) for p in baseline) == 40
+    # 37곳 − 사용자 제외 써브웨이 + 쪽문 조사로 되살린 공공 후보 4곳 − 사용자 제외 우리할매떡볶이.
+    assert sum(candidate_active(actual_places[p["id"]]) for p in baseline) == 39
     assert len(set(actual_places) - {p["id"] for p in baseline}) == 61 + 24
     for old in baseline:
         current = actual_places[old["id"]]
@@ -85,8 +88,8 @@ def test_ready_catalog_has_new_verified_meals_without_invented_attributes(actual
 def test_actual_lunch_excludes_unavailable_incomplete_and_closed_restaurants(actual_places):
     result = service.recommend(at=datetime(2026, 11, 11, 11, 50), origin="공7", next_room="경영1", next_start="13:30")
     cards = result["candidates"] + result["more"] + result["tight"] + result["cafeteria"]
-    assert result["catalog"]["active"] == 125 and result["catalog"]["ready"] == 102
-    assert result["excluded"]["unavailable"] == 60 and result["excluded"]["noInfo"] == 23
+    assert result["catalog"]["active"] == 124 and result["catalog"]["ready"] == 102
+    assert result["excluded"]["unavailable"] == 61 and result["excluded"]["noInfo"] == 22
     assert len(result["candidates"]) == 3 and len(cards) >= 41
     assert all(recommendation_ready(actual_places[c["placeId"]]) for c in cards)
     assert "p_0133" not in {c["placeId"] for c in cards}  # 먹고싶은튀김은 이 시각 영업 전
@@ -112,12 +115,12 @@ def test_default_api_hides_archived_places_but_keeps_history_retrievable(actual_
         active = client.get("/v1/meal/places", params={"limit": 100}).json()
         ready = client.get("/v1/meal/places", params={"ready": True, "limit": 100}).json()
         archive = client.get("/v1/meal/places", params={"status": "all", "limit": 100}).json()
-        assert active["total"] == 125 and ready["total"] == 102 and archive["total"] == 185
+        assert active["total"] == 124 and ready["total"] == 102 and archive["total"] == 185
         active_ids = {p["id"] for page in (0, 100) for p in
                       client.get("/v1/meal/places", params={"offset": page, "limit": 100}).json()["items"]}
         ready_ids = {p["id"] for page in (0, 100) for p in
                      client.get("/v1/meal/places", params={"ready": True, "offset": page, "limit": 100}).json()["items"]}
-        assert len(active_ids) == 125 and "p_0040" not in active_ids
+        assert len(active_ids) == 124 and "p_0040" not in active_ids
         assert ready_ids == {pid for pid, p in actual_places.items() if recommendation_ready(p)}
         detail = client.get("/v1/meal/places/p_0040").json()
         assert not detail["ready"] and detail["availability"]["status"] == "excluded"

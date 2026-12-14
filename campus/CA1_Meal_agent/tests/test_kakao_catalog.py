@@ -196,3 +196,12 @@ def test_both_naver_catalogs_keep_the_eng_side_gate_moves():
         assert {rows[nid]["district"] for nid in moved_naver} == {"공대쪽문"}, name
     for pid in MOVED:
         assert read(DATA_DIR / "places" / f"{pid}.json")["availability"]["district"] == "공대쪽문"
+
+
+def test_user_excluded_kakao_place_stays_excluded_on_reapply(paths, monkeypatch):
+    monkeypatch.setitem(kakao_catalog.USER_EXCLUDED_KAKAO_IDS, "703", "사용자 지정 제외")
+    run_kakao(paths, [krow("703")])
+    place = next(read(p) for p in paths["places_dir"].glob("*.json"))
+    assert place["availability"]["status"] == "excluded" and place["availability"]["reason"] == "사용자 지정 제외"
+    assert not availability_verified(place)
+    assert run_kakao(paths, [krow("703")])["unchanged"] == 1

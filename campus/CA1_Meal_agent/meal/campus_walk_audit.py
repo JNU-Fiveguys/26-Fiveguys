@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .availability import DISTRICTS, USER_EXCLUDED_NAVER_IDS
+from .availability import DISTRICTS, USER_EXCLUDED_KAKAO_IDS, USER_EXCLUDED_NAVER_IDS
 from .routing import DEFAULT_NETWORK_PATH, PedestrianRouter, _node_passable, _way_walkable
 from .settings import load_settings
 
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BOUNDARY_PATH = ROOT / "data" / "raw" / "osm_jnu.json"
 DEFAULT_ENTRANCES_PATH = ROOT / "data" / "routing" / "campus_entrances.json"
 MAX_WALK_MIN = 15
-USER_EXCLUDED_IDS = frozenset(USER_EXCLUDED_NAVER_IDS)
+USER_EXCLUDED_IDS = frozenset(USER_EXCLUDED_NAVER_IDS) | {"kakao:" + kid for kid in USER_EXCLUDED_KAKAO_IDS}
 
 
 def _cross(a, b):
@@ -190,7 +190,8 @@ def audit_places(places: list[dict], entrances: list[dict], *, router, settings)
             "rule": {"maxWalkMin": MAX_WALK_MIN, "metersPerMin": settings.meters_per_min,
                      "maxSnapM": settings.max_snap_m, "routeSourceRequired": "osm",
                      "entranceVerificationRequired": True, "sameDistrictRequired": True,
-                     "excludedNaverPlaceIds": sorted(USER_EXCLUDED_IDS)},
+                     "excludedNaverPlaceIds": sorted(USER_EXCLUDED_NAVER_IDS),
+                     "excludedKakaoPlaceIds": sorted(USER_EXCLUDED_KAKAO_IDS)},
             "limitations": ["OSM 경로는 공개 지도 스냅샷 기준이며 현장 통행 가능 여부를 보장하지 않습니다.",
                             "식당 좌표에서 보행망까지의 직선 연결 구간도 거리·시간에 포함하며 connectorM으로 별도 표시합니다.",
                             f"출입구 미확인·경로 미연결·직선거리 fallback은 {MAX_WALK_MIN}분 이내 후보로 판정하지 않습니다."],

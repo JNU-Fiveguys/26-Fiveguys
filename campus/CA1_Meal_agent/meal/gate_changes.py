@@ -6,7 +6,7 @@ review.json에 적은 식당만, 적힌 방식대로만 바뀌었는지 검사�
 """
 import json
 
-from .availability import USER_EXCLUDED_NAVER_IDS
+from .availability import USER_EXCLUDED_KAKAO_IDS, USER_EXCLUDED_NAVER_IDS
 from .places import DATA_DIR
 
 GATE_SURVEY = DATA_DIR / "survey" / "kakao_gates_2026-12-14"
@@ -27,7 +27,10 @@ def assert_availability_preserved(current: dict, old: dict) -> None:
     elif pid in REUSED:
         # 네이버 명단에서 빠졌던 공공 후보만 같은 주소의 카카오 지점으로 되살린다.
         assert before["status"] != "listed" and before.get("naverPlaceId") is None
-        assert now["provider"] == "kakao" and now["kakaoPlaceId"] == REUSED[pid] and now["status"] == "listed"
+        status = "excluded" if REUSED[pid] in USER_EXCLUDED_KAKAO_IDS else "listed"
+        assert now["provider"] == "kakao" and now["kakaoPlaceId"] == REUSED[pid] and now["status"] == status
+        if status == "excluded":  # 다시 켠 뒤 사용자가 가격 미확인으로 제외한 곳.
+            assert now["reason"] == USER_EXCLUDED_KAKAO_IDS[REUSED[pid]]
     elif pid in USER_EXCLUDED:
         assert now["status"] == "excluded" and now["naverPlaceId"] == before["naverPlaceId"]
         assert now["reason"] == USER_EXCLUDED_NAVER_IDS[before["naverPlaceId"]]

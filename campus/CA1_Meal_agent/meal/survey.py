@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .availability import candidate_active, map_url, unpriced_store_menu_observation
+from .availability import candidate_active, map_url
 from .import_places import ImportPlacesError, _atomic_write, _encoded, _lock
 from .places import DATA_DIR, PLACES_DIR, effective_hours, meal_menus, load_places, recommendation_ready
 from .timetable import SEOUL
@@ -122,12 +122,7 @@ def read_entry(pid: str, entries_dir: Path | None = None) -> dict | None:
 def missing_info(place: dict) -> list[dict]:
     missing = []
     m = place.get("menuObservation", {})
-    stale_prices = bool(meal_menus(place)) and not recommendation_ready(place) and unpriced_store_menu_observation(place)
-    if stale_prices:
-        saved = ", ".join(f"{x['name']} {x['price']:,}원" for x in meal_menus(place)[:3])
-        missing.append({"key": "menus", "label": "식사 메뉴의 현재 가격",
-                        "detail": f"최신 매장 메뉴에 가격이 게시되지 않았습니다. 기존 저장 가격({saved})이 지금도 맞는지 확인해야 합니다."})
-    elif not meal_menus(place):
+    if not meal_menus(place):
         if m.get("priceContext") != "in_store":
             label, detail = "매장 메뉴·가격", "배달 가격 또는 가격 구분이 불명확한 자료만 있어 매장 가격을 확인해야 합니다."
         elif any(x.get("main") and x.get("price") is None for x in m.get("menus", [])):

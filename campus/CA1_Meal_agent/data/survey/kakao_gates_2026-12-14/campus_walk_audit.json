@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "createdAt": "2026-12-14T11:15:21.917598+00:00",
+  "createdAt": "2026-12-14T13:30:11.221785+00:00",
   "rule": {
     "maxWalkMin": 15,
     "metersPerMin": 70.0,
@@ -11,6 +11,9 @@
     "excludedNaverPlaceIds": [
       "1426527361",
       "2097663323"
+    ],
+    "excludedKakaoPlaceIds": [
+      "1869305771"
     ]
   },
   "limitations": [
@@ -216,8 +219,8 @@
   ],
   "counts": {
     "total": 126,
-    "eligible": 125,
-    "user_excluded": 1
+    "eligible": 124,
+    "user_excluded": 2
   },
   "places": [
     {
@@ -544,9 +547,9 @@
       "manifestPaths": [
         "C:\\Users\\kjy00\\Desktop\\비교과 수업\\캡스톤\\26-Fiveguys\\campus\\CA1_Meal_agent\\data\\survey\\kakao_gates_2026-12-14\\manifest.json"
       ],
-      "eligible": true,
-      "status": "eligible",
-      "reason": "해당 식당가 학교 출입구에서 OSM 도보 15분 이내",
+      "eligible": false,
+      "status": "user_excluded",
+      "reason": "사용자가 거리와 관계없이 후보에서 제외하도록 지정",
       "entranceId": "eng_side_boundary",
       "durationMin": 2,
       "distanceM": 102.3,

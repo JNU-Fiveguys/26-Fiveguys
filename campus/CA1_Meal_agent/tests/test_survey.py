@@ -143,18 +143,3 @@ def test_variable_prices_stay_specific_and_whole_price_meals_leave_the_missing_q
     assert survey.missing_info(p)[0]["label"] == "식사 메뉴의 실제 가격"
     pizza = json.loads((DATA_DIR / "places/p_0137.json").read_text(encoding="utf-8"))
     assert survey.missing_info(pizza) == []
-
-
-def test_unposted_current_prices_ask_to_reconfirm_saved_prices():
-    """최신 같은 지점 메뉴에 가격이 없으면 기존 저장 가격을 다시 확인하도록 입력란을 연다."""
-    p = json.loads((DATA_DIR / "places/p_0077.json").read_text(encoding="utf-8"))
-    missing = survey.missing_info(p)
-    assert [m["key"] for m in missing] == ["menus"]  # 영업시간은 카카오에서 확인됨
-    assert missing[0]["label"] == "식사 메뉴의 현재 가격" and "5,500원" in missing[0]["detail"]
-    detail = survey.detail("p_0077")
-    assert detail["place"]["missing"] == missing
-    # 가격이 하나라도 게시된 최신 관찰이면 이 항목을 만들지 않는다.
-    priced = copy.deepcopy(p)
-    priced["menuObservation"]["menus"][0]["price"] = 6000
-    priced["menuObservation"]["status"] = "confirmed"
-    assert all(m["label"] != "식사 메뉴의 현재 가격" for m in survey.missing_info(priced))

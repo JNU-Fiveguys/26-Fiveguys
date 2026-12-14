@@ -14,6 +14,10 @@ USER_EXCLUDED_NAVER_IDS = {
     "2097663323": "김밥샌드위치: 사용자가 거리와 관계없이 후보에서 제외하도록 지정",
     "1426527361": "써브웨이 광주전남대후문점: 메뉴 조합이 너무 많아 사용자가 후보에서 제외하도록 지정",
 }
+# 카카오로 확인한 지점 중 사용자가 후보에서 빼도록 지정한 곳과 그 이유.
+USER_EXCLUDED_KAKAO_IDS = {
+    "1869305771": "우리할매떡볶이 광주전남대점: 카카오 매장 메뉴에 가격이 없어 현재 가격을 확인할 수 없으므로 사용자가 후보에서 제외하도록 지정",
+}
 
 
 def place_identity(evidence: object) -> tuple[str, str] | None:
@@ -178,21 +182,6 @@ def fresh_store_menu_observation(place: dict) -> bool:
     return any(type(m.get("price")) is int and m["price"] > 0
                and m.get("priceContext", "in_store") == "in_store"
                for m in menu.get("menus", []) if isinstance(m, dict))
-
-
-def unpriced_store_menu_observation(place: dict) -> bool:
-    """같은 지점의 최신 매장 메뉴 관찰에 주 식사 메뉴는 있으나 가격이 하나도 게시되지 않은 경우.
-
-    이때 남아 있는 기존 attrs 가격은 지금도 맞는지 다시 확인해야 한다.
-    """
-    menu = place.get("menuObservation")
-    if not isinstance(menu, dict) or menu.get("priceContext") != "in_store":
-        return False
-    menus = [m for m in menu.get("menus", []) if isinstance(m, dict)]
-    if not any(m.get("main") is True for m in menus) or any(type(m.get("price")) is int and m["price"] > 0 for m in menus):
-        return False
-    # 가격 미게시 관찰은 status가 confirmed가 아니므로 출처·날짜 조건만 같은 기준으로 본다.
-    return _fresh_observation(place, {**menu, "status": "confirmed"}, allow_kakao=True, allow_blog=True)
 
 
 def fresh_store_observations(place: dict) -> bool:

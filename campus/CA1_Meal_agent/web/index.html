@@ -235,7 +235,6 @@
       const menus=(Array.isArray(p.effectiveMenus)&&p.effectiveMenus.length?p.effectiveMenus:null)||(attrs.menus?.length?attrs.menus:null)||(facts.menus?.status==='confirmed'?facts.menus.value:null)||[];
       const hours=(h?.status==='confirmed'&&h.hours?.length?h.hours:null)||(attrs.hours?.length?attrs.hours:null)||(facts.hours?.status==='confirmed'?facts.hours.value:null)||[];
       box.append(el('h3','메뉴'));
-      if(menus.length&&p.priceSource?.priceContext!=='in_store')box.append(el('p','예전에 저장한 가격입니다. 지금 판매 가격과 다를 수 있습니다.','notice'));
       if(menus.length){appendMenuRows(box,menus.slice(0,8));if(menus.length>8){const more=el('details');more.className='subtle-details';more.append(el('summary',`메뉴 ${menus.length-8}개 더 보기`));appendMenuRows(more,menus.slice(8));box.append(more);}}
       else box.append(el('p','메뉴 정보가 없습니다.','small'));
       box.append(el('h3','영업시간'));
