@@ -28,15 +28,22 @@ python campus/CA1_Meal_agent/tests/browser_smoke.py --output /path/to/test-resul
 - **추가 28곳**: 새 식당 24곳(`p_0162`~`p_0185`)을 추가하고, 네이버 명단 밖이라 제외했던 기존 공공 후보 4곳(스피드반점 `p_0036`, 우리할매떡볶이 `p_0077`, 롯데리아 `p_0065`, 한솥 후문점 `p_0032`)을 기존 ID·`research`를 유지한 채 다시 켰습니다. 그중 23곳이 추천 가능합니다.
 - **중복 확인**: 넣기 전에 places 전체(활성·제외), 네이버 ID 등록부, 네이버 합본 후보를 상호명과 도로명·건물번호로 대조했습니다. 한끼덮밥(=한끼도시락 `p_0006`)과 곰이네뷔페(=곰이네김밥 `p_0027`, 정보 없음)는 넣지 않았습니다.
 - **보류 5곳**: 샤브향·애상마라탕·하늘성·멋쟁이화덕피자·마라미녀는 같은 주소의 공공 좌표가 없습니다. 기존 원칙대로 근처 좌표로 대신하지 않았습니다.
-- **구역 이동**: 기존 후문 식당 중 공대쪽문이 더 가까운 맥도날드·도스마스2호점·하루솥밥·다원식탁을 공대쪽문으로 옮겼습니다(`all_candidates.json`의 district도 함께 수정).
+- **구역 이동**: 기존 후문 식당 중 공대쪽문이 더 가까운 맥도날드·도스마스2호점·하루솥밥·다원식탁을 공대쪽문으로 옮겼습니다. `all_candidates.json`과 `selected_catalog.json`의 district를 함께 고쳐, 어느 네이버 명단을 다시 적용해도 공대쪽문이 유지됩니다. 과거 조사 재적용 스크립트(`apply_followup_survey.py`)는 `review.json`에 기록된 이 이동과 써브웨이 제외만 허용합니다(`meal/gate_changes.py`).
 - **써브웨이 제외**: 메뉴 조합이 너무 많다는 사용자 요청으로 제외했습니다. 김밥샌드위치와 함께 `meal/availability.py`의 `USER_EXCLUDED_NAVER_IDS`에서 관리하며, 네이버 명단을 다시 적용해도 되살아나지 않습니다.
 - **결과**: 활성 125곳(정문·상대·후문·예대·공대쪽문), 추천 준비 102곳, 보관 185곳입니다. 활성 전체가 같은 식당가의 확인된 출입구에서 OSM 도보 15분 이내입니다.
+- **가격 미게시**: 우리할매떡볶이는 카카오 메뉴에 가격이 없어 예전 조사 가격(5,500~6,500원)만 남아 있습니다. 추천에는 쓰지 않고, 식당 정보 입력 페이지에서 **식사 메뉴의 현재 가격**을 입력하도록 요청합니다. 상세 화면에도 예전에 저장한 가격이라는 안내를 표시합니다.
 
-카카오로 확인한 식당은 `availability.provider = "kakao"`와 `kakaoPlaceId`로 기록하고, 메뉴·시간도 같은 카카오 장소 화면일 때만 최신 매장값으로 씁니다. `meal.kakao_catalog`는 **추가 전용**이라 명단 밖 식당을 제외하지 않습니다. 네이버로 확인된 식당은 덮어쓰지 않고, 기존 공공 후보는 도로명·건물번호가 같을 때만 다시 켭니다. 반대로 `meal.naver_catalog`를 다시 적용해도 카카오 식당은 그대로 남습니다. 원문과 보류·중복 판단은 [`data/survey/kakao_gates_2026-12-14/`](data/survey/kakao_gates_2026-12-14/)의 `manifest.json`, `raw_observations.txt`, `review.json`, `campus_walk_audit.json`에 있습니다.
+카카오로 확인한 식당은 `availability.provider = "kakao"`와 `kakaoPlaceId`로 기록하고, 메뉴·시간도 같은 카카오 장소 화면일 때만 최신 매장값으로 씁니다. `meal.kakao_catalog`는 **추가 전용**이라 명단 밖 식당을 제외하지 않습니다. 네이버로 확인된 식당은 덮어쓰지 않고, 기존 공공 후보는 도로명·건물번호가 같을 때만 다시 켭니다. 반대로 `meal.naver_catalog`를 다시 적용해도 카카오 식당은 그대로 남습니다. 저장 도중 멈춰 ID만 예약되고 식당 파일이 없으면, 같은 명단을 다시 실행할 때 예약된 ID로 그 파일을 다시 만듭니다(보고서의 `recovered`). 원문과 보류·중복 판단은 [`data/survey/kakao_gates_2026-12-14/`](data/survey/kakao_gates_2026-12-14/)의 `manifest.json`, `raw_observations.txt`, `menu_recheck.json`, `review.json`, `campus_walk_audit.json`에 있습니다. `raw_observations.txt`는 조사 중 남긴 요약이라 메뉴가 많은 코끼리손짜장·피자마루·쫑이부대찌개는 일부만 적혀 있습니다. 이 세 곳은 카카오 매장 메뉴 탭 전체 목록을 다시 열어 `menu_recheck.json`에 옮겼고, 등록한 메뉴·가격 67개가 모두 원문에 있습니다. 테스트가 manifest의 모든 메뉴가 두 원문 중 하나에 있는지 검사합니다.
 
 ```powershell
 .\.venv\Scripts\python.exe -m meal.kakao_catalog data/survey/kakao_gates_2026-12-14/manifest.json --dry-run
 .\.venv\Scripts\python.exe -m meal.campus_walk_audit data/survey/naver_2026-11-11/all_candidates.json data/survey/kakao_gates_2026-12-14/manifest.json --output data/survey/kakao_gates_2026-12-14/campus_walk_audit.json
+```
+
+도보 검사에 쓰는 캠퍼스 경계 `data/raw/osm_jnu.json`은 `data/raw/`가 git에서 제외되어 저장소에 없습니다. 저장소를 새로 받았다면 먼저 아래 명령으로 받으세요. OSM API에서 전남대학교 경계 way105125653의 전체 좌표를 받아 저장하며, 2026-12-14에 받은 파일은 기존 파일과 좌표 186개가 같고 도보 검사 결과도 같았습니다. 보행망 `data/routing/walk_network.json`은 저장소에 들어 있습니다.
+
+```powershell
+.\.venv\Scripts\python.exe scripts/fetch_osm_boundary.py
 ```
 
 ## 네이버 지도 재확인 목록 (2026-11-12 적용)
@@ -49,7 +56,7 @@ python campus/CA1_Meal_agent/tests/browser_smoke.py --output /path/to/test-resul
 
 푸다회전훠궈는 게시된 점심11–15시19,900원/저녁15–20시22,900원을 `orderWindow`로 저장합니다. 출발 후 이동·대기를 거친 **주문 예상 시각**에 해당하는 메뉴만 예산과 추천 가격에 사용합니다. 공개 메뉴판에서 읽히지 않는 가격은null로 남기고 계산하지 않습니다.
 
-각 식당가 쪽 학교 출입구에서 **OSM 도보 15분 이내**만 선택합니다(70m/분, 보행망 연결 구간 포함). 출입구 미확인·경로 미연결·직선거리 대체는 통과시키지 않습니다. 다원식탁은 후문에서 834.2m·12분으로 포함하며, 김밥샌드위치는 사용자 지정으로 제외했습니다. 지도 등록·보행망은 현장 영업이나 실시간 통행 가능성을 보증하지 않습니다.
+각 식당가 쪽 학교 출입구에서 **OSM 도보 15분 이내**만 선택합니다(70m/분, 보행망 연결 구간 포함). 출입구 미확인·경로 미연결·직선거리 대체는 통과시키지 않습니다. 다원식탁은 후문에서 834.2m·12분으로 포함했고(2026-12-14 공대쪽문으로 이동), 김밥샌드위치는 사용자 지정으로 제외했습니다. 지도 등록·보행망은 현장 영업이나 실시간 통행 가능성을 보증하지 않습니다.
 
 기존 `attrs`와 `research` 값은 덮어쓰지 않고 최신 `menuObservation`·`hoursObservation`을 따로 저장합니다. 동일 지점의 확인된 최신 매장 메뉴·시간을 계산에 우선 적용하며, 쉐프공방의 2026-11-19 휴무와 소코아의 매월 둘째·넷째 월요일 휴무도 반영합니다. 자정 이후 시간은 다음 요일 구간으로 기록하며, 정확한 주간 시간을 확인할 수 없으면 미확인으로 남깁니다.
 

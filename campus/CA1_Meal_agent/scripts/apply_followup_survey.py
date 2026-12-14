@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from meal.availability import candidate_active
+from meal.gate_changes import assert_availability_preserved
 from meal.import_places import _atomic_write, _encoded, _check_place
 from meal.places import _validator, recommendation_ready
 from datetime import date
@@ -116,8 +117,10 @@ def main():
                 reasons = ["공개 매장 식사 가격과 요일별 영업시간을 연결하여 추천 대상으로 전환했습니다."]
             sources = extra["sources"] + current.get("followupReview", {}).get("sources", [])
         p["followupReview"] = {"checkedAt": "2026-11-12", "reasons": reasons, "sources": list(dict.fromkeys(sources))}
-        for field in ("id", "source", "sourceId", "research", "availability"):
+        for field in ("id", "source", "sourceId", "research"):
             assert p.get(field) == original.get(field), (nid, field)
+        # 이후 쪽문 조사에서 review.json에 기록한 구역 이동·사용자 제외만 허용한다.
+        assert_availability_preserved(p, original)
         for key, value in original["attrs"].items(): assert p["attrs"][key] == value, (nid, key)
         _check_place(p, path, validator, date(2026, 11, 12))
         planned.append((path, p))

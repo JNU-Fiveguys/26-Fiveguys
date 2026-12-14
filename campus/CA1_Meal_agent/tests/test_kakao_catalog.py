@@ -10,7 +10,7 @@ from meal.availability import (
     fresh_store_menu_observation, map_url, place_identity,
 )
 from meal.import_places import ImportPlacesError
-from meal.places import SAMPLES_DIR, check_dirs, recommendation_ready
+from meal.places import DATA_DIR, SAMPLES_DIR, check_dirs, recommendation_ready
 
 TODAY = date(2026, 12, 14)
 
@@ -94,6 +94,32 @@ def test_kakao_places_are_added_without_excluding_others_and_reapply_is_a_no_op(
     assert not check_dirs([paths["places_dir"]], today=TODAY).errors
 
 
+@pytest.mark.parametrize("fail_at", [1, 2])
+def test_interrupted_kakao_import_can_be_rerun_with_the_reserved_ids(paths, monkeypatch, fail_at):
+    rows = [krow("701"), krow("702", address="전남광주통합특별시 북구 우치로126번길 9 1층")]
+    real_write, calls = kakao_catalog._atomic_write, {"places": 0}
+
+    def flaky_write(path, raw):
+        if path.parent == paths["places_dir"].resolve():
+            calls["places"] += 1
+            if calls["places"] == fail_at:
+                raise OSError("disk full")
+        real_write(path, raw)
+
+    monkeypatch.setattr(kakao_catalog, "_atomic_write", flaky_write)
+    with pytest.raises(OSError):
+        run_kakao(paths, rows)
+    reserved = read(paths["registry_path"])["kakaoPlaceIds"]
+    assert set(reserved) == {"701", "702"} and len(set(reserved.values())) == 2
+    monkeypatch.setattr(kakao_catalog, "_atomic_write", real_write)
+    report = run_kakao(paths, rows)
+    # 새 ID를 다시 뽑지 않고, 저장되지 못한 파일만 예약된 ID로 다시 만든다.
+    assert read(paths["registry_path"])["kakaoPlaceIds"] == reserved
+    assert report["recovered"] == 2 - (fail_at - 1)
+    assert sorted(p.name for p in paths["places_dir"].glob("*.json")) == sorted(pid + ".json" for pid in reserved.values())
+    assert run_kakao(paths, rows)["recovered"] == 0 and run_kakao(paths, rows)["unchanged"] == 2
+
+
 def test_naver_reapply_keeps_kakao_places_and_user_exclusion(paths):
     run_kakao(paths, [krow("900")])
     subway = next(iter(set(USER_EXCLUDED_NAVER_IDS) - {"2097663323"}))
@@ -140,3 +166,33 @@ def test_kakao_identity_requires_its_own_place_source():
     assert not fresh_store_menu_observation(place)
     place["availability"]["kakaoPlaceId"] = "0900"
     assert not availability_verified(place)
+
+
+def test_every_recorded_kakao_menu_has_raw_evidence():
+    """manifest의 메뉴·가격은 모두 조사 원문(raw_observations.txt 또는 menu_recheck.json)에 있어야 한다."""
+    folder = DATA_DIR / "survey" / "kakao_gates_2026-12-14"
+    lines = {line.split(" | ")[0].strip(): line
+             for line in (folder / "raw_observations.txt").read_text(encoding="utf-8").splitlines() if " | " in line}
+    recheck = {p["kakaoPlaceId"]: {(m["name"], m["price"]) for m in p["menus"]}
+               for p in read(folder / "menu_recheck.json")["places"]}
+    missing = []
+    for row in read(folder / "manifest.json")["places"]:
+        line, kid = lines[row["kakaoPlaceId"]], row["kakaoPlaceId"]
+        for menu in row["menus"]:
+            listed = (f"{menu['name']}={menu['price']}" in line if menu["price"] is not None
+                      else menu["name"] in line)
+            if not listed and (menu["name"], menu["price"]) not in recheck.get(kid, set()):
+                missing.append((row["name"], menu["name"], menu["price"]))
+    assert missing == []
+
+
+def test_both_naver_catalogs_keep_the_eng_side_gate_moves():
+    """README의 selected_catalog와 all_candidates 어느 쪽을 재적용해도 공대쪽문 이동이 유지된다."""
+    from meal.gate_changes import MOVED
+    folder = DATA_DIR / "survey" / "naver_2026-11-11"
+    moved_naver = {read(DATA_DIR / "places" / f"{pid}.json")["availability"]["naverPlaceId"] for pid in MOVED}
+    for name in ("selected_catalog.json", "all_candidates.json"):
+        rows = {r["naverPlaceId"]: r for r in read(folder / name)["places"]}
+        assert {rows[nid]["district"] for nid in moved_naver} == {"공대쪽문"}, name
+    for pid in MOVED:
+        assert read(DATA_DIR / "places" / f"{pid}.json")["availability"]["district"] == "공대쪽문"

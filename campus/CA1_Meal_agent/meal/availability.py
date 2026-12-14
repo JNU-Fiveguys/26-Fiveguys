@@ -180,6 +180,21 @@ def fresh_store_menu_observation(place: dict) -> bool:
                for m in menu.get("menus", []) if isinstance(m, dict))
 
 
+def unpriced_store_menu_observation(place: dict) -> bool:
+    """같은 지점의 최신 매장 메뉴 관찰에 주 식사 메뉴는 있으나 가격이 하나도 게시되지 않은 경우.
+
+    이때 남아 있는 기존 attrs 가격은 지금도 맞는지 다시 확인해야 한다.
+    """
+    menu = place.get("menuObservation")
+    if not isinstance(menu, dict) or menu.get("priceContext") != "in_store":
+        return False
+    menus = [m for m in menu.get("menus", []) if isinstance(m, dict)]
+    if not any(m.get("main") is True for m in menus) or any(type(m.get("price")) is int and m["price"] > 0 for m in menus):
+        return False
+    # 가격 미게시 관찰은 status가 confirmed가 아니므로 출처·날짜 조건만 같은 기준으로 본다.
+    return _fresh_observation(place, {**menu, "status": "confirmed"}, allow_kakao=True, allow_blog=True)
+
+
 def fresh_store_observations(place: dict) -> bool:
     """동일 지점의 최신 매장 메뉴·시간 증거는 과거 research 충돌과 구분한다."""
     return fresh_store_menu_observation(place) and fresh_hours_observation(place)

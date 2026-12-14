@@ -4275,7 +4275,7 @@
       "name": "다원식탁",
       "address": "전남광주 북구 우치로 176-1 1층",
       "category": "분식",
-      "district": "후문",
+      "district": "공대쪽문",
       "sourceUrl": "https://pcmap.place.naver.com/restaurant/1049481500/home?fromPanelNum=1&additionalHeight=76&timestamp=202611112349&locale=ko&svcName=map_pcv5&searchText=%EB%8B%A4%EC%9B%90%EC%8B%9D%ED%83%81%20%EC%A0%84%EB%82%A8%EB%8C%80",
       "menuSourceUrl": "https://pcmap.place.naver.com/restaurant/1049481500/menu?fromPanelNum=1&additionalHeight=76&timestamp=202611112349&locale=ko&svcName=map_pcv5&searchText=%EB%8B%A4%EC%9B%90%EC%8B%9D%ED%83%81%20%EC%A0%84%EB%82%A8%EB%8C%80",
       "menus": [
@@ -4359,7 +4359,7 @@
       "name": "도스마스 전남대2호점",
       "address": "전남광주 북구 우치로126번길 12",
       "category": "양식",
-      "district": "후문",
+      "district": "공대쪽문",
       "sourceUrl": "https://pcmap.place.naver.com/restaurant/37503670/home?entry=bmp&fromPanelNum=2&timestamp=202611112353&locale=ko&svcName=map_pcv5&searchText=%EB%8F%84%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EC%A0%84%EB%82%A8%EB%8C%802%ED%98%B8%EC%A0%90",
       "menuSourceUrl": "https://pcmap.place.naver.com/restaurant/37503670/menu?entry=bmp&fromPanelNum=2&timestamp=202611112353&locale=ko&svcName=map_pcv5&searchText=%EB%8F%84%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EC%A0%84%EB%82%A8%EB%8C%802%ED%98%B8%EC%A0%90",
       "menus": [
@@ -5874,7 +5874,7 @@
       "name": "맥도날드 전남대DT점",
       "address": "전남광주 북구 우치로 134",
       "category": "패스트푸드",
-      "district": "후문",
+      "district": "공대쪽문",
       "sourceUrl": "https://pcmap.place.naver.com/restaurant/85019125/home",
       "menuSourceUrl": "https://pcmap.place.naver.com/restaurant/85019125/menu",
       "menus": [
@@ -9768,7 +9768,7 @@
       "name": "하루솥밥 용봉점",
       "address": "전남광주 북구 우치로110번길 31 2층",
       "category": "한식",
-      "district": "후문",
+      "district": "공대쪽문",
       "sourceUrl": "https://pcmap.place.naver.com/restaurant/2028989110/home?fromPanelNum=1&additionalHeight=76&timestamp=202611112348&locale=ko&svcName=map_pcv5&searchText=%ED%95%98%EB%A3%A8%EC%86%A5%EB%B0%A5%20%EC%9A%A9%EB%B4%89%EC%A0%90",
       "menuSourceUrl": "https://pcmap.place.naver.com/restaurant/2028989110/menu?fromPanelNum=1&additionalHeight=76&timestamp=202611112348&locale=ko&svcName=map_pcv5&searchText=%ED%95%98%EB%A3%A8%EC%86%A5%EB%B0%A5%20%EC%9A%A9%EB%B4%89%EC%A0%90",
       "menus": [

@@ -216,15 +216,16 @@ def apply_kakao_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
                 raise ImportPlacesError(f"{pid}는 다른 카카오 지점으로 기록되어 있습니다.")
             if _address_key(old.get("address", "")) != _address_key(row["address"]):
                 raise ImportPlacesError(f"{pid}의 기존 주소와 카카오 확인 주소가 다릅니다. 자동 병합하지 않습니다.")
-        elif kid in saved["kakaoPlaceIds"]:
-            raise ImportPlacesError(f"{pid} 파일이 없습니다. 카카오 registry가 예약한 식당 파일부터 복구하세요.")
+        # registry에만 있고 파일이 없는 ID는 저장 도중 중단된 흔적이다. 같은 카카오 지점에
+        # 예약된 ID이므로 새 ID를 다시 뽑지 않고 그 ID로 파일을 다시 만든다.
         if pid in selected:
             raise ImportPlacesError("같은 식당 ID를 여러 명단 행에 사용할 수 없습니다.")
         mapping[kid], owners[pid] = pid, kid
         reserved.add(pid)
         selected.add(pid)
         output[pid] = _merge(row, old, pid, row.get("checkedAt", manifest["checkedAt"]))
-        rows.append({"kakaoPlaceId": kid, "placeId": pid, "created": old is None})
+        rows.append({"kakaoPlaceId": kid, "placeId": pid, "created": old is None,
+                     **({"recovered": True} if old is None and kid in saved["kakaoPlaceIds"] else {})})
     writes = {}
     for pid, value in sorted(output.items()):
         path = paths.get(pid, places / f"{pid}.json")
@@ -241,6 +242,7 @@ def apply_kakao_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
     registry_writes = {p: _encoded(v) for p, v in new.items() if v != before[p] or raws[p] is None}
     report = {"selectedCount": len(selected), "totalPlaces": len(output),
               "created": sum(r["created"] for r in rows),
+              "recovered": sum(r.get("recovered", False) for r in rows),
               "updated": sum(path in existing_paths for path in writes),
               "unchanged": len(output) - len(writes),
               "active": sum(candidate_active(p) for p in output.values()),
