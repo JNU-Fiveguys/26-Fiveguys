@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "id": "p_0177",
+  "source": "team",
+  "sourceId": "kakao:765437340",
+  "name": "가인초밥",
+  "address": "전남광주통합특별시 북구 우치로110번길 27",
+  "category": "일식",
+  "lat": 35.1774863230909,
+  "lng": 126.913909911824,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/765437340",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "765437340",
+    "observedName": "가인초밥",
+    "observedAddress": "전남광주통합특별시 북구 우치로110번길 27",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/765437340",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "내맘대로 반반초밥 10p",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "가인모둠",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "가인 특선",
+        "price": 18500,
+        "main": true
+      },
+      {
+        "name": "가인특모둠",
+        "price": 21000,
+        "main": true
+      },
+      {
+        "name": "간장새우 8P",
+        "price": 16500,
+        "main": true
+      },
+      {
+        "name": "스테이크초밥 8P",
+        "price": 17000,
+        "main": true
+      },
+      {
+        "name": "연어초밥 8P",
+        "price": 17500,
+        "main": true
+      },
+      {
+        "name": "활어초밥 10P",
+        "price": 20000,
+        "main": true
+      },
+      {
+        "name": "혼밥 세트",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "돈까스정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "냉우동 정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "냉모밀정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "어묵우동 정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "커플 세트",
+        "price": 36000,
+        "main": false
+      },
+      {
+        "name": "카스",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "참이슬 후레쉬",
+        "price": 4000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/765437340",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금"
+        ],
+        "open": "11:00",
+        "close": "21:00"
+      },
+      {
+        "days": [
+          "일"
+        ],
+        "open": "11:30",
+        "close": "21:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "내맘대로 반반초밥 10p",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "가인모둠",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "가인 특선",
+        "price": 18500,
+        "main": true
+      },
+      {
+        "name": "가인특모둠",
+        "price": 21000,
+        "main": true
+      },
+      {
+        "name": "간장새우 8P",
+        "price": 16500,
+        "main": true
+      },
+      {
+        "name": "스테이크초밥 8P",
+        "price": 17000,
+        "main": true
+      },
+      {
+        "name": "연어초밥 8P",
+        "price": 17500,
+        "main": true
+      },
+      {
+        "name": "활어초밥 10P",
+        "price": 20000,
+        "main": true
+      },
+      {
+        "name": "혼밥 세트",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "돈까스정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "냉우동 정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "냉모밀정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "어묵우동 정식",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "커플 세트",
+        "price": 36000,
+        "main": false
+      },
+      {
+        "name": "카스",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "참이슬 후레쉬",
+        "price": 4000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금"
+        ],
+        "open": "11:00",
+        "close": "21:00"
+      },
+      {
+        "days": [
+          "일"
+        ],
+        "open": "11:30",
+        "close": "21:00"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "가인초밥 전남광주통합특별시 북구 우치로110번길 27"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/765437340",
+        "title": "가인초밥 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "내맘대로 반반초밥 10p",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "가인모둠",
+            "price": 14000,
+            "main": true
+          },
+          {
+            "name": "가인 특선",
+            "price": 18500,
+            "main": true
+          },
+          {
+            "name": "가인특모둠",
+            "price": 21000,
+            "main": true
+          },
+          {
+            "name": "간장새우 8P",
+            "price": 16500,
+            "main": true
+          },
+          {
+            "name": "스테이크초밥 8P",
+            "price": 17000,
+            "main": true
+          },
+          {
+            "name": "연어초밥 8P",
+            "price": 17500,
+            "main": true
+          },
+          {
+            "name": "활어초밥 10P",
+            "price": 20000,
+            "main": true
+          },
+          {
+            "name": "혼밥 세트",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "돈까스정식",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "냉우동 정식",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "냉모밀정식",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "어묵우동 정식",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "커플 세트",
+            "price": 36000,
+            "main": false
+          },
+          {
+            "name": "카스",
+            "price": 5000,
+            "main": false
+          },
+          {
+            "name": "참이슬 후레쉬",
+            "price": 4000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금"
+            ],
+            "open": "11:00",
+            "close": "21:00"
+          },
+          {
+            "days": [
+              "일"
+            ],
+            "open": "11:30",
+            "close": "21:00"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "매장 메뉴 16개 전체 기록. 토요일 휴무.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.1분(284m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

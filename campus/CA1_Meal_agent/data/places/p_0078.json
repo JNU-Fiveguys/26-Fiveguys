@@ -121,17 +121,17 @@
     ]
   },
   "availability": {
-    "status": "listed",
+    "status": "excluded",
     "provider": "naver",
     "checkedAt": "2026-11-11",
-    "sourceUrl": "https://pcmap.place.naver.com/restaurant/1426527361/home",
+    "sourceUrl": "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%20%EC%9D%8C%EC%8B%9D%EC%A0%90",
     "naverPlaceId": "1426527361",
-    "observedName": "써브웨이 광주전남대후문점",
-    "observedAddress": "전남광주 북구 우치로 124 1층",
-    "district": "후문",
-    "addressVerified": true,
-    "nearby": true,
-    "reason": "공개 네이버 지도에서 동일 주소의 전남대 후문 식당으로 확인"
+    "observedName": "",
+    "observedAddress": "",
+    "district": null,
+    "addressVerified": false,
+    "nearby": false,
+    "reason": "써브웨이 광주전남대후문점: 메뉴 조합이 너무 많아 사용자가 후보에서 제외하도록 지정"
   },
   "menuObservation": {
     "sourceUrl": "https://pcmap.place.naver.com/restaurant/1426527361/menu",

@@ -1,11 +1,11 @@
 {
   "version": 1,
   "id": "p_0065",
-  "name": "롯데리아광주 전남대점",
+  "name": "롯데리아 전남대점",
   "category": "패스트푸드",
-  "lat": 35.177449,
-  "lng": 126.912461,
-  "address": "전남광주통합특별시 북구 우치로 112",
+  "lat": 35.1774492302542,
+  "lng": 126.912460845664,
+  "address": "전남광주통합특별시 북구 우치로 112 1층",
   "source": "semas",
   "sourceId": "MA0101202309A0014357",
   "sourceStatus": "active",
@@ -26,6 +26,34 @@
         "name": "야채라이스 불고기",
         "price": 6700,
         "main": true
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "09:30",
+        "close": "24:00"
+      },
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "02:20"
       }
     ]
   },
@@ -92,16 +120,176 @@
     ]
   },
   "availability": {
-    "status": "excluded",
-    "provider": "naver",
-    "checkedAt": "2026-11-11",
-    "sourceUrl": "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%20%EC%9D%8C%EC%8B%9D%EC%A0%90",
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/20014443",
     "naverPlaceId": null,
-    "observedName": "",
-    "observedAddress": "",
-    "district": null,
-    "addressVerified": false,
-    "nearby": false,
-    "reason": "네이버 지도에서 확인한 네 식당가 명단에 포함되지 않아 제외"
+    "kakaoPlaceId": "20014443",
+    "observedName": "롯데리아 전남대점",
+    "observedAddress": "전남광주통합특별시 북구 우치로 112 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/20014443",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "한우불고기버거",
+        "price": 9200,
+        "main": true
+      },
+      {
+        "name": "더블 한우불고기버거",
+        "price": 13200,
+        "main": true
+      },
+      {
+        "name": "데리버거",
+        "price": 3800,
+        "main": true
+      },
+      {
+        "name": "더블 데리버거",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "하와이안 모짜렐라버거",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "모짜렐라버거 토마토바질",
+        "price": 9300,
+        "main": true
+      },
+      {
+        "name": "번트비프버거",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "리아 두툼새우",
+        "price": 7900,
+        "main": true
+      },
+      {
+        "name": "리아 새우 베이컨",
+        "price": 6200,
+        "main": true
+      },
+      {
+        "name": "리아 불고기 베이컨",
+        "price": 6200,
+        "main": true
+      },
+      {
+        "name": "리아 불고기",
+        "price": 5100,
+        "main": true
+      },
+      {
+        "name": "리아 새우",
+        "price": 5100,
+        "main": true
+      },
+      {
+        "name": "통다리 크리스피치킨버거(파이어핫)",
+        "price": 6900,
+        "main": true
+      },
+      {
+        "name": "전주 비빔라이스 버거",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "클래식치즈버거(버터번)",
+        "price": 5700,
+        "main": true
+      },
+      {
+        "name": "더블 클래식치즈버거(버터번)",
+        "price": 7400,
+        "main": true
+      },
+      {
+        "name": "미라클버거",
+        "price": 5900,
+        "main": true
+      },
+      {
+        "name": "핫크리스피치킨버거",
+        "price": 6400,
+        "main": true
+      },
+      {
+        "name": "치킨버거",
+        "price": 4500,
+        "main": true
+      },
+      {
+        "name": "더블 치킨버거",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "포테이토",
+        "price": 2100,
+        "main": false
+      },
+      {
+        "name": "치즈스틱",
+        "price": 2900,
+        "main": false
+      },
+      {
+        "name": "콜라",
+        "price": 2100,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/20014443",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "09:30",
+        "close": "24:00"
+      },
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "02:20"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
   }
 }

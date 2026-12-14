@@ -1,0 +1,743 @@
+{
+  "version": 1,
+  "id": "p_0166",
+  "source": "team",
+  "sourceId": "kakao:11232520",
+  "name": "코끼리손짜장",
+  "address": "전남광주통합특별시 북구 호동로 67 1층",
+  "category": "중식",
+  "lat": 35.177732463429,
+  "lng": 126.917905683826,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/11232520",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "11232520",
+    "observedName": "코끼리손짜장",
+    "observedAddress": "전남광주통합특별시 북구 호동로 67 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/11232520",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "짜장면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "간짜장",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "짬뽕",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "짜장밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "볶음밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "국밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "짬뽕밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육개장",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "순이덮밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "오므라이스",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "마파두부덮밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "고추짜장",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "유니짜장",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "짬뽕+짜장면",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "짬뽕+볶음밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "탕수육+짜장면",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "탕수육+짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "탕수육+볶음밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "마라짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "고추짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선우동",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선볶음밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "오징어덮밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "해물덮밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "낙지덮밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "유산슬밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "차돌짬뽕",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "차돌국밥",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "마라차돌짬뽕",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "잡탕밥",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "군만두",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "물만두",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "고기만두",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "미니탕수육",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "해물쟁반짜장 (2인)",
+        "price": 17000,
+        "main": false
+      },
+      {
+        "name": "등심탕수육",
+        "price": 21000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/11232520",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "10:30",
+        "close": "20:30"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "짜장면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "간짜장",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "짬뽕",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "짜장밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "볶음밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "국밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "짬뽕밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육개장",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "순이덮밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "오므라이스",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "마파두부덮밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "고추짜장",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "유니짜장",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "짬뽕+짜장면",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "짬뽕+볶음밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "탕수육+짜장면",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "탕수육+짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "탕수육+볶음밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "마라짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "고추짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선우동",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선짬뽕",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "삼선볶음밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "오징어덮밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "해물덮밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "낙지덮밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "유산슬밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "차돌짬뽕",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "차돌국밥",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "마라차돌짬뽕",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "잡탕밥",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "군만두",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "물만두",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "고기만두",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "미니탕수육",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "해물쟁반짜장 (2인)",
+        "price": 17000,
+        "main": false
+      },
+      {
+        "name": "등심탕수육",
+        "price": 21000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "10:30",
+        "close": "20:30"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "코끼리손짜장 전남광주통합특별시 북구 호동로 67 1층"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/11232520",
+        "title": "코끼리손짜장 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "짜장면",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "간짜장",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "짬뽕",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "우동",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "짜장밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "볶음밥",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "국밥",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "짬뽕밥",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "육개장",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "순이덮밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "김치볶음밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "오므라이스",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "마파두부덮밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "고추짜장",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "유니짜장",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "짬뽕+짜장면",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "짬뽕+볶음밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "탕수육+짜장면",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "탕수육+짬뽕",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "탕수육+볶음밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "마라짬뽕",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "고추짬뽕",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "삼선우동",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "삼선짬뽕",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "삼선국밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "삼선볶음밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "오징어덮밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "해물덮밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "낙지덮밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "유산슬밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "차돌짬뽕",
+            "price": 12000,
+            "main": true
+          },
+          {
+            "name": "차돌국밥",
+            "price": 12000,
+            "main": true
+          },
+          {
+            "name": "마라차돌짬뽕",
+            "price": 13000,
+            "main": true
+          },
+          {
+            "name": "잡탕밥",
+            "price": 13000,
+            "main": true
+          },
+          {
+            "name": "군만두",
+            "price": 5000,
+            "main": false
+          },
+          {
+            "name": "물만두",
+            "price": 5000,
+            "main": false
+          },
+          {
+            "name": "고기만두",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "미니탕수육",
+            "price": 12000,
+            "main": false
+          },
+          {
+            "name": "해물쟁반짜장 (2인)",
+            "price": 17000,
+            "main": false
+          },
+          {
+            "name": "등심탕수육",
+            "price": 21000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ],
+            "open": "10:30",
+            "close": "20:30"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "카카오 메뉴 목록에서 보인 40개 기록.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 9.5분(666m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

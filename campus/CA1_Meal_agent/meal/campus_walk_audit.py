@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .availability import DISTRICTS
+from .availability import DISTRICTS, USER_EXCLUDED_NAVER_IDS
 from .routing import DEFAULT_NETWORK_PATH, PedestrianRouter, _node_passable, _way_walkable
 from .settings import load_settings
 
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BOUNDARY_PATH = ROOT / "data" / "raw" / "osm_jnu.json"
 DEFAULT_ENTRANCES_PATH = ROOT / "data" / "routing" / "campus_entrances.json"
 MAX_WALK_MIN = 15
-USER_EXCLUDED_IDS = frozenset({"2097663323"})
+USER_EXCLUDED_IDS = frozenset(USER_EXCLUDED_NAVER_IDS)
 
 
 def _cross(a, b):
@@ -107,6 +107,16 @@ def resolve_entrances(config: dict, network: dict, boundary_data: dict) -> list[
     return resolved
 
 
+def _identity_key(place: dict) -> str | None:
+    """네이버 ID는 기존 보고서와 같이 그대로, 카카오 ID는 kakao: 접두어로 구분한다."""
+    naver, kakao = place.get("naverPlaceId"), place.get("kakaoPlaceId")
+    if isinstance(naver, str) and naver.isdigit() and kakao is None:
+        return naver
+    if isinstance(kakao, str) and kakao.isdigit() and naver is None:
+        return "kakao:" + kakao
+    return None
+
+
 def read_manifests(paths: list[Path]) -> tuple[list[dict], list[dict]]:
     places, sources = {}, []
     for path in paths:
@@ -117,9 +127,9 @@ def read_manifests(paths: list[Path]) -> tuple[list[dict], list[dict]]:
         sources.append({"path": str(path.resolve()), "sha256": hashlib.sha256(raw).hexdigest(),
                         "checkedAt": data.get("checkedAt"), "placeCount": len(data["places"])})
         for place in data["places"]:
-            nid = place.get("naverPlaceId")
-            if not isinstance(nid, str) or not nid.isdigit() or place.get("district") not in DISTRICTS:
-                raise ValueError(f"Invalid Naver ID or district in {path}")
+            nid = _identity_key(place)
+            if nid is None or place.get("district") not in DISTRICTS:
+                raise ValueError(f"Invalid Naver/Kakao ID or district in {path}")
             if not all(isinstance(place.get(k), (int, float)) and not isinstance(place[k], bool)
                        and math.isfinite(place[k]) for k in ("lat", "lng")):
                 raise ValueError(f"No finite normalized coordinates for {nid}")
@@ -127,7 +137,7 @@ def read_manifests(paths: list[Path]) -> tuple[list[dict], list[dict]]:
                 raise ValueError(f"Invalid coordinate range for {nid}")
             if nid in places:
                 if any(places[nid].get(k) != place.get(k) for k in ("address", "district", "lat", "lng")):
-                    raise ValueError(f"Conflicting normalized location for Naver ID {nid}")
+                    raise ValueError(f"Conflicting normalized location for place ID {nid}")
                 places[nid]["manifestPaths"].append(str(path.resolve()))
             else:
                 places[nid] = {**place, "manifestPaths": [str(path.resolve())]}
@@ -138,7 +148,7 @@ def audit_places(places: list[dict], entrances: list[dict], *, router, settings)
     """Only an OSM route from a confirmed same-district gate can pass."""
     rows = []
     for place in places:
-        nid, district = place["naverPlaceId"], place["district"]
+        nid, district = _identity_key(place), place["district"]
         matching = [e for e in entrances if e["district"] == district]
         routes = []
         for entrance in matching:
@@ -163,7 +173,8 @@ def audit_places(places: list[dict], entrances: list[dict], *, router, settings)
             status, reason = "outside_walk_limit", f"해당 식당가 학교 출입구에서 OSM 도보 {MAX_WALK_MIN}분 초과"
         else:
             status, reason = "eligible", f"해당 식당가 학교 출입구에서 OSM 도보 {MAX_WALK_MIN}분 이내"
-        rows.append({"naverPlaceId": nid, "name": place["name"], "address": place["address"],
+        identity = {"kakaoPlaceId": nid[6:]} if nid.startswith("kakao:") else {"naverPlaceId": nid}
+        rows.append({**identity, "name": place["name"], "address": place["address"],
                      "district": district, "lat": place["lat"], "lng": place["lng"],
                      "coordinateSource": place.get("coordinateSource"),
                      "sourceUrl": place.get("sourceUrl"), "manifestPaths": place.get("manifestPaths", []),

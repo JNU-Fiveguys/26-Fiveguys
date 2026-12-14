@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "id": "p_0180",
+  "source": "team",
+  "sourceId": "kakao:1480682796",
+  "name": "삼일집 전대본점",
+  "address": "전남광주통합특별시 북구 호동로15번길 50 1층",
+  "category": "고기",
+  "lat": 35.1773605686252,
+  "lng": 126.914524815677,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/1480682796",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "1480682796",
+    "observedName": "삼일집 전대본점",
+    "observedAddress": "전남광주통합특별시 북구 호동로15번길 50 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1480682796",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "삼겹살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "특목살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "모소리살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "가브리살 (1인분)",
+        "price": 16000,
+        "main": true
+      },
+      {
+        "name": "오돌뼈 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "막창 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "매운닭발 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "숯불쭈꾸미 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "숯불갈비 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "껍데기",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "냉면(비빔,물)",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "잔치국수",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "차돌 된장술밥",
+        "price": 7000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1480682796",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "17:00",
+        "close": "24:00"
+      },
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "01:00",
+        "lastOrder": "00:30"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "삼겹살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "특목살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "모소리살 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "가브리살 (1인분)",
+        "price": 16000,
+        "main": true
+      },
+      {
+        "name": "오돌뼈 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "막창 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "매운닭발 (1인분)",
+        "price": 14000,
+        "main": true
+      },
+      {
+        "name": "숯불쭈꾸미 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "숯불갈비 (1인분)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "껍데기",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "냉면(비빔,물)",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "잔치국수",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "차돌 된장술밥",
+        "price": 7000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "17:00",
+        "close": "24:00"
+      },
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "01:00",
+        "lastOrder": "00:30"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "삼일집 전대본점 전남광주통합특별시 북구 호동로15번길 50 1층"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/1480682796",
+        "title": "삼일집 전대본점 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "삼겹살 (1인분)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "특목살 (1인분)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "모소리살 (1인분)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "가브리살 (1인분)",
+            "price": 16000,
+            "main": true
+          },
+          {
+            "name": "오돌뼈 (1인분)",
+            "price": 14000,
+            "main": true
+          },
+          {
+            "name": "막창 (1인분)",
+            "price": 14000,
+            "main": true
+          },
+          {
+            "name": "매운닭발 (1인분)",
+            "price": 14000,
+            "main": true
+          },
+          {
+            "name": "숯불쭈꾸미 (1인분)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "숯불갈비 (1인분)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "껍데기",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "냉면(비빔,물)",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "잔치국수",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "차돌 된장술밥",
+            "price": 7000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ],
+            "open": "17:00",
+            "close": "24:00"
+          },
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ],
+            "open": "00:00",
+            "close": "01:00",
+            "lastOrder": "00:30"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "매장 메뉴 13개 전체 기록. 영업시간 원문 매일 17:00~01:00, 라스트오더 00:30. 자정 이후 구간은 다음 행으로 분리.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.8분(339m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

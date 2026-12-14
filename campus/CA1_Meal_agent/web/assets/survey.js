@@ -91,7 +91,7 @@
       const data=await api('v1/meal/survey/'+encodeURIComponent(pid));if(request!==loading)return;
       selected=pid;revision=data.draft?.revision||0;const p=data.place,e=data.draft?.entry||{};
       savedEntry=e;needed=new Set(p.missing.map(m=>m.key));
-      $('empty').hidden=true;$('editing').hidden=false;$('place-name').textContent=p.name;$('place-district').textContent=p.district+' 식당가';$('place-address').textContent=p.address;$('map-link').href=p.mapUrl;
+      $('empty').hidden=true;$('editing').hidden=false;$('place-name').textContent=p.name;$('place-district').textContent=p.district+' 식당가';$('place-address').textContent=p.address;$('map-link').href=p.mapUrl;$('map-link').textContent=p.mapUrl?.startsWith('https://place.map.kakao.com/')?'카카오맵 ↗':'네이버 지도 ↗';
       $('missing-info').replaceChildren();for(const m of p.missing){const item=el('div');item.append(el('strong',m.label+' 확인 필요'),el('span',m.detail));$('missing-info').append(item);}
       reference(p);$('reference').open=false;$('checked-at').value=e.checkedAt||new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());$('checked-at').max=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Seoul'}).format(new Date());
       $('method').value=e.method||'unknown';$('price-context').value=e.priceContext||'unknown';$('sources').value=(e.sources||[]).join('\n');$('notes').value=e.notes||'';$('hours-note').value=e.hoursNote||'';

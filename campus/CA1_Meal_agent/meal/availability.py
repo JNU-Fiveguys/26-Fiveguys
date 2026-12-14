@@ -6,7 +6,26 @@ from datetime import date, datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 
-DISTRICTS = frozenset({"후문", "상대", "정문", "예대"})
+DISTRICTS = frozenset({"후문", "상대", "정문", "예대", "공대쪽문"})
+# 등록 확인 출처별 지점 ID 필드. 카카오 ID는 네이버 접근이 막힌 쪽문 식당가에 쓴다.
+PROVIDER_ID_FIELDS = {"naver": "naverPlaceId", "kakao": "kakaoPlaceId"}
+# 거리와 관계없이 사용자가 후보에서 빼도록 지정한 네이버 지점과 그 이유.
+USER_EXCLUDED_NAVER_IDS = {
+    "2097663323": "김밥샌드위치: 사용자가 거리와 관계없이 후보에서 제외하도록 지정",
+    "1426527361": "써브웨이 광주전남대후문점: 메뉴 조합이 너무 많아 사용자가 후보에서 제외하도록 지정",
+}
+
+
+def place_identity(evidence: object) -> tuple[str, str] | None:
+    """등록 확인 기록의 (출처, 지점 ID). 형식이 맞지 않으면 None."""
+    if not isinstance(evidence, dict):
+        return None
+    provider = evidence.get("provider")
+    field = PROVIDER_ID_FIELDS.get(provider)
+    value = evidence.get(field) if field else None
+    if isinstance(value, str) and re.fullmatch(r"[1-9][0-9]*", value):
+        return provider, value
+    return None
 
 
 def availability_verified(place: dict) -> bool:
@@ -21,15 +40,12 @@ def availability_verified(place: dict) -> bool:
     evidence = place.get("availability")
     if not isinstance(evidence, dict):
         return False
-    naver_id = evidence.get("naverPlaceId")
     return (
         evidence.get("status") == "listed"
-        and evidence.get("provider") == "naver"
+        and place_identity(evidence) is not None
         and evidence.get("addressVerified") is True
         and evidence.get("nearby") is True
         and evidence.get("district") in DISTRICTS
-        and isinstance(naver_id, str)
-        and re.fullmatch(r"[1-9][0-9]*", naver_id) is not None
         and isinstance(evidence.get("observedName"), str)
         and bool(evidence["observedName"].strip())
         and isinstance(evidence.get("observedAddress"), str)
@@ -57,6 +73,18 @@ def _same_naver_place(url: object, naver_id: str) -> bool:
     return matches == [naver_id]
 
 
+def _same_kakao_place(url: object, kakao_id: str) -> bool:
+    if not isinstance(url, str):
+        return False
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return False
+    return (parsed.scheme == "https" and parsed.hostname == "place.map.kakao.com" and parsed.username is None
+            and re.fullmatch(r"/([1-9][0-9]*)/?", parsed.path) is not None
+            and parsed.path.strip("/") == kakao_id)
+
+
 def _same_naver_order_source(observation: dict, naver_id: str) -> bool:
     """주문 메뉴 출처는 같은 지점의 플레이스 출처가 함께 있을 때만 연결한다."""
     if not _same_naver_place(observation.get("placeSourceUrl"), naver_id):
@@ -71,6 +99,8 @@ def _same_naver_order_source(observation: dict, naver_id: str) -> bool:
 
 def _same_kakao_place_source(place: dict, observation: dict) -> bool:
     """카카오 보완 출처는 같은 네이버 지점과 도로명 건물번호를 함께 대조한다."""
+    if place["availability"].get("provider") != "naver":
+        return False
     if not _same_naver_place(observation.get("placeSourceUrl"), place["availability"]["naverPlaceId"]):
         return False
     try:
@@ -99,6 +129,8 @@ def _same_source_address(place: dict, observation: dict) -> bool:
 
 def _same_naver_blog_source(place: dict, observation: dict) -> bool:
     """같은 지점·주소의 최근 매장 방문 메뉴판만 보완 가격으로 연결한다."""
+    if place["availability"].get("provider") != "naver":
+        return False
     if not _same_naver_place(observation.get("placeSourceUrl"), place["availability"]["naverPlaceId"]):
         return False
     try:
@@ -127,8 +159,12 @@ def _fresh_observation(place: dict, observation: object, *, allow_kakao: bool = 
     except (KeyError, TypeError, ValueError):
         return False
     today = datetime.now(timezone(timedelta(hours=9))).date()
-    return (max(identity_at, historical_at, verified_at) <= observed_at <= today
-            and (_same_naver_place(observation.get("sourceUrl"), availability["naverPlaceId"])
+    if not max(identity_at, historical_at, verified_at) <= observed_at <= today:
+        return False
+    if availability["provider"] == "kakao":
+        # 카카오로 확인한 지점은 같은 카카오 장소 화면의 관찰만 연결한다.
+        return _same_kakao_place(observation.get("sourceUrl"), availability["kakaoPlaceId"])
+    return ((_same_naver_place(observation.get("sourceUrl"), availability["naverPlaceId"])
                  or _same_naver_order_source(observation, availability["naverPlaceId"])
                  or (allow_kakao and _same_kakao_place_source(place, observation))
                  or (allow_blog and _same_naver_blog_source(place, observation))))
@@ -155,3 +191,14 @@ def fresh_hours_observation(place: dict) -> bool:
     if not isinstance(hours, dict) or hours.get("hoursContext", "in_store") != "in_store":
         return False
     return _fresh_observation(place, hours, allow_kakao=hours.get("hoursContext") == "in_store") and bool(hours.get("hours"))
+
+
+def map_url(evidence: dict) -> str | None:
+    """등록 확인 출처의 공개 지점 화면 주소."""
+    identity = place_identity(evidence)
+    if identity is None:
+        return None
+    provider, place_id = identity
+    if provider == "kakao":
+        return f"https://place.map.kakao.com/{place_id}"
+    return f"https://pcmap.place.naver.com/restaurant/{place_id}/home"

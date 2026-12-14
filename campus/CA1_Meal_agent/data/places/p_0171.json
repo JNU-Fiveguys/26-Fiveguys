@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "id": "p_0171",
+  "source": "team",
+  "sourceId": "kakao:21228525",
+  "name": "한솔갈비",
+  "address": "전남광주통합특별시 북구 면앙로 2-1",
+  "category": "고기",
+  "lat": 35.1801986266843,
+  "lng": 126.912820186486,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/21228525",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "21228525",
+    "observedName": "한솔갈비",
+    "observedAddress": "전남광주통합특별시 북구 면앙로 2-1",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/21228525",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "곰탕",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "비빔밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "돌솥비빔밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "김치찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "된장찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육수갈비",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "삼겹살 (200g)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "목살 (200g)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "제육볶음",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "낙엽살 (180g)",
+        "price": 40000,
+        "main": false
+      },
+      {
+        "name": "생고기",
+        "price": null,
+        "main": false,
+        "priceText": "변동가격"
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/21228525",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토"
+        ],
+        "open": "11:30",
+        "close": "22:00",
+        "break": {
+          "start": "15:00",
+          "end": "17:00"
+        }
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "곰탕",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "비빔밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "돌솥비빔밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "김치찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "된장찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육수갈비",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "삼겹살 (200g)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "목살 (200g)",
+        "price": 15000,
+        "main": true
+      },
+      {
+        "name": "제육볶음",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "낙엽살 (180g)",
+        "price": 40000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토"
+        ],
+        "open": "11:30",
+        "close": "22:00",
+        "break": {
+          "start": "15:00",
+          "end": "17:00"
+        }
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "한솔갈비 전남광주통합특별시 북구 면앙로 2-1"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/21228525",
+        "title": "한솔갈비 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "곰탕",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "비빔밥",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "돌솥비빔밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "김치찌개",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "된장찌개",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "육수갈비",
+            "price": 15000,
+            "main": false
+          },
+          {
+            "name": "삼겹살 (200g)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "목살 (200g)",
+            "price": 15000,
+            "main": true
+          },
+          {
+            "name": "제육볶음",
+            "price": 12000,
+            "main": false
+          },
+          {
+            "name": "낙엽살 (180g)",
+            "price": 40000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토"
+            ],
+            "open": "11:30",
+            "close": "22:00",
+            "break": {
+              "start": "15:00",
+              "end": "17:00"
+            }
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "lastOrder"
+    ],
+    "notes": [
+      "매장 메뉴 11개 전체 기록. 생고기는 '변동가격' 표시라 가격 미기록.",
+      "육수갈비는 양 표시가 없어 1인분으로 판단하지 않음.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.0분(279m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

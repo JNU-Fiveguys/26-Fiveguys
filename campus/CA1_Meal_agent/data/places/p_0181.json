@@ -1,0 +1,350 @@
+{
+  "version": 1,
+  "id": "p_0181",
+  "source": "team",
+  "sourceId": "kakao:1622733233",
+  "name": "석구고기",
+  "address": "전남광주통합특별시 북구 우치로110번길 31 1층",
+  "category": "고기",
+  "lat": 35.1775585640707,
+  "lng": 126.914096463104,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/1622733233",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "1622733233",
+    "observedName": "석구고기",
+    "observedAddress": "전남광주통합특별시 북구 우치로110번길 31 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1622733233",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "생삼겹살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생오겹살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생목살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생어중살(180g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생갈매기살(150g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생가브리살(150g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생항정살(150g)",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "마약대패한접시(350g)",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "마약통껍데기(150g)",
+        "price": 6000,
+        "main": false
+      },
+      {
+        "name": "추억의 간장계란밥",
+        "price": 3000,
+        "main": false
+      },
+      {
+        "name": "된장술밥",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "우유부단세트(2-3인)",
+        "price": 35000,
+        "main": false
+      },
+      {
+        "name": "추천세트(2-3인)",
+        "price": 35000,
+        "main": false
+      },
+      {
+        "name": "모둠세트(3-4인)",
+        "price": 45000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1622733233",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토"
+        ],
+        "open": "16:00",
+        "close": "24:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "생삼겹살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생오겹살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생목살(160g)",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "생어중살(180g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생갈매기살(150g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생가브리살(150g)",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "생항정살(150g)",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "마약대패한접시(350g)",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "마약통껍데기(150g)",
+        "price": 6000,
+        "main": false
+      },
+      {
+        "name": "추억의 간장계란밥",
+        "price": 3000,
+        "main": false
+      },
+      {
+        "name": "된장술밥",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "우유부단세트(2-3인)",
+        "price": 35000,
+        "main": false
+      },
+      {
+        "name": "추천세트(2-3인)",
+        "price": 35000,
+        "main": false
+      },
+      {
+        "name": "모둠세트(3-4인)",
+        "price": 45000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토"
+        ],
+        "open": "16:00",
+        "close": "24:00"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "석구고기 전남광주통합특별시 북구 우치로110번길 31 1층"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/1622733233",
+        "title": "석구고기 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "생삼겹살(160g)",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "생오겹살(160g)",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "생목살(160g)",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "생어중살(180g)",
+            "price": 12000,
+            "main": true
+          },
+          {
+            "name": "생갈매기살(150g)",
+            "price": 12000,
+            "main": true
+          },
+          {
+            "name": "생가브리살(150g)",
+            "price": 12000,
+            "main": true
+          },
+          {
+            "name": "생항정살(150g)",
+            "price": 13000,
+            "main": true
+          },
+          {
+            "name": "마약대패한접시(350g)",
+            "price": 12000,
+            "main": false
+          },
+          {
+            "name": "마약통껍데기(150g)",
+            "price": 6000,
+            "main": false
+          },
+          {
+            "name": "추억의 간장계란밥",
+            "price": 3000,
+            "main": false
+          },
+          {
+            "name": "된장술밥",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "우유부단세트(2-3인)",
+            "price": 35000,
+            "main": false
+          },
+          {
+            "name": "추천세트(2-3인)",
+            "price": 35000,
+            "main": false
+          },
+          {
+            "name": "모둠세트(3-4인)",
+            "price": 45000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토"
+            ],
+            "open": "16:00",
+            "close": "24:00"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "매장 메뉴 14개 전체 기록. 같은 건물 2층 하루솥밥 용봉점(p_0155)과 다른 업체.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.4분(308m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from .availability import candidate_active
+from .availability import candidate_active, map_url
 from .import_places import ImportPlacesError, _atomic_write, _encoded, _lock
 from .places import DATA_DIR, PLACES_DIR, effective_hours, meal_menus, load_places, recommendation_ready
 from .timetable import SEOUL
@@ -146,7 +146,7 @@ def _summary(place: dict, entries_dir: Path | None = None) -> dict:
     return {"id": place["id"], "name": place["name"], "address": place.get("address", ""),
             "district": place.get("availability", {}).get("district"), "missing": missing,
             "reasons": place.get("followupReview", {}).get("reasons", []),
-            "mapUrl": f"https://pcmap.place.naver.com/restaurant/{place['availability']['naverPlaceId']}/home",
+            "mapUrl": map_url(place["availability"]),
             "savedAt": draft["savedAt"] if draft else None, "revision": draft["revision"] if draft else 0,
             "entryStatus": "review" if complete else "partial" if draft else "empty"}
 

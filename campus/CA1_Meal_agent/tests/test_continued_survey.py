@@ -8,6 +8,8 @@ from meal.places import DATA_DIR, effective_menus, load_places, recommendation_r
 from meal.ranking import Filters, MealContext, rank
 from meal.routing import EstimateRouter
 
+from tests.gate_survey import CHANGED, assert_availability_preserved, keeps_readiness
+
 FOLDER = DATA_DIR / "survey/continued_2026-11-12"
 
 
@@ -24,12 +26,13 @@ def test_all_existing_ids_attrs_and_research_survive_research_and_meat_portion_c
     new_ready = set()
     for old in baseline:
         p = places[old["id"]]
-        for key in ("id", "source", "sourceId", "research", "availability"):
+        for key in ("id", "source", "sourceId", "research"):
             assert p.get(key) == old.get(key)
+        assert_availability_preserved(p, old)
         assert all(p["attrs"][key] == value for key, value in old["attrs"].items())
-        if recommendation_ready(old):
+        if recommendation_ready(old) and keeps_readiness(old["id"]):
             assert recommendation_ready(p)
-        elif recommendation_ready(p):
+        elif recommendation_ready(p) and p["id"] not in CHANGED:  # 쪽문 조사로 되살린 곳은 이 조사의 성과가 아니다.
             new_ready.add(p["id"])
     assert new_ready == {"p_0039", "p_0131", "p_0023", "p_0050", "p_0145",
                          "p_0159", "p_0105", "p_0109", "p_0129", "p_0117", "p_0157",

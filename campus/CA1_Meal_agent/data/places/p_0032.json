@@ -1,16 +1,298 @@
 {
   "version": 1,
   "id": "p_0032",
-  "name": "한솥도시락전남대 후문점",
+  "name": "한솥도시락 전남대후문점",
   "category": "한식",
-  "lat": 35.177224,
-  "lng": 126.912692,
-  "address": "전남광주통합특별시 북구 우치로110번길 6",
+  "lat": 35.1772240576431,
+  "lng": 126.912691625896,
+  "address": "전남광주통합특별시 북구 우치로110번길 6 1층",
   "source": "semas",
   "sourceId": "MA010120220807551805",
   "sourceStatus": "active",
   "attrs": {
-    "status": "partial"
+    "status": "partial",
+    "menus": [
+      {
+        "name": "치킨마요",
+        "price": 3900,
+        "main": true
+      },
+      {
+        "name": "빅치킨마요",
+        "price": 4600,
+        "main": true
+      },
+      {
+        "name": "왕치킨마요",
+        "price": 5600,
+        "main": true
+      },
+      {
+        "name": "메가치킨마요",
+        "price": 6600,
+        "main": true
+      },
+      {
+        "name": "참치마요",
+        "price": 3800,
+        "main": true
+      },
+      {
+        "name": "스팸마요",
+        "price": 4400,
+        "main": true
+      },
+      {
+        "name": "돈까스도련님",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "제육 돈까스도련님",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "칠리 찹쌀탕수육도련님",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "돈치스팸",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "동백",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "진달래",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "해바라기",
+        "price": 10300,
+        "main": true
+      },
+      {
+        "name": "매화 고등어",
+        "price": 11500,
+        "main": true
+      },
+      {
+        "name": "매화 연어",
+        "price": 12500,
+        "main": true
+      },
+      {
+        "name": "제육볶음",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "치킨제육",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "송정식 떡갈비",
+        "price": 7200,
+        "main": true
+      },
+      {
+        "name": "돈까스도련님 고기고기",
+        "price": 7300,
+        "main": true
+      },
+      {
+        "name": "돈치 고기고기",
+        "price": 6800,
+        "main": true
+      },
+      {
+        "name": "새치 고기고기",
+        "price": 7800,
+        "main": true
+      },
+      {
+        "name": "카츠카츠 고기고기",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 4400,
+        "main": true
+      },
+      {
+        "name": "스팸 김치볶음밥",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥&돼지불백",
+        "price": 7900,
+        "main": true
+      },
+      {
+        "name": "부대찌개",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "묵은지 김치찌개",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "제많덮(제육 많이 덮밥)",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "빅 제많덮(빅 제육 많이 덮밥)",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "숯불직화구이 덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "돼지불백 덮밥",
+        "price": 5900,
+        "main": true
+      },
+      {
+        "name": "김치 제육 덮밥",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "김치 참치 덮밥",
+        "price": 4900,
+        "main": true
+      },
+      {
+        "name": "돈까스 덮밥",
+        "price": 4700,
+        "main": true
+      },
+      {
+        "name": "돈까스카레",
+        "price": 5100,
+        "main": true
+      },
+      {
+        "name": "왕카레돈까스덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "왕카레치킨 덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "왕김치돈까스 덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "오리지널 치즈 닭갈비덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "핫 치즈 닭갈비덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "오향 청양 소보로덮밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "소이 청양 소보로덮밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "열무 두부강된장 비빔밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "열무 감초고추장 비빔밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "소불고기 감초고추장 비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "시골제육 두부강된장 비빔밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "참치야채 감초고추장 비빔밥",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "치킨마요 부대찌개 정식",
+        "price": 8100,
+        "main": true
+      },
+      {
+        "name": "빅치킨마요 부대찌개 정식",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "스페셜 송정식 떡갈비 도시락",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "스페셜 숯불직화 진달래 도시락",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "스페셜 해바라기 도시락",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "스페셜 한우함박스테이크 도시락",
+        "price": 14000,
+        "main": true
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "09:00",
+        "close": "21:00"
+      }
+    ]
   },
   "research": {
     "identityStatus": "matched",
@@ -77,16 +359,313 @@
     ]
   },
   "availability": {
-    "status": "excluded",
-    "provider": "naver",
-    "checkedAt": "2026-11-11",
-    "sourceUrl": "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%20%EC%9D%8C%EC%8B%9D%EC%A0%90",
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/19116896",
     "naverPlaceId": null,
-    "observedName": "",
-    "observedAddress": "",
-    "district": null,
-    "addressVerified": false,
-    "nearby": false,
-    "reason": "네이버 지도에서 확인한 네 식당가 명단에 포함되지 않아 제외"
+    "kakaoPlaceId": "19116896",
+    "observedName": "한솥도시락 전남대후문점",
+    "observedAddress": "전남광주통합특별시 북구 우치로110번길 6 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/19116896",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "치킨마요",
+        "price": 3900,
+        "main": true
+      },
+      {
+        "name": "빅치킨마요",
+        "price": 4600,
+        "main": true
+      },
+      {
+        "name": "왕치킨마요",
+        "price": 5600,
+        "main": true
+      },
+      {
+        "name": "메가치킨마요",
+        "price": 6600,
+        "main": true
+      },
+      {
+        "name": "참치마요",
+        "price": 3800,
+        "main": true
+      },
+      {
+        "name": "스팸마요",
+        "price": 4400,
+        "main": true
+      },
+      {
+        "name": "돈까스도련님",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "제육 돈까스도련님",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "칠리 찹쌀탕수육도련님",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "돈치스팸",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "동백",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "진달래",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "해바라기",
+        "price": 10300,
+        "main": true
+      },
+      {
+        "name": "매화 고등어",
+        "price": 11500,
+        "main": true
+      },
+      {
+        "name": "매화 연어",
+        "price": 12500,
+        "main": true
+      },
+      {
+        "name": "제육볶음",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "치킨제육",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "송정식 떡갈비",
+        "price": 7200,
+        "main": true
+      },
+      {
+        "name": "돈까스도련님 고기고기",
+        "price": 7300,
+        "main": true
+      },
+      {
+        "name": "돈치 고기고기",
+        "price": 6800,
+        "main": true
+      },
+      {
+        "name": "새치 고기고기",
+        "price": 7800,
+        "main": true
+      },
+      {
+        "name": "카츠카츠 고기고기",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 4400,
+        "main": true
+      },
+      {
+        "name": "스팸 김치볶음밥",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥&돼지불백",
+        "price": 7900,
+        "main": true
+      },
+      {
+        "name": "부대찌개",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "묵은지 김치찌개",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "제많덮(제육 많이 덮밥)",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "빅 제많덮(빅 제육 많이 덮밥)",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "숯불직화구이 덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "돼지불백 덮밥",
+        "price": 5900,
+        "main": true
+      },
+      {
+        "name": "김치 제육 덮밥",
+        "price": 5200,
+        "main": true
+      },
+      {
+        "name": "김치 참치 덮밥",
+        "price": 4900,
+        "main": true
+      },
+      {
+        "name": "돈까스 덮밥",
+        "price": 4700,
+        "main": true
+      },
+      {
+        "name": "돈까스카레",
+        "price": 5100,
+        "main": true
+      },
+      {
+        "name": "왕카레돈까스덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "왕카레치킨 덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "왕김치돈까스 덮밥",
+        "price": 6700,
+        "main": true
+      },
+      {
+        "name": "오리지널 치즈 닭갈비덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "핫 치즈 닭갈비덮밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "오향 청양 소보로덮밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "소이 청양 소보로덮밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "열무 두부강된장 비빔밥",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "열무 감초고추장 비빔밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "소불고기 감초고추장 비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "시골제육 두부강된장 비빔밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "참치야채 감초고추장 비빔밥",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "치킨마요 부대찌개 정식",
+        "price": 8100,
+        "main": true
+      },
+      {
+        "name": "빅치킨마요 부대찌개 정식",
+        "price": 8800,
+        "main": true
+      },
+      {
+        "name": "스페셜 송정식 떡갈비 도시락",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "스페셜 숯불직화 진달래 도시락",
+        "price": 12000,
+        "main": true
+      },
+      {
+        "name": "스페셜 해바라기 도시락",
+        "price": 13000,
+        "main": true
+      },
+      {
+        "name": "스페셜 한우함박스테이크 도시락",
+        "price": 14000,
+        "main": true
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/19116896",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "09:00",
+        "close": "21:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
   }
 }

@@ -1,0 +1,3859 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-14",
+  "description": "2026-12-14 카카오맵 공개 장소 화면(place.map.kakao.com, 모바일 보기)에서 직접 확인한 공대쪽문·인문대 쪽문 식당 명단. 네이버 지도는 이 환경에서 접근이 차단되어 카카오맵으로 대신 확인함. 매장 '메뉴' 탭만 쓰고 배달 탭 가격은 쓰지 않음. 좌표는 같은 도로명·건물번호의 소상공인 공공 좌표만 사용.",
+  "places": [
+    {
+      "kakaoPlaceId": "13559966",
+      "name": "털보하우스",
+      "address": "전남광주통합특별시 북구 우치로126번길 7 1층",
+      "category": "한식",
+      "district": "공대쪽문",
+      "lat": 35.1787743106232,
+      "lng": 126.912580185796,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로126번길|7",
+        "candidateSourceIds": [
+          "MA010120220807555071"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "양념삼겹살",
+          "price": 5500,
+          "main": false
+        },
+        {
+          "name": "참치볶음밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "비빔밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "참치비빔밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "새싹비빔밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "불고기비빔밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "제육덮밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "치즈제육덮밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "불고기덮밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "돌솥비빔밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "참치돌솥비빔밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "불고기돌솥비빔밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "치즈돌솥비빔밥",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "국내산대패삼겹살",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "제육볶음",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "불고기백반",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "닭주물럭",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "불고기오므라이스",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "베이컨햄오므라이스",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "베이컨김치오므라이스",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "소시지오므라이스",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "포테이토오므라이스",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "돈까스오므라이스",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "치즈오므라이스",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "김치볶음밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "참치김치볶음밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "야채볶음밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "치킨볶음밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "불고기볶음밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "베이컨햄볶음밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "베이컨김치볶음밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "치즈참치볶음밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "치즈김치볶음밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "치즈치킨볶음밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "치즈불고기볶음밥",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "김치찌개",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "참치김치찌개",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "순두부찌개",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "해물순두부찌개",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "차돌순두부찌개",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "애호박된장찌개",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "해물된장찌개",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "차돌된장찌개",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "북어해장국",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "뚝배기불고기",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "육개장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "김치전골",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "참치김치전골",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "순두부전골",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "계란탕",
+          "price": 5000,
+          "main": false
+        },
+        {
+          "name": "소고기미역국",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "김밥",
+          "price": 3500,
+          "main": true
+        },
+        {
+          "name": "참치새싹김밥",
+          "price": 4500,
+          "main": true
+        },
+        {
+          "name": "참치김치김밥",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "치즈김밥",
+          "price": 4500,
+          "main": true
+        },
+        {
+          "name": "불고기김밥",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "라면",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "떡라면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "만두라면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "치즈라면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "김치라면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "짬뽕라면",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "떡만두국",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "냄비우동",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "김치냄비우동",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "해물냄비우동",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "돈까스",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "치킨까스",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "치즈돈까스",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "물냉면",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "비빔냉면",
+          "price": 7000,
+          "main": true
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "토",
+            "일"
+          ],
+          "open": "10:30",
+          "close": "21:00",
+          "break": {
+            "start": "15:30",
+            "end": "17:00"
+          },
+          "lastOrder": "20:40"
+        }
+      ],
+      "notes": [
+        "카카오맵 표시: 착한가격업소. 매장 메뉴 71개 전체 기록(배달 탭 가격은 더 높아 사용하지 않음).",
+        "카카오 영업시간 원문: 금 휴무, 그 외 10:30~21:00, 브레이크 15:30~17:00, 라스트오더 20:40.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 1.1분(79m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1926578052",
+      "name": "길성유부",
+      "address": "전남광주통합특별시 북구 우치로126번길 8",
+      "category": "분식",
+      "district": "공대쪽문",
+      "lat": 35.1786031163744,
+      "lng": 126.912668194885,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로126번길|8",
+        "candidateSourceIds": [
+          "MA010120220814098052"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "길성유부",
+          "price": 4500,
+          "main": true
+        },
+        {
+          "name": "반반유부",
+          "price": 4900,
+          "main": true
+        },
+        {
+          "name": "참치마요유부",
+          "price": 4900,
+          "main": true
+        },
+        {
+          "name": "볶음김치유부",
+          "price": 4900,
+          "main": true
+        },
+        {
+          "name": "라면",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "탕수육",
+          "price": 6000,
+          "main": false
+        },
+        {
+          "name": "오뎅",
+          "price": 3500,
+          "main": false
+        },
+        {
+          "name": "순대",
+          "price": 4500,
+          "main": false
+        },
+        {
+          "name": "길성세트(1~2인)",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "간단세트(1~2인)",
+          "price": 15900,
+          "main": false
+        },
+        {
+          "name": "푸짐세트(2~3인)",
+          "price": 19900,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:00",
+          "close": "20:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 11개 전체 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 1.3분(89m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "9055490",
+      "name": "사랑방하우스",
+      "address": "전남광주통합특별시 북구 우치로126번길 14 1층",
+      "category": "한식",
+      "district": "공대쪽문",
+      "lat": 35.1786213726148,
+      "lng": 126.912986543964,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로126번길|14",
+        "candidateSourceIds": [
+          "MA010120220807514667"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "참치김치찌개",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "뼈해장국",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "제육덮밥",
+          "price": 3500,
+          "main": true
+        },
+        {
+          "name": "제육덮밥 (곱배기)",
+          "price": 4500,
+          "main": true
+        },
+        {
+          "name": "청국장",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "부대찌개",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "닭볶음탕",
+          "price": 5000,
+          "main": false
+        },
+        {
+          "name": "양념삼겹살",
+          "price": 3000,
+          "main": false
+        },
+        {
+          "name": "생삼겹살 (오스트리아)",
+          "price": 6000,
+          "main": false
+        },
+        {
+          "name": "생삼겹살 (국내산)",
+          "price": 9000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "11:00",
+          "close": "21:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 10개 전체 기록. 게시 가격이 주변보다 매우 낮아 현장 확인을 권장(카카오 게시값 그대로 기록).",
+        "고기 메뉴는 단위(g)가 표시되지 않아 1인분으로 판단하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 1.7분(116m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "9213899",
+      "existingPlaceId": "p_0036",
+      "name": "스피드반점",
+      "address": "전남광주통합특별시 북구 우치로 126",
+      "category": "중식",
+      "district": "공대쪽문",
+      "lat": 35.1787019719671,
+      "lng": 126.912261894326,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로|126",
+        "candidateSourceIds": [
+          "MA010120220807599365"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "짜장",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "짬뽕",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "우동",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "간짜장",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "울면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "삼선짜장",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "삼선짬뽕",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "삼선우동",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "국밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "볶음밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "짜장밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "잡채밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "해물덮밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "삼선국밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "삼선볶음밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "차돌짬뽕",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "탕수육(소)",
+          "price": 14000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "일"
+          ],
+          "open": "11:00",
+          "close": "20:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 17개 전체 기록. 과거 다이닝코드 후기의 토요일 휴무와 같음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 0.6분(43m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1869305771",
+      "existingPlaceId": "p_0077",
+      "name": "우리할매떡볶이 광주전남대점",
+      "address": "전남광주통합특별시 북구 우치로126번길 5 1층",
+      "category": "분식",
+      "district": "공대쪽문",
+      "lat": 35.1788283047541,
+      "lng": 126.912459367176,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로126번길|5",
+        "candidateSourceIds": [
+          "MA0101202411A0026878"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "unconfirmed",
+      "menus": [
+        {
+          "name": "가래떡떡볶이",
+          "price": null,
+          "main": true
+        },
+        {
+          "name": "밀떡볶이세트",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "로제떡볶이",
+          "price": null,
+          "main": true
+        },
+        {
+          "name": "로제떡볶이세트",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "마라떡볶이",
+          "price": null,
+          "main": true
+        },
+        {
+          "name": "마라로제떡볶이",
+          "price": null,
+          "main": true
+        },
+        {
+          "name": "짜장떡볶이",
+          "price": null,
+          "main": true
+        },
+        {
+          "name": "가래떡떡꼬치",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "매운어묵",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "무침만두",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "순대볶음",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "물떡",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "할매튀김",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "통오징어튀김",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "곰돌이돈까스",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "순대",
+          "price": null,
+          "main": false
+        },
+        {
+          "name": "국물비빔밥",
+          "price": null,
+          "main": true
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:00",
+          "close": "22:30"
+        }
+      ],
+      "notes": [
+        "카카오맵 매장 메뉴 17개는 이름만 있고 가격 미표시. 가격은 추정하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 1.5분(102m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "20014443",
+      "existingPlaceId": "p_0065",
+      "name": "롯데리아 전남대점",
+      "address": "전남광주통합특별시 북구 우치로 112 1층",
+      "category": "패스트푸드",
+      "district": "공대쪽문",
+      "lat": 35.1774492302542,
+      "lng": 126.912460845664,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로|112",
+        "candidateSourceIds": [
+          "MA0101202309A0014357"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "한우불고기버거",
+          "price": 9200,
+          "main": true
+        },
+        {
+          "name": "더블 한우불고기버거",
+          "price": 13200,
+          "main": true
+        },
+        {
+          "name": "데리버거",
+          "price": 3800,
+          "main": true
+        },
+        {
+          "name": "더블 데리버거",
+          "price": 5200,
+          "main": true
+        },
+        {
+          "name": "하와이안 모짜렐라버거",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "모짜렐라버거 토마토바질",
+          "price": 9300,
+          "main": true
+        },
+        {
+          "name": "번트비프버거",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "리아 두툼새우",
+          "price": 7900,
+          "main": true
+        },
+        {
+          "name": "리아 새우 베이컨",
+          "price": 6200,
+          "main": true
+        },
+        {
+          "name": "리아 불고기 베이컨",
+          "price": 6200,
+          "main": true
+        },
+        {
+          "name": "리아 불고기",
+          "price": 5100,
+          "main": true
+        },
+        {
+          "name": "리아 새우",
+          "price": 5100,
+          "main": true
+        },
+        {
+          "name": "통다리 크리스피치킨버거(파이어핫)",
+          "price": 6900,
+          "main": true
+        },
+        {
+          "name": "전주 비빔라이스 버거",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "클래식치즈버거(버터번)",
+          "price": 5700,
+          "main": true
+        },
+        {
+          "name": "더블 클래식치즈버거(버터번)",
+          "price": 7400,
+          "main": true
+        },
+        {
+          "name": "미라클버거",
+          "price": 5900,
+          "main": true
+        },
+        {
+          "name": "핫크리스피치킨버거",
+          "price": 6400,
+          "main": true
+        },
+        {
+          "name": "치킨버거",
+          "price": 4500,
+          "main": true
+        },
+        {
+          "name": "더블 치킨버거",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "포테이토",
+          "price": 2100,
+          "main": false
+        },
+        {
+          "name": "치즈스틱",
+          "price": 2900,
+          "main": false
+        },
+        {
+          "name": "콜라",
+          "price": 2100,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "09:30",
+          "close": "24:00"
+        },
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "00:00",
+          "close": "02:20"
+        }
+      ],
+      "notes": [
+        "카카오 매장 메뉴 72개 중 버거 단품과 대표 사이드 일부만 기록(치킨팩·디저트·음료 다수 생략).",
+        "영업시간 원문 매일 09:30~02:20. 자정 이후 구간은 다음 행으로 분리.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 2.1분(146m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "19116896",
+      "existingPlaceId": "p_0032",
+      "name": "한솥도시락 전남대후문점",
+      "address": "전남광주통합특별시 북구 우치로110번길 6 1층",
+      "category": "한식",
+      "district": "공대쪽문",
+      "lat": 35.1772240576431,
+      "lng": 126.912691625896,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|6",
+        "candidateSourceIds": [
+          "MA010120220807551805"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "치킨마요",
+          "price": 3900,
+          "main": true
+        },
+        {
+          "name": "빅치킨마요",
+          "price": 4600,
+          "main": true
+        },
+        {
+          "name": "왕치킨마요",
+          "price": 5600,
+          "main": true
+        },
+        {
+          "name": "메가치킨마요",
+          "price": 6600,
+          "main": true
+        },
+        {
+          "name": "참치마요",
+          "price": 3800,
+          "main": true
+        },
+        {
+          "name": "스팸마요",
+          "price": 4400,
+          "main": true
+        },
+        {
+          "name": "돈까스도련님",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "제육 돈까스도련님",
+          "price": 5200,
+          "main": true
+        },
+        {
+          "name": "칠리 찹쌀탕수육도련님",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "돈치스팸",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "동백",
+          "price": 6700,
+          "main": true
+        },
+        {
+          "name": "진달래",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "해바라기",
+          "price": 10300,
+          "main": true
+        },
+        {
+          "name": "매화 고등어",
+          "price": 11500,
+          "main": true
+        },
+        {
+          "name": "매화 연어",
+          "price": 12500,
+          "main": true
+        },
+        {
+          "name": "제육볶음",
+          "price": 5200,
+          "main": true
+        },
+        {
+          "name": "치킨제육",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "송정식 떡갈비",
+          "price": 7200,
+          "main": true
+        },
+        {
+          "name": "돈까스도련님 고기고기",
+          "price": 7300,
+          "main": true
+        },
+        {
+          "name": "돈치 고기고기",
+          "price": 6800,
+          "main": true
+        },
+        {
+          "name": "새치 고기고기",
+          "price": 7800,
+          "main": true
+        },
+        {
+          "name": "카츠카츠 고기고기",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "김치볶음밥",
+          "price": 4400,
+          "main": true
+        },
+        {
+          "name": "스팸 김치볶음밥",
+          "price": 5200,
+          "main": true
+        },
+        {
+          "name": "김치볶음밥&돼지불백",
+          "price": 7900,
+          "main": true
+        },
+        {
+          "name": "부대찌개",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "묵은지 김치찌개",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "제많덮(제육 많이 덮밥)",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "빅 제많덮(빅 제육 많이 덮밥)",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "숯불직화구이 덮밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "돼지불백 덮밥",
+          "price": 5900,
+          "main": true
+        },
+        {
+          "name": "김치 제육 덮밥",
+          "price": 5200,
+          "main": true
+        },
+        {
+          "name": "김치 참치 덮밥",
+          "price": 4900,
+          "main": true
+        },
+        {
+          "name": "돈까스 덮밥",
+          "price": 4700,
+          "main": true
+        },
+        {
+          "name": "돈까스카레",
+          "price": 5100,
+          "main": true
+        },
+        {
+          "name": "왕카레돈까스덮밥",
+          "price": 6700,
+          "main": true
+        },
+        {
+          "name": "왕카레치킨 덮밥",
+          "price": 6700,
+          "main": true
+        },
+        {
+          "name": "왕김치돈까스 덮밥",
+          "price": 6700,
+          "main": true
+        },
+        {
+          "name": "오리지널 치즈 닭갈비덮밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "핫 치즈 닭갈비덮밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "오향 청양 소보로덮밥",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "소이 청양 소보로덮밥",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "열무 두부강된장 비빔밥",
+          "price": 5500,
+          "main": true
+        },
+        {
+          "name": "열무 감초고추장 비빔밥",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "소불고기 감초고추장 비빔밥",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "시골제육 두부강된장 비빔밥",
+          "price": 6500,
+          "main": true
+        },
+        {
+          "name": "참치야채 감초고추장 비빔밥",
+          "price": 4000,
+          "main": true
+        },
+        {
+          "name": "치킨마요 부대찌개 정식",
+          "price": 8100,
+          "main": true
+        },
+        {
+          "name": "빅치킨마요 부대찌개 정식",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "스페셜 송정식 떡갈비 도시락",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "스페셜 숯불직화 진달래 도시락",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "스페셜 해바라기 도시락",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "스페셜 한우함박스테이크 도시락",
+          "price": 14000,
+          "main": true
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "09:00",
+          "close": "21:00"
+        }
+      ],
+      "notes": [
+        "카카오 매장 메뉴 91개 중 식사 메뉴 위주 기록(반찬·밥·사이드 생략).",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 2.7분(191m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "367655391",
+      "name": "BBQ 전남대후문점",
+      "address": "전남광주통합특별시 북구 우치로110번길 12 1층",
+      "category": "패스트푸드",
+      "district": "공대쪽문",
+      "lat": 35.1772783759429,
+      "lng": 126.913020909234,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|12",
+        "candidateSourceIds": [
+          "MA0101202406A0239801"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "황금올리브치킨",
+          "price": 23000,
+          "main": false
+        },
+        {
+          "name": "황금올리브치킨 양념",
+          "price": 24500,
+          "main": false
+        },
+        {
+          "name": "황금올리브치킨 속안심",
+          "price": 19000,
+          "main": false
+        },
+        {
+          "name": "크런치 순살크래커",
+          "price": 20000,
+          "main": false
+        },
+        {
+          "name": "파더's치킨",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "황올 반마리 세트",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "황올 미니 콤보 세트",
+          "price": 14000,
+          "main": false
+        },
+        {
+          "name": "콤비네이션피자",
+          "price": 13900,
+          "main": false
+        },
+        {
+          "name": "브라운비프피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "BBQ 떡볶이",
+          "price": 7000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:00",
+          "close": "24:00"
+        }
+      ],
+      "notes": [
+        "카카오 메뉴 48개 중 대표 메뉴 일부만 기록. 매장/배달 탭 구분 없이 한 목록만 표시됨.",
+        "치킨·피자는 공유 메뉴로 보아 1인 식사 대표 메뉴로 분류하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 2.9분(202m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "667677325",
+      "name": "송고집 전대후문점",
+      "address": "전남광주통합특별시 북구 우치로110번길 16 1층",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1772784783381,
+      "lng": 126.913163623739,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|16",
+        "candidateSourceIds": [
+          "MA0101202601A0027820"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "짜장",
+          "price": 5800,
+          "main": true
+        },
+        {
+          "name": "해물짬뽕",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "볶음밥",
+          "price": 7800,
+          "main": true
+        },
+        {
+          "name": "짬뽕밥",
+          "price": 8800,
+          "main": true
+        },
+        {
+          "name": "보쌈정식",
+          "price": 9800,
+          "main": true
+        },
+        {
+          "name": "굴짬뽕 (계절)",
+          "price": 10800,
+          "main": false
+        },
+        {
+          "name": "미니족발",
+          "price": 31000,
+          "main": false
+        },
+        {
+          "name": "미니불족발",
+          "price": 33000,
+          "main": false
+        },
+        {
+          "name": "송고집족발 (중)",
+          "price": 39000,
+          "main": false
+        },
+        {
+          "name": "송고집족발 (대)",
+          "price": 42000,
+          "main": false
+        },
+        {
+          "name": "옛날왕족발 (중)",
+          "price": 39000,
+          "main": false
+        },
+        {
+          "name": "매운족발 (중)",
+          "price": 41000,
+          "main": false
+        },
+        {
+          "name": "참숯바베큐족발",
+          "price": 45000,
+          "main": false
+        },
+        {
+          "name": "송고집보쌈 (소)",
+          "price": 35000,
+          "main": false
+        },
+        {
+          "name": "족발보쌈세트 (소)",
+          "price": 45000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:30",
+          "close": "22:30",
+          "lastOrder": "22:00"
+        }
+      ],
+      "notes": [
+        "카카오 매장 메뉴 26개 중 식사·대표 족발 메뉴 기록. 굴짬뽕은 계절 메뉴라 대표 메뉴에서 제외.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.1분(216m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1181915760",
+      "name": "창평시장국밥 전대직영점",
+      "address": "전남광주통합특별시 북구 우치로 144 1층",
+      "category": "국밥·찌개",
+      "district": "공대쪽문",
+      "lat": 35.1801802906464,
+      "lng": 126.912392047008,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로|144",
+        "candidateSourceIds": [
+          "MA010120220804960489"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "선지국밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "콩나물국밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "머리국밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "찰순대국밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "암뽕순대국밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "살코기국밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "모듬국밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "새끼보국밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "만두",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "찰순대",
+          "price": 13000,
+          "main": false
+        },
+        {
+          "name": "辛냄비찜",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "머리수육",
+          "price": 27000,
+          "main": false
+        },
+        {
+          "name": "모듬수육",
+          "price": 30000,
+          "main": false
+        },
+        {
+          "name": "곱창전골 (중)",
+          "price": 33000,
+          "main": false
+        },
+        {
+          "name": "곱창전골 (대)",
+          "price": 40000,
+          "main": false
+        },
+        {
+          "name": "막창전골 (중)",
+          "price": 35000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "00:00",
+          "close": "24:00"
+        }
+      ],
+      "notes": [
+        "카카오 표시 24시간 영업. 매장/배달 탭 구분 없이 한 목록만 표시됨.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.2분(221m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1872798644",
+      "name": "900달러",
+      "address": "전남광주통합특별시 북구 면앙로6번길 58 1층",
+      "category": "양식",
+      "district": "공대쪽문",
+      "lat": 35.177711255012,
+      "lng": 126.913338813191,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로6번길|58",
+        "candidateSourceIds": [
+          "MA0101202411A0082721"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "치즈피자(R)",
+          "price": 13500,
+          "main": false
+        },
+        {
+          "name": "페퍼로니피자(R)",
+          "price": 14500,
+          "main": false
+        },
+        {
+          "name": "청양 페퍼로니피자(R)",
+          "price": 14500,
+          "main": false
+        },
+        {
+          "name": "디아블로피자(R)",
+          "price": 14500,
+          "main": false
+        },
+        {
+          "name": "핫치킨피자(R)",
+          "price": 14500,
+          "main": false
+        },
+        {
+          "name": "고구마피자(R)",
+          "price": 15500,
+          "main": false
+        },
+        {
+          "name": "불고기피자(R)",
+          "price": 15500,
+          "main": false
+        },
+        {
+          "name": "트러플 머쉬룸피자(R)",
+          "price": 15500,
+          "main": false
+        },
+        {
+          "name": "루꼴라피자(R)",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "마르게리타피자(R)",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "달러스피자(R)",
+          "price": 16000,
+          "main": false
+        },
+        {
+          "name": "치즈피자(L)",
+          "price": 22000,
+          "main": false
+        },
+        {
+          "name": "페퍼로니피자(L)",
+          "price": 23000,
+          "main": false
+        },
+        {
+          "name": "하프 앤 하프(L)",
+          "price": 24500,
+          "main": false
+        },
+        {
+          "name": "프라이즈 플래터",
+          "price": 17000,
+          "main": false
+        },
+        {
+          "name": "달러스윙(8p)",
+          "price": 11000,
+          "main": false
+        },
+        {
+          "name": "버팔로윙(8p)",
+          "price": 9000,
+          "main": false
+        },
+        {
+          "name": "케이준감자튀김",
+          "price": 8000,
+          "main": false
+        },
+        {
+          "name": "코울슬로",
+          "price": 4000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "11:30",
+          "close": "23:00",
+          "lastOrder": "22:00"
+        }
+      ],
+      "notes": [
+        "카카오 매장 메뉴 30개 중 피자·사이드 대표 기록. 기존 피자 가게처럼 피자 한 판은 공유 메뉴로 보아 대표 메뉴에서 제외.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.3분(229m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "9613573",
+      "name": "화석시대",
+      "address": "전남광주통합특별시 북구 우치로110번길 23-1 1층",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1775672497578,
+      "lng": 126.913635374349,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|23-1",
+        "candidateSourceIds": [
+          "MA010120220807536699"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "생삼겹살(1인분)",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "3초삼겹살(180g)",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "가브리살(180g)",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "항정살(180g)",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "차돌구이(1인분)",
+          "price": 13000,
+          "main": true
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "10:00",
+          "close": "23:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 5개 전체 기록. 1인분·180g 단위 고기는 기존 고깃집과 같이 1인 대표 메뉴로 분류.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.6분(253m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "15223795",
+      "name": "신쭈꾸미&돈 전대점",
+      "address": "전남광주통합특별시 북구 우치로110번길 23 1층",
+      "category": "한식",
+      "district": "공대쪽문",
+      "lat": 35.1774770828401,
+      "lng": 126.91359155742,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|23",
+        "candidateSourceIds": [
+          "MA010120220807548988"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "삼겹쭈꾸미(1인)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "신쭈꾸미(1인)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "대하쭈꾸미(1인)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "콩불(점심메뉴)",
+          "price": 7000,
+          "main": true,
+          "orderWindow": {
+            "start": "11:30",
+            "end": "14:30"
+          }
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금"
+          ],
+          "open": "11:30",
+          "close": "23:00",
+          "break": {
+            "start": "14:30",
+            "end": "16:30"
+          }
+        },
+        {
+          "days": [
+            "토",
+            "일"
+          ],
+          "open": "16:30",
+          "close": "23:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 4개 전체 기록. 콩불은 점심 메뉴로 평일 점심 영업 구간만 주문 가능하게 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.7분(256m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "2142221525",
+      "name": "호박반점",
+      "address": "전남광주통합특별시 북구 면앙로6번길 2 1층",
+      "category": "중식",
+      "district": "공대쪽문",
+      "lat": 35.1800544176905,
+      "lng": 126.912831318886,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로6번길|2",
+        "candidateSourceIds": [
+          "MA010120220810425636"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "유니짜장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "간짜장",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "짬뽕",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "백짬뽕",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "울면",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "고추짬뽕",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "황태짬뽕",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "소고기짬뽕",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "볶음밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "새우볶음밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "해물볶음짜장",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "해물볶음면",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "유린기 (소)",
+          "price": 20000,
+          "main": false
+        },
+        {
+          "name": "건과일탕수육 (소)",
+          "price": 22000,
+          "main": false
+        },
+        {
+          "name": "나초깐풍기 (소)",
+          "price": 22000,
+          "main": false
+        },
+        {
+          "name": "향라새우 (2-3인양)",
+          "price": 18000,
+          "main": false
+        },
+        {
+          "name": "고추잡채 (2-3인양)",
+          "price": 18000,
+          "main": false
+        },
+        {
+          "name": "양장피 (2-3인양)",
+          "price": 28000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:00",
+          "close": "21:00",
+          "lastOrder": "20:30"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 18개 전체 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.7분(258m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "21228525",
+      "name": "한솔갈비",
+      "address": "전남광주통합특별시 북구 면앙로 2-1",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1801986266843,
+      "lng": 126.912820186486,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로|2-1",
+        "candidateSourceIds": [
+          "MA010120220807519177"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "곰탕",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "비빔밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "돌솥비빔밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "김치찌개",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "된장찌개",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "육수갈비",
+          "price": 15000,
+          "main": false
+        },
+        {
+          "name": "삼겹살 (200g)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "목살 (200g)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "제육볶음",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "낙엽살 (180g)",
+          "price": 40000,
+          "main": false
+        },
+        {
+          "name": "생고기",
+          "price": null,
+          "main": false,
+          "priceText": "변동가격"
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "11:30",
+          "close": "22:00",
+          "break": {
+            "start": "15:00",
+            "end": "17:00"
+          }
+        }
+      ],
+      "notes": [
+        "매장 메뉴 11개 전체 기록. 생고기는 '변동가격' 표시라 가격 미기록.",
+        "육수갈비는 양 표시가 없어 1인분으로 판단하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.0분(279m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "765437340",
+      "name": "가인초밥",
+      "address": "전남광주통합특별시 북구 우치로110번길 27",
+      "category": "일식",
+      "district": "공대쪽문",
+      "lat": 35.1774863230909,
+      "lng": 126.913909911824,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|27",
+        "candidateSourceIds": [
+          "MA0101202406A0223556",
+          "MA0101202210A0050499"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "내맘대로 반반초밥 10p",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "가인모둠",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "가인 특선",
+          "price": 18500,
+          "main": true
+        },
+        {
+          "name": "가인특모둠",
+          "price": 21000,
+          "main": true
+        },
+        {
+          "name": "간장새우 8P",
+          "price": 16500,
+          "main": true
+        },
+        {
+          "name": "스테이크초밥 8P",
+          "price": 17000,
+          "main": true
+        },
+        {
+          "name": "연어초밥 8P",
+          "price": 17500,
+          "main": true
+        },
+        {
+          "name": "활어초밥 10P",
+          "price": 20000,
+          "main": true
+        },
+        {
+          "name": "혼밥 세트",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "돈까스정식",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "냉우동 정식",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "냉모밀정식",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "어묵우동 정식",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "커플 세트",
+          "price": 36000,
+          "main": false
+        },
+        {
+          "name": "카스",
+          "price": 5000,
+          "main": false
+        },
+        {
+          "name": "참이슬 후레쉬",
+          "price": 4000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금"
+          ],
+          "open": "11:00",
+          "close": "21:00"
+        },
+        {
+          "days": [
+            "일"
+          ],
+          "open": "11:30",
+          "close": "21:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 16개 전체 기록. 토요일 휴무.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.1분(284m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1622733233",
+      "name": "석구고기",
+      "address": "전남광주통합특별시 북구 우치로110번길 31 1층",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1775585640707,
+      "lng": 126.914096463104,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|31",
+        "candidateSourceIds": [
+          "MA010120220800920147",
+          "MA010120220813757054",
+          "MA0101202603A0010615"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "생삼겹살(160g)",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "생오겹살(160g)",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "생목살(160g)",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "생어중살(180g)",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "생갈매기살(150g)",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "생가브리살(150g)",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "생항정살(150g)",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "마약대패한접시(350g)",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "마약통껍데기(150g)",
+          "price": 6000,
+          "main": false
+        },
+        {
+          "name": "추억의 간장계란밥",
+          "price": 3000,
+          "main": false
+        },
+        {
+          "name": "된장술밥",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "우유부단세트(2-3인)",
+          "price": 35000,
+          "main": false
+        },
+        {
+          "name": "추천세트(2-3인)",
+          "price": 35000,
+          "main": false
+        },
+        {
+          "name": "모둠세트(3-4인)",
+          "price": 45000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "16:00",
+          "close": "24:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 14개 전체 기록. 같은 건물 2층 하루솥밥 용봉점(p_0155)과 다른 업체.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.4분(308m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "21999861",
+      "name": "김동현의용곱창",
+      "address": "전남광주통합특별시 북구 우치로110번길 31",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1775585640707,
+      "lng": 126.914096463104,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|31",
+        "candidateSourceIds": [
+          "MA010120220800920147",
+          "MA010120220813757054",
+          "MA0101202603A0010615"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "용곱창 (200g)",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "대창 (200g)",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "막창 (200g)",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "곱창전골 (중)",
+          "price": 32000,
+          "main": false
+        },
+        {
+          "name": "곱창전골 (대)",
+          "price": 42000,
+          "main": false
+        },
+        {
+          "name": "용모듬 (중)",
+          "price": 38000,
+          "main": false
+        },
+        {
+          "name": "용모듬 (대)",
+          "price": 48000,
+          "main": false
+        },
+        {
+          "name": "모듬 中+곱창전골",
+          "price": 68000,
+          "main": false
+        },
+        {
+          "name": "모듬 大+곱창전골",
+          "price": 78000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "17:00",
+          "close": "23:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 9개 전체 기록. 같은 건물의 하루솥밥 용봉점·석구고기와 다른 업체.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.4분(308m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1480682796",
+      "name": "삼일집 전대본점",
+      "address": "전남광주통합특별시 북구 호동로15번길 50 1층",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1773605686252,
+      "lng": 126.914524815677,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|호동로15번길|50",
+        "candidateSourceIds": [
+          "MA010120220806674125"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "삼겹살 (1인분)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "특목살 (1인분)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "모소리살 (1인분)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "가브리살 (1인분)",
+          "price": 16000,
+          "main": true
+        },
+        {
+          "name": "오돌뼈 (1인분)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "막창 (1인분)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "매운닭발 (1인분)",
+          "price": 14000,
+          "main": true
+        },
+        {
+          "name": "숯불쭈꾸미 (1인분)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "숯불갈비 (1인분)",
+          "price": 15000,
+          "main": true
+        },
+        {
+          "name": "껍데기",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "냉면(비빔,물)",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "잔치국수",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "차돌 된장술밥",
+          "price": 7000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "17:00",
+          "close": "24:00"
+        },
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "00:00",
+          "close": "01:00",
+          "lastOrder": "00:30"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 13개 전체 기록. 영업시간 원문 매일 17:00~01:00, 라스트오더 00:30. 자정 이후 구간은 다음 행으로 분리.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.8분(339m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "14614606",
+      "name": "나들목순대국밥",
+      "address": "전남광주통합특별시 북구 면앙로32번길 18 1층",
+      "category": "국밥·찌개",
+      "district": "공대쪽문",
+      "lat": 35.1787492963642,
+      "lng": 126.915434556296,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로32번길|18",
+        "candidateSourceIds": [
+          "MA0101202505A0067859"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "순대국밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "머리국밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "내장국밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "모듬국밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "암뽕순대국밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "새끼보국밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "콩나물국밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "순대(1접시)",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "머리고기",
+          "price": 25000,
+          "main": false
+        },
+        {
+          "name": "모듬수육",
+          "price": 25000,
+          "main": false
+        },
+        {
+          "name": "새끼보",
+          "price": 25000,
+          "main": false
+        },
+        {
+          "name": "암뽕순대",
+          "price": 25000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "10:00",
+          "close": "21:00",
+          "break": {
+            "start": "14:30",
+            "end": "16:30"
+          }
+        }
+      ],
+      "notes": [
+        "매장 메뉴 12개 전체 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 5.2분(361m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "9471605",
+      "name": "청학동숯불갈비",
+      "address": "전남광주통합특별시 북구 면앙로32번길 8 1층",
+      "category": "고기",
+      "district": "공대쪽문",
+      "lat": 35.1792991923569,
+      "lng": 126.915532791643,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로32번길|8",
+        "candidateSourceIds": [
+          "MA010120220807599460"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "돼지갈비 (250g)",
+          "price": 17000,
+          "main": true
+        },
+        {
+          "name": "마늘갈비 (200g)",
+          "price": 18000,
+          "main": true
+        },
+        {
+          "name": "생삼겹살 (200g)",
+          "price": 17000,
+          "main": true
+        },
+        {
+          "name": "돌판비빔밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "굴떡국",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "냉면",
+          "price": 9000,
+          "main": true
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "16:00",
+          "close": "23:00",
+          "lastOrder": "22:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 6개 전체 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 5.6분(389m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "188894092",
+      "name": "쫑이부대찌개",
+      "address": "전남광주통합특별시 북구 우치로110번길 57 1층",
+      "category": "국밥·찌개",
+      "district": "공대쪽문",
+      "lat": 35.177577571939,
+      "lng": 126.915490660235,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|우치로110번길|57",
+        "candidateSourceIds": [
+          "MA010120220810284408"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "부대찌개(1인)(2인이상)",
+          "price": 8500,
+          "main": false
+        },
+        {
+          "name": "왕새우 부대찌개 (2인분)",
+          "price": 24000,
+          "main": false
+        },
+        {
+          "name": "왕새우 부대찌개 (3인분)",
+          "price": 36000,
+          "main": false
+        },
+        {
+          "name": "왕새우 부대찌개 (4인분)",
+          "price": 48000,
+          "main": false
+        },
+        {
+          "name": "매운등갈비찜 (2인분)",
+          "price": 26000,
+          "main": false
+        },
+        {
+          "name": "매운등갈비찜 (3인분)",
+          "price": 39000,
+          "main": false
+        },
+        {
+          "name": "매운등갈비찜 (4인분)",
+          "price": 52000,
+          "main": false
+        },
+        {
+          "name": "소고기 낙지전골 (중)",
+          "price": 45000,
+          "main": false
+        },
+        {
+          "name": "소고기 낙지전골 (대)",
+          "price": 55000,
+          "main": false
+        },
+        {
+          "name": "불고기전골 (2인)",
+          "price": 20000,
+          "main": false
+        },
+        {
+          "name": "불고기전골 (3인)",
+          "price": 30000,
+          "main": false
+        },
+        {
+          "name": "불고기전골 (4인)",
+          "price": 40000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "11:00",
+          "close": "21:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 12개 전체 기록. 부대찌개 1인 가격도 '2인 이상' 주문 조건이라 혼자 식사 대표 메뉴로 분류하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 6.1분(429m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "12526389",
+      "name": "피자마루 우산주공점",
+      "address": "전남광주통합특별시 북구 면앙로32번길 1 1층",
+      "category": "양식",
+      "district": "공대쪽문",
+      "lat": 35.1794256037645,
+      "lng": 126.915851032619,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로32번길|1",
+        "candidateSourceIds": [
+          "MA010120220807544959"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "[1인피자] 바베큐치킨 피자",
+          "price": 7900,
+          "main": true
+        },
+        {
+          "name": "[1인피자] 콤비네이션 피자",
+          "price": 8900,
+          "main": true
+        },
+        {
+          "name": "[1인피자] 꿀고구마 피자",
+          "price": 8900,
+          "main": true
+        },
+        {
+          "name": "[1인피자] 치즈 폭탄 피자",
+          "price": 12900,
+          "main": true
+        },
+        {
+          "name": "[1인피자] 페퍼로니 치즈 폭탄 피자",
+          "price": 15900,
+          "main": true
+        },
+        {
+          "name": "이탈리안 치즈 피자",
+          "price": 9900,
+          "main": false
+        },
+        {
+          "name": "바베큐 치킨 피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "페퍼로니 피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "고추마요 치킨 피자",
+          "price": 11900,
+          "main": false
+        },
+        {
+          "name": "돼지불백 피자",
+          "price": 11900,
+          "main": false
+        },
+        {
+          "name": "투움바 피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "콤비네이션 피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "포테이토 피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "꿀고구마 피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "불고기 피자",
+          "price": 13900,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "10:00",
+          "close": "23:00"
+        }
+      ],
+      "notes": [
+        "카카오 메뉴 45개 이상 중 1인피자와 기본 사이즈 피자 기록(몬스터·골드 크러스트 등 큰 사이즈 생략). 1인피자만 대표 메뉴로 분류.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 6.2분(434m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1805628208",
+      "name": "칠분통닭 문흥점",
+      "address": "전남광주통합특별시 북구 면앙로 36 1층",
+      "category": "패스트푸드",
+      "district": "공대쪽문",
+      "lat": 35.1793537008664,
+      "lng": 126.916147521539,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로|36",
+        "candidateSourceIds": [
+          "MA010120220802501664",
+          "MA0101202411A0063826"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "한마리통닭",
+          "price": 9000,
+          "main": false
+        },
+        {
+          "name": "마늘통닭",
+          "price": 11000,
+          "main": false
+        },
+        {
+          "name": "후라이드",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "두마리통닭",
+          "price": 17000,
+          "main": false
+        },
+        {
+          "name": "양배추샐러드",
+          "price": 1000,
+          "main": false
+        },
+        {
+          "name": "치즈볼",
+          "price": 5000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "15:00",
+          "close": "23:20"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 6개 전체 기록. 통닭은 공유 메뉴로 보아 1인 대표 메뉴로 분류하지 않음.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 6.6분(462m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "1282118673",
+      "name": "윤가츠당 용봉본점",
+      "address": "전남광주통합특별시 북구 효산로 26 1층",
+      "category": "일식",
+      "district": "공대쪽문",
+      "lat": 35.1827496833289,
+      "lng": 126.913124868321,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|효산로|26",
+        "candidateSourceIds": [
+          "MA010120220813843477"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "생등심가츠",
+          "price": 10900,
+          "main": true
+        },
+        {
+          "name": "치즈가츠",
+          "price": 11900,
+          "main": true
+        },
+        {
+          "name": "흑돼지함박가츠",
+          "price": 11900,
+          "main": true
+        },
+        {
+          "name": "경양가츠",
+          "price": 12900,
+          "main": true
+        },
+        {
+          "name": "토마토매운가츠",
+          "price": 12900,
+          "main": true
+        },
+        {
+          "name": "고구마치즈돈가츠",
+          "price": 12900,
+          "main": true
+        },
+        {
+          "name": "카레가츠",
+          "price": 12900,
+          "main": true
+        },
+        {
+          "name": "눈꽃불가츠",
+          "price": 14900,
+          "main": true
+        },
+        {
+          "name": "김치볶음밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "데리야끼볶음밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "낙지볶음밥",
+          "price": 7500,
+          "main": true
+        },
+        {
+          "name": "크림파스타",
+          "price": 12500,
+          "main": true
+        },
+        {
+          "name": "매운크림파스타",
+          "price": 12500,
+          "main": true
+        },
+        {
+          "name": "육개장",
+          "price": 9500,
+          "main": true
+        },
+        {
+          "name": "냉모밀",
+          "price": 7900,
+          "main": true
+        },
+        {
+          "name": "어묵우동",
+          "price": 7900,
+          "main": true
+        },
+        {
+          "name": "김치우동",
+          "price": 8500,
+          "main": true
+        },
+        {
+          "name": "쫄면",
+          "price": 8900,
+          "main": true
+        },
+        {
+          "name": "혼저옵서예 세트1",
+          "price": 20800,
+          "main": false
+        },
+        {
+          "name": "혼저옵서예 세트2",
+          "price": 31300,
+          "main": false
+        },
+        {
+          "name": "냉물쫄면 세트",
+          "price": 21900,
+          "main": false
+        },
+        {
+          "name": "파스타 세트",
+          "price": 24500,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "10:20",
+          "close": "20:00"
+        }
+      ],
+      "notes": [
+        "매장 메뉴 22개 전체 기록(배달 탭 30개는 사용하지 않음).",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 7.5분(526m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "25148431",
+      "name": "피자스쿨 광주우산점",
+      "address": "전남광주통합특별시 북구 면앙로 46 1층",
+      "category": "양식",
+      "district": "공대쪽문",
+      "lat": 35.1790839816013,
+      "lng": 126.917146822952,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|면앙로|46",
+        "candidateSourceIds": [
+          "MA010120220814206308",
+          "MA0101202406A0412046"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "치즈오븐스파게티",
+          "price": 6900,
+          "main": true
+        },
+        {
+          "name": "치즈오븐크림스파게티",
+          "price": 6900,
+          "main": true
+        },
+        {
+          "name": "오지치즈그라탕",
+          "price": 6900,
+          "main": true
+        },
+        {
+          "name": "치즈피자",
+          "price": 8900,
+          "main": false
+        },
+        {
+          "name": "페퍼로니피자",
+          "price": 9900,
+          "main": false
+        },
+        {
+          "name": "콤비네이션피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "콘치즈피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "고구마피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "핫치킨피자",
+          "price": 10900,
+          "main": false
+        },
+        {
+          "name": "포테이토피자",
+          "price": 11900,
+          "main": false
+        },
+        {
+          "name": "불고기피자",
+          "price": 11900,
+          "main": false
+        },
+        {
+          "name": "고르곤졸라피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "나폴리피자",
+          "price": 12900,
+          "main": false
+        },
+        {
+          "name": "까르보네피자",
+          "price": 12900,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "11:30",
+          "close": "21:30"
+        }
+      ],
+      "notes": [
+        "카카오 메뉴 40개 중 기본 피자와 1인 오븐 메뉴 기록. 같은 체인의 정문점·상대점처럼 피자는 대표 메뉴에서 제외.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 8.0분(557m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "11232520",
+      "name": "코끼리손짜장",
+      "address": "전남광주통합특별시 북구 호동로 67 1층",
+      "category": "중식",
+      "district": "공대쪽문",
+      "lat": 35.177732463429,
+      "lng": 126.917905683826,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|호동로|67",
+        "candidateSourceIds": [
+          "MA010120220807513607",
+          "MA010120220812381192",
+          "MA0101202311A0069976"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "짜장면",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "간짜장",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "짬뽕",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "우동",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "짜장밥",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "볶음밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "국밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "짬뽕밥",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "육개장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "순이덮밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "김치볶음밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "오므라이스",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "마파두부덮밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "고추짜장",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "유니짜장",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "짬뽕+짜장면",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "짬뽕+볶음밥",
+          "price": 9000,
+          "main": true
+        },
+        {
+          "name": "탕수육+짜장면",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "탕수육+짬뽕",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "탕수육+볶음밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "마라짬뽕",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "고추짬뽕",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "삼선우동",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "삼선짬뽕",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "삼선국밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "삼선볶음밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "오징어덮밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "해물덮밥",
+          "price": 10000,
+          "main": true
+        },
+        {
+          "name": "낙지덮밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "유산슬밥",
+          "price": 11000,
+          "main": true
+        },
+        {
+          "name": "차돌짬뽕",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "차돌국밥",
+          "price": 12000,
+          "main": true
+        },
+        {
+          "name": "마라차돌짬뽕",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "잡탕밥",
+          "price": 13000,
+          "main": true
+        },
+        {
+          "name": "군만두",
+          "price": 5000,
+          "main": false
+        },
+        {
+          "name": "물만두",
+          "price": 5000,
+          "main": false
+        },
+        {
+          "name": "고기만두",
+          "price": 7000,
+          "main": false
+        },
+        {
+          "name": "미니탕수육",
+          "price": 12000,
+          "main": false
+        },
+        {
+          "name": "해물쟁반짜장 (2인)",
+          "price": 17000,
+          "main": false
+        },
+        {
+          "name": "등심탕수육",
+          "price": 21000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토",
+            "일"
+          ],
+          "open": "10:30",
+          "close": "20:30"
+        }
+      ],
+      "notes": [
+        "카카오 메뉴 목록에서 보인 40개 기록.",
+        "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 9.5분(666m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    },
+    {
+      "kakaoPlaceId": "8947341",
+      "name": "동흥루",
+      "address": "전남광주통합특별시 북구 반룡로 56 2층",
+      "category": "중식",
+      "district": "상대",
+      "lat": 35.1783441732627,
+      "lng": 126.903995701713,
+      "coordinateSource": {
+        "provider": "semas",
+        "sourceFile": "data/raw/semas_radius.json",
+        "sourceSha256": "eaebe28375bc79d5f54368c7c6bf9d74e2de89a0d202d96f7ea046e247777b1b",
+        "sourceFetchedAt": "2026-11-11T08:44:10+00:00",
+        "sourceDataAsOf": null,
+        "match": "exact_road_building",
+        "addressKey": "북구|반룡로|56",
+        "candidateSourceIds": [
+          "MA010120220807512848"
+        ],
+        "note": "카카오맵 화면 주소와 도로명·건물번호가 정확히 일치하는 공공 원본 좌표. 좌표 연결은 같은 업체 판정과 별개."
+      },
+      "priceContext": "in_store",
+      "menuStatus": "confirmed",
+      "menus": [
+        {
+          "name": "짜장",
+          "price": 5000,
+          "main": true
+        },
+        {
+          "name": "간짜장",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "짬뽕",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "우동",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "울면",
+          "price": 7000,
+          "main": true
+        },
+        {
+          "name": "기스면",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "유니짜장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "삼선간짜장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "삼선우동",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "삼선짬뽕",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "사천짜장",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "홍합짬뽕",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "굴짬뽕",
+          "price": 8000,
+          "main": true
+        },
+        {
+          "name": "만두국",
+          "price": 6000,
+          "main": true
+        },
+        {
+          "name": "손군만두",
+          "price": 6000,
+          "main": false
+        },
+        {
+          "name": "물만두",
+          "price": 6000,
+          "main": false
+        },
+        {
+          "name": "삼선쟁반짜장 (2인분)",
+          "price": 14000,
+          "main": false
+        },
+        {
+          "name": "삼선쟁반짜장 (3인분)",
+          "price": 18000,
+          "main": false
+        },
+        {
+          "name": "특삼선쟁반짬뽕 (2인분)",
+          "price": 18000,
+          "main": false
+        }
+      ],
+      "hours": [
+        {
+          "days": [
+            "월",
+            "화",
+            "수",
+            "목",
+            "금",
+            "토"
+          ],
+          "open": "11:00",
+          "close": "20:00",
+          "break": {
+            "start": "15:00",
+            "end": "16:30"
+          }
+        }
+      ],
+      "notes": [
+        "매장 메뉴 19개 전체 기록(배달 탭 30개는 사용하지 않음). 인문대 쪽문에서 가까운 반룡로 식당.",
+        "가장 가까운 확인 출입구: sangdae_boundary OSM 도보 약 2.3분(160m).",
+        "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시."
+      ]
+    }
+  ]
+}
