@@ -38,11 +38,11 @@
   - BBQ·칠분통닭·900달러: 치킨·피자를 공유 메뉴로 보아 1인 대표 메뉴가 없다.
 - **테스트**
   - 전체 pytest 793개가 통과했고, 데이터 오류는 0개다.
-  - 과거 스냅샷 비교 규칙은 `meal/gate_changes.py`에 있다(테스트는 `tests/gate_survey.py`로 재노출). 이번에 의도적으로 바꾼 9곳만 review.json대로 바뀌었는지 검사하며, `scripts/apply_followup_survey.py`도 같은 규칙을 쓴다.
+  - 과거 스냅샷 비교 규칙은 `scripts/gate_changes.py`에 있다(테스트는 `tests/gate_survey.py`로 재노출). 이번에 의도적으로 바꾼 9곳만 review.json대로 바뀌었는지 검사하며, `scripts/apply_followup_survey.py`도 같은 규칙을 쓴다.
 - **PR#8 리뷰 반영 (2026-12-14)**
   - 우리할매떡볶이(p_0077)는 카카오 가격 미게시로 현재 가격을 알 수 없어 사용자 요청으로 제외했다. `USER_EXCLUDED_KAKAO_IDS`(availability.py)에 있고, 카카오 importer·도보 감사가 함께 쓴다. review.json userExcluded에도 기록했다. 상세 화면 가격은 확인된 값을 그대로 보여 주며 별도 안내 문구는 넣지 않는다(후토후토 attrs 가격 포함, 사용자 결정).
   - `selected_catalog.json`의 4곳 district도 공대쪽문으로 고쳤다. 두 네이버 명단·카카오 명단 재적용 모두 변경 0이다.
-  - 카카오 importer는 registry를 먼저 쓴다. 파일 저장 중 멈추면 다음 실행이 예약된 ID로 빠진 파일을 다시 만든다(report `recovered`).
+  - 카카오 지점별 ID를 먼저 저장하고 공공·네이버 등록부에 예약을 동기화한다. 중단되면 같은 경로와 명단으로 다시 실행한다. 공공 등록부 옆의 `.place_ids.json.kakao-pending`은 동기화가 끝나면 자동으로 지워진다. 식당 파일은 예약된 ID로 복구한다(report `recovered`).
   - `data/raw/osm_jnu.json`(git 제외)은 `scripts/fetch_osm_boundary.py`로 받는다. OSM API way105125653 기준이며, 받은 경계는 기존과 좌표186개가 같고 도보 감사 결과도 같았다. 참고용 roads는 Overpass로 받고, 실패하면 비운다.
   - 코끼리손짜장·피자마루·쫑이부대찌개의 전체 매장 메뉴를 `menu_recheck.json`에 원문으로 남겼다. 등록 메뉴 67개가 모두 있으며, manifest 전체 메뉴의 원문 근거를 테스트로 검사한다.
 

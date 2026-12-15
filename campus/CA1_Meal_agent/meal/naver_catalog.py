@@ -21,7 +21,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 from .availability import DISTRICTS, USER_EXCLUDED_NAVER_IDS, candidate_active
 from .import_places import (
     DEFAULT_REGISTRY as LEGACY_REGISTRY, ImportPlacesError, _assert_unchanged,
-    _atomic_write, _check_place, _encoded, _json, _lock, _read_optional, _registry,
+    _atomic_write, _check_kakao_pending, _check_place, _encoded, _json, _lock, _read_optional, _registry,
 )
 from .places import CAMPUS_CENTER, DATA_DIR, PLACES_DIR, SCHEMA_PATH, _hours_errors, _validator, distance_m, recommendation_ready
 
@@ -314,6 +314,7 @@ def apply_naver_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
     with ExitStack() as stack:
         for lock_path in sorted(lock_paths):
             stack.enter_context(_lock(lock_path))
+        _check_kakao_pending(legacy_registry)
         if set(places.glob("*.json")) != existing_paths:
             raise ImportPlacesError("작업 중 places 파일 목록이 바뀌었습니다.")
         for path, expected in snapshots.items():

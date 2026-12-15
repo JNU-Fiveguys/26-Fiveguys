@@ -277,6 +277,17 @@ def _plan(source: Path, places: Path, registry: Path, dry_run: bool, today: date
     return _Plan(source, places, registry, snapshots, paths, writes, registry_bytes, report)
 
 
+def _kakao_pending(registry: Path) -> Path:
+    """공공 ID 등록부를 공유하는 모든 가져오기가 확인하는 예약 표시."""
+    return registry.with_name(f".{registry.name}.kakao-pending")
+
+
+def _check_kakao_pending(registry: Path, job: bytes | None = None) -> None:
+    pending = _read_optional(_kakao_pending(registry))
+    if pending is not None and pending != job:
+        raise ImportPlacesError("카카오 ID 예약이 끝나지 않았습니다. 기존 경로와 명단으로 카카오 가져오기를 먼저 재실행하세요.")
+
+
 def _assert_unchanged(path: Path, expected: bytes | None) -> None:
     if _read_optional(path) != expected:
         raise ImportPlacesError(f"작업 중 파일이 바뀌었습니다. 덮어쓰지 않고 중단합니다: {path.name}")
@@ -340,6 +351,7 @@ def import_places(source_path: str | Path = DEFAULT_SOURCE, places_dir: str | Pa
     with ExitStack() as stack:
         for lock_path in sorted(lock_paths):
             stack.enter_context(_lock(lock_path))
+        _check_kakao_pending(registry)
         _verify_snapshot(plan)
         places.mkdir(exist_ok=True)
         # 예약부터 커밋한다. 이미 예약한 ID는 삭제된 파일에도 재사용하지 않는다.

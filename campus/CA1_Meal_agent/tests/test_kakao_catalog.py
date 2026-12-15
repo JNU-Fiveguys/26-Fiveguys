@@ -94,6 +94,70 @@ def test_kakao_places_are_added_without_excluding_others_and_reapply_is_a_no_op(
     assert not check_dirs([paths["places_dir"]], today=TODAY).errors
 
 
+@pytest.mark.parametrize("failed", ["registry_path", "legacy_registry_path", "naver_registry_path"])
+def test_registry_failure_retry_matches_clean_import(paths, monkeypatch, failed):
+    rows = [krow("701"), krow("702")]
+    clean = {k: p.parent / "clean" / p.name for k, p in paths.items()}
+    for target in (paths, clean):
+        run_naver(target, [nrow("100")])
+        run_kakao(target, [krow("700")])
+    run_kakao(clean, rows)
+    write = kakao_catalog._atomic_write
+
+    def fail(path, raw):
+        if path == paths[failed]:
+            raise OSError("disk full")
+        write(path, raw)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(kakao_catalog, "_atomic_write", fail)
+        with pytest.raises(OSError, match="disk full"):
+            run_kakao(paths, rows)
+
+    def snapshot(target):
+        return {p.name: p.read_bytes() for p in [*target.values(), *target["places_dir"].iterdir()] if p.is_file()}
+
+    before = snapshot(paths)
+    run_kakao(paths, rows, dry_run=True)
+    assert snapshot(paths) == before
+    run_kakao(paths, rows)
+    assert snapshot(paths) == snapshot(clean)
+    assert not run_kakao(paths, rows)["registriesChanged"]
+    run_naver(paths, [nrow("100"), nrow("101")])  # 복구 후 다른 가져오기도 다시 가능하다.
+
+
+def test_incomplete_kakao_reservation_cannot_be_reused(paths, monkeypatch):
+    from meal.import_places import import_places
+
+    write = kakao_catalog._atomic_write
+
+    def fail(path, raw):
+        if path == paths["legacy_registry_path"]:
+            raise OSError("disk full")
+        write(path, raw)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(kakao_catalog, "_atomic_write", fail)
+        with pytest.raises(OSError):
+            run_kakao(paths, [krow("701")])
+    csv = paths["places_dir"].parent / "places.csv"
+    csv.write_text("sourceId,name,category,address,lat,lng\n"
+                   "A,밥집,한식,광주 북구 용봉로 77,35.1765,126.9095\n", encoding="utf-8")
+    with pytest.raises(ImportPlacesError, match="카카오"):
+        import_places(csv, paths["places_dir"], paths["legacy_registry_path"], today=TODAY)
+    with pytest.raises(ImportPlacesError, match="카카오"):
+        run_naver(paths, [nrow("100")])
+    with pytest.raises(ImportPlacesError, match="카카오"):
+        run_kakao({**paths, "registry_path": csv.with_name("other.json")}, [krow("701")])
+    with pytest.raises(ImportPlacesError, match="카카오"):
+        run_kakao(paths, [krow("702")])
+    assert not list(paths["places_dir"].glob("*.json"))
+    run_kakao(paths, [krow("701")])
+    assert read(paths["registry_path"])["kakaoPlaceIds"] == {"701": "p_0101"}
+    import_places(csv, paths["places_dir"], paths["legacy_registry_path"], today=TODAY)
+    assert read(paths["legacy_registry_path"])["sourceIds"]["A"] == "p_0102"
+
+
 @pytest.mark.parametrize("fail_at", [1, 2])
 def test_interrupted_kakao_import_can_be_rerun_with_the_reserved_ids(paths, monkeypatch, fail_at):
     rows = [krow("701"), krow("702", address="전남광주통합특별시 북구 우치로126번길 9 1층")]
@@ -188,7 +252,7 @@ def test_every_recorded_kakao_menu_has_raw_evidence():
 
 def test_both_naver_catalogs_keep_the_eng_side_gate_moves():
     """README의 selected_catalog와 all_candidates 어느 쪽을 재적용해도 공대쪽문 이동이 유지된다."""
-    from meal.gate_changes import MOVED
+    from scripts.gate_changes import MOVED
     folder = DATA_DIR / "survey" / "naver_2026-11-11"
     moved_naver = {read(DATA_DIR / "places" / f"{pid}.json")["availability"]["naverPlaceId"] for pid in MOVED}
     for name in ("selected_catalog.json", "all_candidates.json"):

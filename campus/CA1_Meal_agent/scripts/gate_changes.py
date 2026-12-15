@@ -6,8 +6,8 @@ review.json에 적은 식당만, 적힌 방식대로만 바뀌었는지 검사�
 """
 import json
 
-from .availability import USER_EXCLUDED_KAKAO_IDS, USER_EXCLUDED_NAVER_IDS
-from .places import DATA_DIR
+from meal.availability import USER_EXCLUDED_KAKAO_IDS, USER_EXCLUDED_NAVER_IDS
+from meal.places import DATA_DIR
 
 GATE_SURVEY = DATA_DIR / "survey" / "kakao_gates_2026-12-14"
 _REVIEW = json.loads((GATE_SURVEY / "review.json").read_text(encoding="utf-8"))

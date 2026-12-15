@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 from contextlib import ExitStack
 from datetime import date, datetime, timedelta, timezone
@@ -21,7 +22,8 @@ from jsonschema import Draft202012Validator, FormatChecker
 from .availability import DISTRICTS, USER_EXCLUDED_KAKAO_IDS, candidate_active
 from .import_places import (
     DEFAULT_REGISTRY as LEGACY_REGISTRY, ImportPlacesError, _assert_unchanged,
-    _atomic_write, _check_place, _encoded, _json, _lock, _read_optional, _registry,
+    _atomic_write, _check_kakao_pending, _check_place, _encoded, _json, _kakao_pending,
+    _lock, _read_optional, _registry,
 )
 from .naver_catalog import DEFAULT_REGISTRY as NAVER_REGISTRY, MAX_CAMPUS_DISTANCE_M, _address_key, _naver_registry
 from .places import CAMPUS_CENTER, DATA_DIR, PLACES_DIR, SCHEMA_PATH, _hours_errors, _validator, distance_m, recommendation_ready
@@ -167,13 +169,17 @@ def apply_kakao_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
     source, places, registry, naver_registry, legacy_registry = (
         Path(p).resolve() for p in (manifest_path, places_dir, registry_path, naver_registry_path, legacy_registry_path))
     others = (source, registry, naver_registry, legacy_registry)
-    if len(set(others)) != 4 or any(p.is_relative_to(places) for p in others):
+    pending = _kakao_pending(legacy_registry)
+    if pending in others or len(set(others)) != 4 or any(p.is_relative_to(places) for p in others):
         raise ImportPlacesError("manifest와 세 ID registry는 places 밖의 서로 다른 파일이어야 합니다.")
     if places.name == "samples":
         raise ImportPlacesError("실제 식당은 samples 폴더에 반영할 수 없습니다.")
     today = today or datetime.now(timezone(timedelta(hours=9))).date()
     source_raw = source.read_bytes()
     manifest = _manifest(source_raw, source, today)
+    job = _encoded({"manifest": hashlib.sha256(source_raw).hexdigest(),
+                    "targets": [str(places), str(registry), str(naver_registry)]})
+    _check_kakao_pending(legacy_registry, job)
     raws = {p: _read_optional(p) for p in (registry, naver_registry, legacy_registry)}
     saved = _kakao_registry(raws[registry], registry)
     naver = _naver_registry(raws[naver_registry], naver_registry)
@@ -263,10 +269,15 @@ def apply_kakao_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
             raise ImportPlacesError("작업 중 places 파일 목록이 바뀌었습니다.")
         for path, expected in snapshots.items():
             _assert_unchanged(path, expected)
-        # 다른 생성기도 새 ID 예약을 보도록 registry를 먼저 저장한다.
-        for path in (legacy_registry, naver_registry, registry):
+        # 지점→ID를 먼저 남겨야 재시도할 때 같은 번호를 쓴다. 공공 등록부에
+        # 예약이 반영되기 전까지는 다른 가져오기가 그 번호를 쓰지 못하게 한다.
+        _check_kakao_pending(legacy_registry, job)
+        if registry in registry_writes and legacy_registry in registry_writes and not pending.exists():
+            _atomic_write(pending, job)
+        for path in (registry, legacy_registry, naver_registry):
             if path in registry_writes:
                 _atomic_write(path, registry_writes[path])
+        pending.unlink(missing_ok=True)
         for path, raw in writes.items():
             _atomic_write(path, raw)
     return report

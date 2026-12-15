@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from meal.availability import candidate_active
-from meal.gate_changes import assert_availability_preserved
+from scripts.gate_changes import assert_availability_preserved
 from meal.import_places import _atomic_write, _encoded, _check_place
 from meal.places import _validator, recommendation_ready
 from datetime import date
