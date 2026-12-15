@@ -5,7 +5,18 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { AnimatePresence, motion } from "motion/react";
 import { ChevronDown, ChevronLeft } from "lucide-react";
 
-// 페이지 뼈대. 모든 기능 페이지 제목 왼쪽에 `← 대시보드` (Frontend-Route 3-1) — GNB 가 없으므로 이게 되돌아가는 길이다.
+// 페이지 뼈대. 모든 기능 페이지 제목 왼쪽 위에 `← 대시보드` (Frontend-Route 3-1) — GNB 가 없으므로 이게 되돌아가는 길이다.
+// 기능 안의 한 단계 아래 화면(강의자료 › 과목)은 `←` 가 그 기능의 목록으로 간다 — back 에 { label, onClick } 을 준다.
+
+/** `←` 가 대시보드가 아닌 곳으로 갈 때 — href 면 링크, onClick 이면 버튼(쿼리로 연 화면을 닫을 때) */
+export interface BackLink {
+  label: string;
+  href?: string;
+  onClick?: () => void;
+}
+
+const BACK_CLASS =
+  "mb-3 inline-flex h-8 items-center gap-1 rounded-md pr-2 text-[13px] font-semibold text-muted transition-colors hover:text-primary";
 
 export function Page({ children, wide }: { children: ReactNode; wide?: boolean }) {
   return (
@@ -28,19 +39,24 @@ export function PageHeader({
   subtitle?: ReactNode;
   meta?: ReactNode;
   actions?: ReactNode;
-  back?: boolean;
+  /** true = `← 대시보드`(기본) · false = 없음 · BackLink = 그 기능의 목록 같은 다른 곳으로 */
+  back?: boolean | BackLink;
 }) {
+  const to: BackLink | null = back === true ? { label: "대시보드", href: "/" } : back || null;
   return (
     <header className="mb-6">
-      {back && (
-        <Link
-          href="/"
-          className="mb-3 inline-flex h-8 items-center gap-1 rounded-md pr-2 text-[13px] font-semibold text-muted transition-colors hover:text-primary"
-        >
-          <ChevronLeft className="size-4" aria-hidden />
-          대시보드
-        </Link>
-      )}
+      {to &&
+        (to.onClick ? (
+          <button type="button" onClick={to.onClick} className={BACK_CLASS}>
+            <ChevronLeft className="size-4" aria-hidden />
+            {to.label}
+          </button>
+        ) : (
+          <Link href={to.href ?? "/"} className={BACK_CLASS}>
+            <ChevronLeft className="size-4" aria-hidden />
+            {to.label}
+          </Link>
+        ))}
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
         <div className="flex min-w-0 items-center gap-3">
           {icon && (

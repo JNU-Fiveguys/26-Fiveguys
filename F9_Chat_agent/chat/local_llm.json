@@ -1,0 +1,22 @@
+{
+  "_note": "내장 모델 — 내려받을 파일과 지문(sha256). 모델이나 llama.cpp 버전을 바꾸면 file·url·bytes·sha256 을 같이 바꾼다. 지문이 다르면 앱은 그 파일을 쓰지 않는다. model.url 은 Hugging Face 저장소 HARAM9/univus-f9-gguf 의 커밋에 고정한 주소다(저장소의 파일을 바꿔도 앱이 받는 파일은 그대로).",
+  "model": {
+    "name": "f9-r1-Q5_K_M",
+    "file": "f9-r1-Q5_K_M.gguf",
+    "url": "https://huggingface.co/HARAM9/univus-f9-gguf/resolve/73c43019e436147ccf1c7ed67274da4228cdfa45/f9-r1-Q5_K_M.gguf",
+    "bytes": 2889513984,
+    "sha256": "2c483b33cae3e0687414419db970753670d73cc38972ff8e71cc2423254674bd"
+  },
+  "server": {
+    "version": "b12359",
+    "builds": {
+      "win32-x64": {
+        "url": "https://github.com/ggml-org/llama.cpp/releases/download/b12359/llama-b12359-bin-win-cpu-x64.zip",
+        "bytes": 25097509,
+        "sha256": "837c1655e87df3b66989f4be33a792a1399c785bf259038dc75c900096683e69",
+        "exe": "llama-server.exe"
+      }
+    }
+  },
+  "args": ["--reasoning", "off", "-np", "1", "--cache-ram", "0", "--no-webui"]
+}

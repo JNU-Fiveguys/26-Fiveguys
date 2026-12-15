@@ -68,6 +68,13 @@ def test_split_morning_afternoon_and_room_changes(db):
                                  block("14:00", "14:50", "공3-201")]
 
 
+def test_zero_period_is_a_class_block(db):
+    # 0교시(08:00~08:50)는 F3 가 저장하는 교시다 — 1교시와 이어지면 한 블록
+    seed(db, [meeting(periods=(0, 1))])
+    result = meal_context.export_context("2026-10-19")
+    assert result["status"] == "ready" and result["blocks"] == [block("08:00", "09:50")]
+
+
 def test_noncontiguous_stored_periods_never_cover_the_gap(db):
     seed(db, [meeting(periods=(1, 5))])
     assert meal_context.export_context("2026-10-19")["blocks"] == [block("09:00", "09:50"), block("13:00", "13:50")]
@@ -147,7 +154,8 @@ def test_outside_semester_and_missing_semester(db):
 
 def test_read_only_and_private_fields_never_exported(db, monkeypatch):
     cid = seed(db, [meeting()])
-    db.execute("INSERT INTO marks VALUES(?,?,?,?,?,?,?,?)",
+    # 칸 이름을 적는다 — marks 에 filled_by(기본값 출석, 2026-11-27)가 늘어 칸 수로 맞추면 깨진다
+    db.execute("INSERT INTO marks(id, semester, course_id, date, attendance, state, memo, updated_at) VALUES(?,?,?,?,?,?,?,?)",
                (f"cl:{cid}:2026-10-19", SEMESTER, cid, "2026-10-19", "absent", None, SECRET, "2026-10-20T12:00:00"))
     db.execute("INSERT INTO meta VALUES('warning_gpa', '1.75')")
     db.commit()

@@ -4,7 +4,8 @@
 
 총 횟수
     예정 = 정규 회차 수 (시간표 × 개강~종강)
-    총 횟수 = 예정 − 휴강(자동: 학사일정 휴업·휴강 · e클래스 공지 / 내가 표시) + 보강(학교 지정 보강일 + 내가 추가, 휴강한 보강은 빼고)
+    총 횟수 = 예정 − 휴강(자동: 학사일정 휴업·휴강 · e클래스 공지 · 종강 뒤 / 내가 표시) + 보강(학교 지정 보강일 + 내가 추가, 휴강한 보강은 빼고)
+    종강 뒤(F3-R18) = 마지막 수업 날(e클래스 종강 공지 · 내가 지정) 다음부터의 회차 — 휴강으로 센다
 유효 결석
     결석 = '결석' 회차 수
     지각 환산 = floor((지각 + 직접 조정 지각) ÷ 환산기준)
@@ -59,6 +60,8 @@ def summarize(sessions: list[dict], settings: Optional[dict] = None, adjust: Opt
     held_makeups = [s for s in sessions if s["kind"] == "makeup" and s["state"] == "scheduled"]
     countable = [s for s in sessions if s["state"] == "scheduled"]
     auto = [s for s in canceled if s.get("cancelSource") in ("academic", "eclass")]
+    # 종강 뒤(F3-R18) — e클래스 종강 공지(자동)든 내가 지정한 종강일이든
+    end = [s for s in canceled if (s.get("autoCancel") or {}).get("kind") == "end"]
 
     total = len(regular) - len(canceled) + len(held_makeups)
     absent = sum(1 for s in countable if s["attendance"] == "absent")
@@ -96,8 +99,12 @@ def summarize(sessions: list[dict], settings: Optional[dict] = None, adjust: Opt
         "plannedCount": len(regular), "canceledCount": len(canceled), "makeupCount": len(held_makeups),
         "autoCanceledCount": len(auto),
         "autoCanceled": {"academic": sum(1 for s in auto if s["cancelSource"] == "academic"),
-                         "eclass": sum(1 for s in auto if s["cancelSource"] == "eclass")},
+                         "eclass": sum(1 for s in auto if s["cancelSource"] == "eclass"),
+                         "end": len(end)},
+        "endCanceledCount": len(end),
         "absentCount": absent, "lateCount": late, "excusedCount": excused, "presentCount": present,
+        # 그중 '기본값을 출석으로'가 앱을 켤 때 적은 것 (F3-R27) — 빠진 날을 고쳤는지 보라고 화면에 따로 센다
+        "defaultPresentCount": sum(1 for s in countable if s["attendance"] == "present" and s.get("filledBy") == "default"),
         "lateCounted": late_total, "convertedCount": converted,
         "manualAdjust": {"absent": manual, "late": int(adj["late"] or 0)},
         "effectiveAbsent": effective, "allowed": _r(allowed), "remaining": _r(remaining),
@@ -105,7 +112,8 @@ def summarize(sessions: list[dict], settings: Optional[dict] = None, adjust: Opt
         "level": level, "levelLabel": LEVEL_LABEL[level],
         "uncheckedSessions": len(unchecked), "upcomingSessions": len(upcoming),
         "sessionCount": len(sessions),
-        "basis": basis_text(len(regular), len(canceled), len(held_makeups), total, len(auto)),
+        "basis": basis_text(len(regular), len(canceled), len(held_makeups), total,
+                            sum(1 for s in auto if s not in end), len(end)),
     }
 
 
@@ -113,11 +121,12 @@ def _n(x: float) -> str:
     return f"{x:g}" if abs(x - round(x, 2)) < _EPS else f"{x:.2f}"
 
 
-def basis_text(planned: int, canceled: int, makeup: int, total: int, auto: int) -> str:
-    """F3-S02 근거 줄 — '총 30회 = 예정 32 − 휴강 3 + 보강 1 (자동 휴강 2)'"""
+def basis_text(planned: int, canceled: int, makeup: int, total: int, auto: int, end: int = 0) -> str:
+    """F3-S02 근거 줄 — '총 30회 = 예정 32 − 휴강 3 + 보강 1 (휴강 중 2회는 학사일정·공지에서 자동 · 1회는 종강 뒤)'"""
     s = f"총 {total}회 = 예정 {planned} − 휴강 {canceled} + 보강 {makeup}"
-    if auto:
-        s += f" (휴강 중 {auto}회는 학사일정·공지에서 자동)"
+    notes = ([f"{auto}회는 학사일정·공지에서 자동"] if auto else []) + ([f"{end}회는 종강 뒤"] if end else [])
+    if notes:
+        s += f" (휴강 중 {' · '.join(notes)})"
     return s
 
 

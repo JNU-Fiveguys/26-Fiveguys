@@ -9,6 +9,8 @@
 - 동영상(vod)은 재생 화면을 열지 않는다 — 과목 화면의 출석인정 마감 + 진도 현황의 진도율(시청 완료)만, 학생 글이 올라오는 게시판은 건드리지 않음
 - 퀴즈는 마감 일시만 (문제·응시 여부는 저장하지 않는다, F6-R07)
 - 세션이 만료되면 C3 의 reauthenticate(쿠키 복구 → 저장된 자격증명 무인 로그인)를 1회, 그래도 안 되면 EXIT_LOGIN
+- 학생이 e클래스를 어느 언어로 쓰든 같은 결과 (F6-R08, 2026-12-03) — 수집 세션은 한국어(config.LANG), 제출·채점은 Moodle 상태
+  클래스로(assignment_state), 완료 판정 done 은 여기서 정해 JSON 에 적는다(원장은 그것을 믿는다)
 
 결과물 (data/ 아래):
   <과목>/<활동>/<파일>              강의자료 파일
@@ -32,19 +34,30 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urljoin, urlparse
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Comment
 
 from . import config as C
 from .atomic import write_text as atomic_write_text
 
 MOD_RE = re.compile(r"/mod/([a-z0-9_]+)/view\.php\?id=(\d+)")
 UNSAFE_CHARS = re.compile(r'[\\/:*?"<>|\r\n\t]+')
-KDATE = re.compile(r"(\d{4})년\s*(\d{1,2})월\s*(\d{1,2})일(?:\s*\([^)]*\))?\s*,?\s*(?:(오전|오후)\s*)?(\d{1,2}):(\d{2})")
+# 날짜 — 수집 화면은 한국어로 고정하지만(config.LANG), 과목이 언어를 정해 두면 그 과목 화면은 그 언어로 온다.
+# 2026-12-03 실측: 일 '2026年 12月 2日(水曜日) 16:00' · 중 '2026年12月2日 星期三 16:00' · 영 캘린더 'Monday, 30 November, 00:00'(해 없음)
+KDATE = re.compile(r"(?:(\d{4})\s*[년年]\s*)?(\d{1,2})\s*[월月]\s*(\d{1,2})\s*[일日]"
+                   r"(?:\s*\([^)]*\)|\s*(?:星期|周)[一二三四五六日天])?\s*,?\s*"
+                   r"(?:(오전|오후|午前|午後|上午|下午)\s*)?(\d{1,2}):(\d{2})")
 ISODATE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})[ T](\d{1,2}):(\d{2})")     # 과제 화면은 '2026-10-5 00:00' 처럼 0 을 안 붙인다
-RELDATE = re.compile(r"(오늘|내일|모레|어제)\s*,?\s*(\d{1,2}):(\d{2})")
-REL_DAYS = {"오늘": 0, "내일": 1, "모레": 2, "어제": -1}
+MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_MON = r"(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?"
+_HM = r"(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?"
+EN_DMY = re.compile(rf"\b(\d{{1,2}})\s+{_MON}\s*,?\s*(?:(\d{{4}})\s*,?\s*)?{_HM}", re.I)     # 7 December 2026, 11:59 PM
+EN_MDY = re.compile(rf"\b{_MON}\s+(\d{{1,2}})\s*,?\s*(?:(\d{{4}})\s*,?\s*)?{_HM}", re.I)     # December 7, 2026, 11:59 PM
+RELDATE = re.compile(r"(오늘|내일|모레|어제|today|tomorrow|yesterday|今日|明日|昨日|今天|明天|昨天)\s*,?\s*(\d{1,2}):(\d{2})", re.I)
+REL_DAYS = {"오늘": 0, "내일": 1, "모레": 2, "어제": -1, "today": 0, "tomorrow": 1, "yesterday": -1,
+            "今日": 0, "明日": 1, "昨日": -1, "今天": 0, "明天": 1, "昨天": -1}
+DUE_FMT = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}")
 ALL_PARTS = ("files", "boards", "assign", "deadlines")
-QUIZ_CLOSE_WORDS = ("종료", "마감", "닫", "close")
+QUIZ_CLOSE_WORDS = ("종료", "마감", "닫", "close", "終了", "締め切", "关闭", "结束", "截止")
 
 # 네트워크 문제로 볼 오류 문구 (Playwright/Node 소켓 오류 · Chromium net:: 오류)
 NETWORK_HINTS = ("ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENETUNREACH", "EHOSTUNREACH",
@@ -130,24 +143,52 @@ def mod_of(url: str) -> str:
     return m.group(1) if m else ""
 
 
+def _year_near(mo: int, d: int, today: date) -> int:
+    """해를 안 적은 날짜(영어·중국어 캘린더 '30 November') — 오늘에서 가장 가까운 해."""
+    best, gap = today.year, None
+    for y in (today.year - 1, today.year, today.year + 1):
+        try:
+            g = abs((date(y, mo, d) - today).days)
+        except ValueError:
+            continue
+        if gap is None or g < gap:
+            best, gap = y, g
+    return best
+
+
+def _hour(h: int, ampm: str | None) -> int:
+    w = (ampm or "").lower()
+    if w and (w in ("오후", "午後", "下午") or w.startswith("p")) and h < 12:
+        return h + 12
+    if w and (w in ("오전", "午前", "上午") or w.startswith("a")) and h == 12:
+        return 0
+    return h
+
+
 def parse_kdate(text: str, today: date) -> str:
-    """'2026년 9월 15일(화요일), 23:59' / '2026년 9월 15일 오후 11:59' / '내일, 23:59' → 'YYYY-MM-DD HH:MM'. 못 읽으면 원문."""
+    """'2026년 9월 15일(화요일), 23:59' / '2026년 9월 15일 오후 11:59' / '내일, 23:59' / '2026-10-5 00:00' → 'YYYY-MM-DD HH:MM'.
+    과목이 언어를 정해 둔 화면의 '2026年 12月 2日(水曜日) 16:00' · '2026年12月2日 星期三 16:00' · 'Monday, 7 December 2026, 11:59 PM'
+    도 읽는다(해가 빠졌으면 오늘에서 가까운 해). 못 읽으면 원문."""
+    text = text or ""
     m = KDATE.search(text)
     if m:
-        y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
-        h, mi = int(m.group(5)), int(m.group(6))
-        if m.group(4) == "오후" and h < 12:
-            h += 12
-        elif m.group(4) == "오전" and h == 12:
-            h = 0
-        return f"{y:04d}-{mo:02d}-{d:02d} {h:02d}:{mi:02d}"
+        mo, d = int(m.group(2)), int(m.group(3))
+        y = int(m.group(1)) if m.group(1) else _year_near(mo, d, today)
+        return f"{y:04d}-{mo:02d}-{d:02d} {_hour(int(m.group(5)), m.group(4)):02d}:{int(m.group(6)):02d}"
     m = ISODATE.search(text)
     if m:
         y, mo, d, h, mi = map(int, m.groups())
         return f"{y:04d}-{mo:02d}-{d:02d} {h:02d}:{mi:02d}"
+    for rx, day_first in ((EN_DMY, True), (EN_MDY, False)):
+        m = rx.search(text)
+        if m:
+            d, mon = (int(m.group(1)), m.group(2)) if day_first else (int(m.group(2)), m.group(1))
+            mo = MONTHS.index(mon.lower()[:3]) + 1
+            y = int(m.group(3)) if m.group(3) else _year_near(mo, d, today)
+            return f"{y:04d}-{mo:02d}-{d:02d} {_hour(int(m.group(4)), m.group(6)):02d}:{int(m.group(5)):02d}"
     m = RELDATE.search(text)
     if m:
-        d = today + timedelta(days=REL_DAYS[m.group(1)])
+        d = today + timedelta(days=REL_DAYS[m.group(1).lower()])
         return f"{d.isoformat()} {int(m.group(2)):02d}:{m.group(3)}"
     return text.strip()
 
@@ -165,7 +206,8 @@ def quiz_close(soup: BeautifulSoup, today: date) -> str:
 
 
 def parse_assignment_status(soup: BeautifulSoup) -> dict[str, str]:
-    """과제 화면의 제출 상태 표 → {제출 여부, 채점 상황, 종료 일시, …}."""
+    """과제 화면의 제출 상태 표 → {제출 여부, 채점 상황, 종료 일시, …} (화면 글자 그대로 — 기록·설명용).
+    제출했는지·마감은 언어와 무관하게 assignment_state 로 읽는다."""
     status: dict[str, str] = {}
     for tr in soup.select("table.generaltable tr"):
         cells = tr.select("th, td")
@@ -174,6 +216,102 @@ def parse_assignment_status(soup: BeautifulSoup) -> dict[str, str]:
             if k and "___" not in v:          # 템플릿 잔여물 제외
                 status[k] = v
     return status
+
+
+# 제출 상태 표의 칸 이름 — e클래스가 고를 수 있는 네 언어(한·영·일·중) 그대로 (2026-12-03 실측. 과목이 언어를 정해 두면 그 언어로 온다)
+ASSIGN_LABELS = {
+    "status": ("제출 여부", "submission status", "提出ステータス", "作业状态", "提交状态"),
+    "grading": ("채점 상황", "grading status", "評定ステータス", "评分状态"),
+    "due": ("종료 일시", "due date", "終了日時", "到期日期", "截止日期", "截止时间"),
+    "remaining": ("마감까지 남은 기한", "time remaining", "残り時間", "剩余时间"),
+}
+EXTENSION_WORDS = ("연장", "extension", "延長", "延期")              # 학생 한 명에게 준 연장 기한 — 있으면 그것이 마감이다
+SUBMITTED_TIME_CLASSES = ("earlysubmission", "latesubmission")     # '과제 제출이 … 빨랐습니다/늦었습니다' — 냈다는 뜻
+# 화면에 보일 제출 상태 (원장 status). 완료(done)는 글자가 아니라 assignment_done 으로 정한다
+STATE_LABELS = {"submitted": "제출 완료", "draft": "임시 저장 (미제출)", "reopened": "재제출 요청", "new": "제출 안 함"}
+GRADED_LABEL = "채점 완료"
+_DRAFT_WORDS = ("임시", "초안", "draft", "下書き", "草稿")
+_REOPEN_WORDS = ("재개", "다시 열", "재제출", "reopened", "再開", "重新打开")
+
+
+def _row_label(cell) -> str:
+    return re.sub(r"\s+", " ", text_of(cell)).strip().lower()
+
+
+def _state_from_text(value: str) -> str:
+    """제출 여부 칸에 상태 클래스가 없을 때만 — 글자로 짐작한다."""
+    from .reconcile import is_submitted
+    v = (value or "").lower()
+    if any(w in v for w in _DRAFT_WORDS):
+        return "draft"
+    if any(w in v for w in _REOPEN_WORDS):
+        return "reopened"
+    return "submitted" if is_submitted(value) else "new"
+
+
+def _graded_from_text(value: str) -> bool:
+    v = (value or "").replace(" ", "").lower()
+    if any(w in v for w in ("되지않", "않음", "notgraded", "未評定", "未评分")):
+        return False
+    return any(w in v for w in ("채점됨", "채점완료", "graded", "評定済", "已评分"))
+
+
+def assignment_state(soup: BeautifulSoup, today: date) -> dict:
+    """과제 화면 → 언어와 무관한 제출 상태 {state, graded, due, remaining, teacher}.
+
+    Moodle 은 제출 상태 표의 값 칸에 **상태 클래스**를 붙인다 — 화면 언어가 바뀌어도 같다(2026-12-03 한·영·일·중 실측).
+    예전에는 '제출 여부'·'종료 일시' 같은 한국어 글자만 읽어, e클래스를 영어·일본어·중국어로 쓰는 학생은 낸 과제가 모두 미제출이었다.
+      제출 여부  submissionstatus<submitted|draft|reopened|new>   ('제출 안 함'(시도 없음)은 클래스가 없다)
+      채점 상황  submissiongraded / submissionnotgraded
+      남은 기한  earlysubmission · latesubmission (냈다) / overdue (안 냈는데 지났다)
+    글자(제출 완료 · Submitted for grading · 評定のために提出済み · 已提交请评分)는 클래스가 없을 때만 본다.
+    종료 일시는 네 언어의 칸 이름으로 찾고, 학생에게 준 연장 기한이 있으면 그것이 마감이다.
+    teacher: 제출 상태 표 없이 '채점 요약'만 있는 화면 — 그 과목의 조교·교수라 내 할 일이 아니다."""
+    box = soup.select_one(".submissionstatustable")
+    teacher = box is None and soup.select_one(".gradingsummary, .gradingsummarytable") is not None
+    state, graded, due, ext, remaining, hint = "", None, "", "", "", False
+    for tr in (box or soup).select("table.generaltable tr"):
+        cells = tr.select("th, td")
+        if len(cells) < 2:
+            continue
+        label, cell = _row_label(cells[0]), cells[1]
+        cls = cell.get("class") or []
+        value = text_of(cell)
+        st = next((c[len("submissionstatus"):] for c in cls if c.startswith("submissionstatus")), None)
+        if st is not None:
+            state = st or "new"
+        elif label in ASSIGN_LABELS["status"] and not state:
+            state = _state_from_text(value)
+        if "submissiongraded" in cls or "submissionnotgraded" in cls:
+            graded = "submissiongraded" in cls
+        elif label in ASSIGN_LABELS["grading"] and graded is None:
+            graded = _graded_from_text(value)
+        if any(c in cls for c in (*SUBMITTED_TIME_CLASSES, "overdue")) or label in ASSIGN_LABELS["remaining"]:
+            remaining = value
+            hint = hint or any(c in cls for c in SUBMITTED_TIME_CLASSES)
+        if label in ASSIGN_LABELS["due"] or any(w in label for w in EXTENSION_WORDS):
+            when = parse_kdate(value, today)
+            if DUE_FMT.fullmatch(when):
+                if label in ASSIGN_LABELS["due"]:
+                    due = when
+                else:
+                    ext = when
+    if not state:
+        state = "submitted" if hint else "new"
+    return {"state": state, "graded": bool(graded), "due": ext or due, "remaining": remaining, "teacher": teacher}
+
+
+def assignment_done(state: str, graded: bool) -> bool:
+    """e클래스 기준으로 끝난 과제인가. 제출 완료, 또는 **채점된 과제**(성적 공지용 과제 · 종이·발표로 내 오프라인 채점 —
+    e클래스에 제출물이 없어도 할 일이 아니다, F6-R25 '채점 완료'). 단 교수가 다시 열어 준 시도(재제출 요청)는 아직 할 일이다.
+    임시 저장(제출 버튼을 안 누름)은 미제출이다 — 교수에게 제출로 보이지 않는다."""
+    return state == "submitted" or (graded and state != "reopened")
+
+
+def assignment_label(state: str, graded: bool) -> str:
+    if state != "submitted" and assignment_done(state, graded):
+        return GRADED_LABEL
+    return STATE_LABELS.get(state, STATE_LABELS["new"])
 
 
 def parse_calendar(soup: BeautifulSoup, today: date) -> list[dict]:
@@ -259,13 +397,14 @@ class Client:
 
 # ---------------------------------------------------------------- 탐색
 
-def find_courses(c: Client) -> list[dict]:
-    for list_url in C.COURSE_LIST_URLS:
-        soup = c.page(list_url)
-        if soup is None:
-            continue
-        courses: dict[str, dict] = {}
-        for a in soup.select('a[href*="course/view.php?id="]'):
+def parse_course_list(soup: BeautifulSoup) -> list[dict] | None:
+    """과목 목록 화면 → [{id, name, url}]. '나의 강의실' 표(div.course_lists)는 있는데 과목이 없으면 [] — 수강 과목이 없는 학기
+    (휴학 · 방학 중 학기가 바뀐 때)는 오류가 아니다(2026-12-03 G7 점검 — 예전엔 '화면 구조 변경 의심'으로 수집이 계속 실패했다).
+    표도 과목도 없으면 None (화면 구조가 바뀐 것). 표가 있으면 그 안의 링크만 센다 — 머리글 메뉴의 다른 학기 과목이 섞이지 않게."""
+    boxes = soup.select("div.course_lists") or soup.select("tbody.my-course-lists")
+    courses: dict[str, dict] = {}
+    for box in boxes or [soup]:
+        for a in box.select('a[href*="course/view.php?id="]'):
             href = urljoin(C.BASE_URL, a.get("href", ""))
             cid = parse_qs(urlparse(href).query).get("id", [""])[0]
             if not cid.isdigit() or cid == "1":  # id=1 은 사이트 홈
@@ -274,21 +413,60 @@ def find_courses(c: Client) -> list[dict]:
             cur = courses.get(cid)
             if cur is None or len(name) > len(cur["name"]):
                 courses[cid] = {"id": cid, "name": name, "url": f"{C.BASE_URL}/course/view.php?id={cid}"}
-        if courses:
-            for v in courses.values():
-                v["name"] = v["name"] or f"course_{v['id']}"
-            print(f"[과목 목록] {list_url} -> {len(courses)}개")
-            return list(courses.values())
-    return []
+    for v in courses.values():
+        v["name"] = v["name"] or f"course_{v['id']}"
+    if courses:
+        return list(courses.values())
+    return [] if boxes else None
 
 
-def find_activities(c: Client, course: dict) -> dict[str, dict]:
-    """과목 페이지의 모든 활동 (cmid → {mod, cmid, name, url}). 사이트 공용 게시판은 제외."""
-    soup = c.page(course["url"])
-    if soup is None:
-        return {}
+def find_courses(c: Client) -> list[dict] | None:
+    """수강 과목. [] = 이번 학기 수강 과목 없음(정상), None = 과목 목록 화면을 알아보지 못함(오류)."""
+    for list_url in C.COURSE_LIST_URLS:
+        soup = c.page(list_url)
+        if soup is None:
+            continue
+        courses = parse_course_list(soup)
+        if courses is None:
+            continue
+        sem = text_of(soup.select_one(".course_semester .current_year"))
+        print(f"[과목 목록] {list_url} -> {len(courses)}개" + (f" ({sem})" if sem else ""))
+        return courses
+    return None
+
+
+SECTION_ID = re.compile(r"^section-(\d+)$")
+
+
+def activity_title(a) -> str:
+    """활동 링크 → 활동 이름. Moodle 은 이름에 모듈 이름이 안 들어 있으면 화면 낭독용 꼬리(.accesshide)를 붙인다 —
+    'os13-filesystem02 동영상' · '레포트 1 과제' · '공지사항 게시판' (영어 화면은 ' VOD' · ' Assignment' · ' Board', 2026-12-03 실측).
+    진도 현황·캘린더는 꼬리 없이 적는다 → 동영상 짝짓기와 과제·동영상·퀴즈 이름은 이것으로 한다."""
+    inst = a.select_one(".instancename")
+    if inst is not None:
+        hidden = {id(h) for h in inst.select(".accesshide")}
+        words = [str(s) for s in inst.find_all(string=True)
+                 if not isinstance(s, Comment) and not any(id(p) in hidden for p in s.parents)]
+        title = " ".join(" ".join(words).split())
+        if title:
+            return title
+    return " ".join(text_of(a).split())
+
+
+def section_of(el) -> int | None:
+    """활동이 든 섹션 번호 (li#section-N) — 진도 현황 표의 '주' 칸과 같은 번호다(2026-12-03 실측: 14 = '14주차', 15 = '보강')."""
+    li = el.find_parent("li", id=SECTION_ID)
+    return int(SECTION_ID.match(li["id"]).group(1)) if li is not None else None
+
+
+def parse_activities(soup: BeautifulSoup) -> dict[str, dict]:
+    """과목 화면 → 모든 활동 (cmid → {mod, cmid, name, title, section, url[, vodStart, vodEnd, length]}). 사이트 공용 게시판은 제외.
+    name 은 링크 글자 전체(예전 그대로 — 자료·글·과제 설명을 받아 두는 폴더·파일 이름이라 바꾸지 않는다), title 은 꼬리를 뗀 이름.
+    과목 화면 위쪽의 '이번 주' 상자(course_box_current)는 그 주 섹션을 한 번 더 보여 준다(2026-12-03 실측) — 활동 순서가
+    섹션 순서와 같도록 전체 섹션 목록을 먼저 읽는다 (예전엔 이번 주 동영상이 맨 앞에 와 같은 이름의 동영상 진도가 한 주씩 밀렸다)."""
+    anchors = sorted(soup.select('a[href*="/mod/"]'), key=lambda a: a.find_parent(class_="course_box_current") is not None)
     acts: dict[str, dict] = {}
-    for a in soup.select('a[href*="/mod/"]'):
+    for a in anchors:
         href = urljoin(C.BASE_URL, a.get("href", ""))
         m = MOD_RE.search(href)
         if not m:
@@ -299,12 +477,21 @@ def find_activities(c: Client, course: dict) -> dict[str, dict]:
         name = " ".join(text_of(a).split())
         cur = acts.get(cmid)
         if cur is None or len(name) > len(cur["name"]):
+            section = section_of(a)
             acts[cmid] = {"mod": mod, "cmid": cmid, "name": name or f"{mod}_{cmid}",
+                          "title": activity_title(a) or name or f"{mod}_{cmid}",
+                          "section": section if section is not None else (cur or {}).get("section"),
                           "url": f"{C.BASE_URL}/mod/{mod}/view.php?id={cmid}"}
             if mod in C.VIDEO_MODULES:
                 li = a.find_parent("li")
                 acts[cmid].update(vod_period(text_of(li.select_one(".displayoptions")) if li else ""))
     return acts
+
+
+def find_activities(c: Client, course: dict) -> dict[str, dict]:
+    """과목 페이지의 모든 활동 — parse_activities."""
+    soup = c.page(course["url"])
+    return parse_activities(soup) if soup is not None else {}
 
 
 PERIOD_RE = re.compile(r"(\d{4}-\d{1,2}-\d{1,2} \d{1,2}:\d{2})(?::\d{2})?\s*~\s*(\d{4}-\d{1,2}-\d{1,2} \d{1,2}:\d{2})(?::\d{2})?")
@@ -336,15 +523,18 @@ def _clock_seconds(s: str) -> int:
 
 # 진도 현황 표의 칸 — 강의 자료(이름) 칸에서 몇 칸 뒤인지를 머리글로 찾는다. 머리글을 못 읽으면 2026-10-02 실측 순서
 # (콘텐츠 길이 · 출석인정 요구시간 · 최대 학습위치 · 진도율)
-PROGRESS_HEADS = {"name": ("강의자료", "학습자료", "콘텐츠명", "자료명"), "length": ("콘텐츠길이", "동영상길이", "길이"),
-                  "required": ("출석인정요구시간", "인정요구시간", "요구시간"), "progress": ("진도율", "진행률"),
-                  "attend": ("출석", "출석여부", "출석인정", "인정여부")}
+# 영어 화면 머리글은 'Week · Resources · Contens time · Required · 최대 학습위치 · Progress'(2026-12-03 실측, 오타 그대로)
+PROGRESS_HEADS = {"name": ("강의자료", "학습자료", "콘텐츠명", "자료명", "resources", "resource"),
+                  "length": ("콘텐츠길이", "동영상길이", "길이", "contenstime", "contentstime", "contenttime", "length"),
+                  "required": ("출석인정요구시간", "인정요구시간", "요구시간", "required", "requiredtime"),
+                  "progress": ("진도율", "진행률", "progress"),
+                  "attend": ("출석", "출석여부", "출석인정", "인정여부", "attendance")}
 PROGRESS_FALLBACK = {"length": 1, "required": 2, "progress": 4}
 ATTEND_OK = ("O", "○", "◯", "출석", "인정", "완료")
 
 
 def _progress_offsets(table) -> dict[str, int]:
-    heads = [re.sub(r"\s+", "", th.get_text(" ", strip=True)) for th in table.find_all("th")]
+    heads = [re.sub(r"\s+", "", th.get_text(" ", strip=True)).lower() for th in table.find_all("th")]
     pos = {}
     for key, names in PROGRESS_HEADS.items():
         i = next((i for i, h in enumerate(heads) if h in names), None)
@@ -360,9 +550,32 @@ def vod_key(name: str) -> str:
     return re.sub(r"[\W_]+", "", re.sub(r"(\.\.\.|…)\s*$", "", name or "")).lower()
 
 
+def _progress_mod(name_td, cells) -> str:
+    """진도 현황 행의 모듈 — 이름 칸 아이콘 주소의 component(vod) · 상세보기 단추의 data-modname."""
+    img = name_td.find("img", src=True)
+    if img is not None:
+        comp = parse_qs(urlparse(img["src"]).query).get("component", [""])[0]
+        if comp:
+            return comp.removeprefix("mod_")
+    btn = next((b for td in cells for b in td.find_all("button", attrs={"data-modname": True})), None)
+    return btn["data-modname"] if btn is not None else ""
+
+
+def _progress_period(cells) -> tuple[str, str] | None:
+    """상세보기 단추 title '이름 (2026-09-01 00:00:00 ~ 2026-09-15 23:59:00)' → 출석인정 기간. 한 번도 안 본 동영상엔 단추가 없다."""
+    for td in cells:
+        for b in td.find_all("button", title=True):
+            m = PERIOD_RE.search(b["title"])
+            if m:
+                return parse_kdate(m.group(1), date.today()), parse_kdate(m.group(2), date.today())
+    return None
+
+
 def parse_vod_progress(soup: BeautifulSoup) -> list[dict]:
-    """진도 현황(report/ubcompletion/user_progress.php)의 동영상 표 → 표 순서대로 [{name, length, required, progress, watched}].
-    같은 이름의 동영상이 여러 주차에 있을 수 있어 목록으로 둔다 (짝짓기는 match_vod_progress).
+    """진도 현황(report/ubcompletion/user_progress.php)의 동영상 표 → 표 순서대로
+    [{name, section, mod, period, length, required, progress, watched}]. 짝짓기는 match_vod_progress.
+    section 은 첫 칸 '주'의 번호(한 주에 여럿이면 rowspan 으로 묶여 다음 줄엔 칸이 없다 — 앞 줄 것), mod 는 아이콘의 모듈,
+    period 는 상세보기 단추의 출석인정 기간 (2026-12-03 실측. 화면 HTML 은 묶인 줄의 </tr> 을 빠뜨려 줄이 겹쳐 있다 — 칸은 바로 아래 td 만 본다).
     이 화면 위쪽의 학번·이름·전화 표는 읽지 않는다 — 'user_progress' 표만 본다.
     출석 인정 = 학습 인정 시간 ≥ 출석인정 요구시간(콘텐츠 길이의 90% 안팎) → 진도율이 요구시간/길이 이상이면 시청 완료로 본다.
     표에 출석(O/X) 칸이 있으면 그것이 우선이다."""
@@ -371,8 +584,13 @@ def parse_vod_progress(soup: BeautifulSoup) -> list[dict]:
     if table is None:
         return out
     off = _progress_offsets(table)
+    section: int | None = None
     for tr in table.find_all("tr"):
         cells = tr.find_all("td", recursive=False)
+        week = next((d for td in cells if (d := td.find("div", class_="sectiontitle")) is not None), None)
+        if week is not None:
+            wm = re.search(r"\d+", text_of(week))
+            section = int(wm.group()) if wm else None
         name_td = next((td for td in cells if "text-left" in (td.get("class") or [])), None)
         if name_td is None:
             continue
@@ -394,27 +612,49 @@ def parse_vod_progress(soup: BeautifulSoup) -> list[dict]:
         attend = cell("attend").strip()
         if attend:
             watched = watched or any(attend.startswith(w) for w in ATTEND_OK)
-        out.append({"name": name, "length": length, "required": required, "progress": progress, "watched": watched})
+        out.append({"name": name, "section": section, "mod": _progress_mod(name_td, cells), "period": _progress_period(cells),
+                    "length": length, "required": required, "progress": progress, "watched": watched})
     return out
 
 
 def match_vod_progress(vods: list[dict], rows: list[dict]) -> dict[str, dict]:
-    """과목 화면의 동영상(표시 순서) ↔ 진도 현황 행(표 순서) → {cmid: 행}. 진도 표에는 활동 번호가 없어 이름으로 짝짓는다.
-    ① 이름이 같으면 순서대로 하나씩 (주차마다 '강의 동영상' 처럼 같은 이름이 반복돼도 첫 행만 쓰지 않게)
-    ② 남은 것은 공백·문장부호를 뺀 이름이 같거나, 진도 표 쪽이 줄인 이름(앞부분)이면."""
-    left = list(range(len(rows)))
+    """과목 화면의 동영상 ↔ 진도 현황 행 → {cmid: 행}. 진도 표에는 활동 번호가 없어 아래 순서로 짝짓는다 (먼저 맞은 것이 이긴다).
+    ① 같은 주(섹션 번호) + 같은 이름 — 같은 주 안에 같은 이름이 또 있으면 순서대로
+    ② 같은 출석인정 기간(상세보기 단추 — 한 번이라도 본 동영상) + 비슷한 이름
+    ③ 같은 이름 — 주를 모를 때. 과목 화면의 주 순서대로 하나씩 (주차마다 '강의 동영상' 처럼 같은 이름이 반복돼도)
+    ④ 공백·문장부호를 뺀 이름이 같거나, 진도 표 쪽이 줄인 이름(앞부분, 6자 이상)
+    이름은 꼬리(' 동영상')를 뗀 title 로 견준다 — 예전엔 '1주차 동영상' 처럼 꼬리가 붙은 짧은 이름이 진도 표의 '1주차'와 안 맞아
+    '시청 확인 불가'로 남았고, 과목 화면 위쪽 '이번 주' 상자 때문에 같은 이름의 동영상 진도가 한 주씩 밀렸다(2026-12-03).
+    진도 표에 동영상이 아닌 모듈 행이 있으면 짝짓지 않는다."""
+    order = sorted(vods, key=lambda v: (v.get("section") is None, v.get("section") or 0))   # 정렬은 안정적 — 같은 주는 화면 순서
+    left = [j for j, r in enumerate(rows) if not r.get("mod") or r["mod"] in C.VIDEO_MODULES]
     out: dict[str, dict] = {}
-    for exact in (True, False):
-        for v in vods:
+
+    def title(v: dict) -> str:
+        return " ".join((v.get("title") or v.get("name") or "").split())
+
+    def loose(v: dict, r: dict, min_len: int) -> bool:
+        rk = vod_key(r["name"])
+        for cand in (v.get("title"), v.get("name")):
+            key = vod_key(cand or "")
+            if rk and key and (rk == key or (len(rk) >= min_len and key.startswith(rk))):
+                return True
+        return False
+
+    rules = (
+        lambda v, r: v.get("section") is not None and r.get("section") == v["section"] and r["name"] == title(v),
+        lambda v, r: bool(r.get("period")) and tuple(r["period"]) == (v.get("vodStart"), v.get("vodEnd")) and loose(v, r, 1),
+        lambda v, r: r["name"] == title(v),
+        lambda v, r: loose(v, r, 6),
+    )
+    for rule in rules:
+        for v in order:
             if v["cmid"] in out:
                 continue
-            name, key = " ".join(v["name"].split()), vod_key(v["name"])
-            for j in left:
-                rk = vod_key(rows[j]["name"])
-                if (rows[j]["name"] == name) if exact else (rk == key or (len(rk) >= 6 and key.startswith(rk))):
-                    out[v["cmid"]] = rows[j]
-                    left.remove(j)
-                    break
+            j = next((j for j in left if rule(v, rows[j])), None)
+            if j is not None:
+                out[v["cmid"]] = rows[j]
+                left.remove(j)
     return out
 
 
@@ -746,6 +986,13 @@ class Sync:
         soup = self.c.page(act["url"])
         if soup is None:
             return
+        title = act.get("title") or act["name"]
+        st = assignment_state(soup, date.today())
+        if st["teacher"]:
+            # 이 과목의 조교·교수 — 제출 상태 대신 채점 요약이 보인다. 남의 제출을 내 할 일로 올리지 않는다
+            print(f"   - [과제] {title} — 채점 화면(이 과목의 조교·교수)이라 내 할 일에서 뺌")
+            self.stats["assign_teacher"] += 1
+            return
         intro = soup.select_one("#intro")
         status = parse_assignment_status(soup)
         adir = C.DATA_DIR / sanitize(course["name"]) / "과제"
@@ -753,23 +1000,28 @@ class Sync:
         attached = []
         if intro is not None:
             attached = [p for u in extract_pluginfiles(intro) if (p := self.fetch_file(u, adir / filename_of(u), meta))]
+        done = assignment_done(st["state"], st["graded"])
+        label = assignment_label(st["state"], st["graded"])
         info = {
             "course_id": course["id"], "course": course["name"], "cmid": act["cmid"],
-            "name": act["name"], "url": act["url"],
-            "due": parse_kdate(status.get("종료 일시", ""), date.today()) if status.get("종료 일시") else "",
-            "remaining": status.get("마감까지 남은 기한", ""),
-            "submitted": status.get("제출 여부", ""), "graded": status.get("채점 상황", ""),
+            "name": title, "url": act["url"],
+            "due": st["due"],
+            "remaining": st["remaining"] or status.get("마감까지 남은 기한", ""),
+            # 화면 글자(한국어 화면이면 e클래스 문구 그대로) — 완료 판정은 state·graded 로 한 done, 화면 표시는 label
+            "submitted": status.get("제출 여부") or STATE_LABELS.get(st["state"], ""),
+            "graded": status.get("채점 상황") or ("채점됨" if st["graded"] else "채점되지 않음"),
+            "state": st["state"], "done": done, "label": label,
             "status": status, "description": intro.get_text("\n", strip=True) if intro else "",
             "attachments": attached, "fetched_at": datetime.now().isoformat(timespec="seconds"),
         }
         self.assignments.append(info)
         self.stats["assign"] += 1
-        print(f"   * [과제] {act['name']} — 마감 {info['due'] or '?'} / {info['submitted'] or '?'}")
+        print(f"   * [과제] {title} — 마감 {info['due'] or '?'} / {label}")
         if self.dry:
             return
-        lines = [f"# {act['name']}", "", f"- 과목: {course['name']}",
+        lines = [f"# {title}", "", f"- 과목: {course['name']}",
                  f"- 마감: {info['due'] or '?'}  (남은 기한: {info['remaining'] or '?'})",
-                 f"- 제출 여부: {info['submitted'] or '?'} / 채점: {info['graded'] or '?'}",
+                 f"- 제출 여부: {label} / 채점: {info['graded'] or '?'}",
                  f"- 링크: {act['url']}", f"- 확인 시각: {info['fetched_at']}", ""]
         if attached:
             lines += ["## 첨부", *[f"- {Path(p).name}  (`{p}`)" for p in attached], ""]
@@ -788,10 +1040,11 @@ class Sync:
         if soup is None:
             return
         due = quiz_close(soup, date.today())
+        title = act.get("title") or act["name"]
         self.quizzes.append({"course_id": course["id"], "course": course["name"], "cmid": act["cmid"],
-                             "name": act["name"], "url": act["url"], "due": due})
+                             "name": title, "url": act["url"], "due": due})
         self.stats["quiz"] += 1
-        print(f"   * [퀴즈] {act['name']} — 마감 {due or '?'}")
+        print(f"   * [퀴즈] {title} — 마감 {due or '?'}")
 
     # -- 동영상 (출석인정 마감 + 시청 여부) ---------------------------------
     def collect_videos(self, course: dict, acts: list[dict]):
@@ -810,6 +1063,7 @@ class Sync:
         progress = match_vod_progress(vods, rows)
         for a in vods:
             p = progress.get(a["cmid"])
+            title = a.get("title") or a["name"]
             if p:
                 status = "시청 완료" if p["watched"] else f"미시청 · 진도율 {p['progress']:g}%"
                 desc = f"출석인정 요구시간 {p['required']} / 콘텐츠 길이 {p['length']} · 진도율 {p['progress']:g}%"
@@ -820,10 +1074,11 @@ class Sync:
                                                                   else " · 진도 현황을 읽지 못했습니다")
             if a.get("vodStart"):
                 desc += f"\n출석인정 기간 {a['vodStart']} ~ {a['vodEnd']} (마감만 캘린더에 올린다)"
-            self.videos.append({"course_id": course["id"], "course": course["name"], "cmid": a["cmid"], "name": a["name"],
-                                "url": a["url"], "due": a.get("vodEnd", ""), "status": status, "description": desc})
+            self.videos.append({"course_id": course["id"], "course": course["name"], "cmid": a["cmid"], "name": title,
+                                "url": a["url"], "due": a.get("vodEnd", ""), "status": status, "description": desc,
+                                "done": p["watched"] if p else None})
             self.stats["vod"] += 1
-            print(f"   * [동영상] {a['name']} — 출석인정 마감 {a.get('vodEnd') or '?'} / {status or '?'}")
+            print(f"   * [동영상] {title} — 출석인정 마감 {a.get('vodEnd') or '?'} / {status or '?'}")
 
     # -- 캘린더 ---------------------------------------------------------
     def collect_calendar(self) -> list[dict]:
@@ -859,34 +1114,48 @@ def resolve_course(name: str, courses: list[dict]) -> dict | None:
     return short[0] if len(short) == 1 else None
 
 
+def _status_of(a: dict) -> str:
+    """과제의 화면 상태 — label(제출 완료 · 채점 완료 · 임시 저장 (미제출) …), 예전 모양이면 e클래스 글자."""
+    return a.get("label") or a.get("submitted", "") or ""
+
+
+def _done_of(x: dict) -> dict:
+    """{'done': bool} — 모르면 빈 dict (원장이 글자로 짐작한다)."""
+    return {"done": bool(x["done"])} if x.get("done") is not None else {}
+
+
 def merge_deadlines(events: list[dict], assignments: list[dict], quizzes: list[dict], courses: list[dict],
                     videos: list[dict] | None = None) -> list[dict]:
     """캘린더 일정 + 과제 + 퀴즈 + 동영상 → 마감 목록. 같은 활동(cmid)은 한 줄 — 과제 화면의 마감·상태가 캘린더보다 우선하고,
-    동영상은 과목 화면의 출석인정 마감이 캘린더(시청 기간 전체)보다 우선한다."""
+    동영상은 과목 화면의 출석인정 마감이 캘린더(시청 기간 전체)보다 우선한다.
+    status 는 화면에 보일 상태(과제는 label), done 은 끝났는가(과제: 제출·채점 / 동영상: 시청, 모르면 없음) — 원장이 이것을 믿는다."""
     by_url = {a["url"]: a for a in assignments}
+    vids = {v["url"]: v for v in videos or []}
     items = []
     for v in videos or []:
         if v["due"]:
             items.append({"due": v["due"], "start": "", "course": v["course"], "course_id": v["course_id"], "type": "동영상",
                           "name": v["name"], "url": v["url"], "cmid": v["cmid"], "status": v["status"], "source": "vod",
-                          "description": v.get("description", "")})
+                          "description": v.get("description", ""), **_done_of(v)})
     vod_urls = {i["url"] for i in items}
     for e in events:
         if e["url"] in vod_urls:
             continue
-        a = by_url.get(e["url"])
+        a = by_url.get(e["url"]) or {}
+        v = vids.get(e["url"]) or {}            # 출석인정 기간을 못 읽은 동영상 — 캘린더 일정에 시청 여부를 얹는다
         c = resolve_course(e["course"], courses)
-        items.append({"due": (a or {}).get("due") or e["end"], "start": e["start"],
-                      "course": (a or {}).get("course") or (c or {}).get("name") or e["course"],
-                      "course_id": (a or {}).get("course_id") or (c or {}).get("id", ""),
+        items.append({"due": a.get("due") or e["end"], "start": e["start"],
+                      "course": a.get("course") or (c or {}).get("name") or e["course"],
+                      "course_id": a.get("course_id") or (c or {}).get("id", ""),
                       "type": e["type"], "name": e["name"], "url": e["url"], "cmid": e.get("cmid") or cmid_of(e["url"]),
-                      "status": a["submitted"] if a else "", "source": "calendar"})
+                      "status": _status_of(a) or v.get("status", ""), "source": "calendar", **_done_of(a or v)})
     seen = {i["url"] for i in items}
     for a in assignments:
         if a["url"] in seen or not a["due"]:
             continue
         items.append({"due": a["due"], "start": "", "course": a["course"], "course_id": a["course_id"], "type": "과제",
-                      "name": a["name"], "url": a["url"], "cmid": a["cmid"], "status": a["submitted"], "source": "assign"})
+                      "name": a["name"], "url": a["url"], "cmid": a["cmid"], "status": _status_of(a), "source": "assign",
+                      **_done_of(a)})
         seen.add(a["url"])
     for q in quizzes:
         if q["url"] in seen or not q["due"]:
@@ -968,9 +1237,12 @@ def run(dry_run: bool = False, courses_only: list[str] | None = None, only: set[
             s = Sync(c, load_manifest(), dry_run)
 
             courses = find_courses(c)
-            if not courses:
-                print("과목을 찾지 못했습니다. config.COURSE_LIST_URLS 를 확인하세요 (e클래스 화면 구조가 바뀌었을 수 있습니다).")
+            if courses is None:
+                print("과목 목록 화면을 알아보지 못했습니다. config.COURSE_LIST_URLS 를 확인하세요 (e클래스 화면 구조가 바뀌었을 수 있습니다).")
                 return Result(C.EXIT_ERROR, error="과목 목록을 찾지 못했습니다 — 화면 구조 변경 의심")
+            if not courses:
+                # 휴학 · 방학 중 학기 전환처럼 이번 학기 수강 과목이 없는 학생 — 오류로 알리지 않고 빈 목록으로 끝낸다 (G7)
+                print("이번 학기 수강 과목이 없습니다 — 과제·자료 없이 캘린더 일정만 봅니다.")
             if courses_only:
                 courses = [x for x in courses if x["id"] in courses_only]
 
@@ -988,7 +1260,7 @@ def run(dry_run: bool = False, courses_only: list[str] | None = None, only: set[
                     if mod in C.RESOURCE_MODULES and "files" in only:
                         s.collect_files(course, act)
                     elif mod == "ubboard" and "boards" in only:
-                        if any(k in act["name"] for k in C.BOARD_INCLUDE):
+                        if any(k in act["name"].lower() for k in C.BOARD_INCLUDE):
                             try:
                                 s.collect_board(course, act)
                             except Exception as e:
@@ -1005,7 +1277,7 @@ def run(dry_run: bool = False, courses_only: list[str] | None = None, only: set[
                 if "assign" in only:
                     s.collect_videos(course, list(acts.values()))
 
-            events =s.collect_calendar() if "deadlines" in only else []
+            events = s.collect_calendar() if "deadlines" in only else []
             if not courses_only:
                 save_json(C.COURSES_FILE, s.courses_index)
             # 메타데이터 JSON 은 --dry-run 에서도 갱신한다 (파일·글만 안 받는다). 과목을 골라 돌렸으면 전체 목록을 덮어쓰지 않는다.

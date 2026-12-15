@@ -49,10 +49,41 @@ export interface Meeting {
 }
 
 export interface AutoCancel {
-  source: "academic" | "eclass";
+  source: CancelSource; // academic 학사일정 · eclass 공지 · user 내가 지정한 종강일(kind=end 일 때만)
+  kind?: "end"; // 종강 뒤 (2026-11-27, F3-R18) — 마지막 수업 날 다음부터의 회차
   reason: string | null; // 휴업일 이름 · 공지 제목
   url: string | null; // 공지 링크
-  posted?: string;
+  posted?: string | null;
+  lastDay?: string; // 종강 — 마지막 수업 날
+}
+
+/** 종강 (F3-R18) — 학사일정보다 일찍 끝나는 과목. 마지막 수업 날 뒤의 회차는 휴강으로 센다 */
+export interface EarlyEnd {
+  lastDay: string | null; // 걸린 마지막 수업 날
+  source: "eclass" | "user" | null; // e클래스 종강 공지 · 내가 지정
+  status: "applied" | "ignored" | "needsConfirm" | null; // 걸림 · 공지를 적용 안 함 · 너무 일러 확인 필요
+  notice: { reason: string | null; url: string | null; posted: string | null; key: string | null } | null;
+  candidate: { lastDay: string; why?: string } | null; // 걸지 않은 공지의 날 (ignored · needsConfirm)
+  canceledCount: number; // 종강 뒤 정규 회차 수
+}
+
+/** PATCH /courses/{id} {earlyEnd} — 마지막 수업 날 지정 · 지금 걸린 공지의 종강을 쓰지 않음 · null(공지대로) */
+export type EarlyEndPatch = { date: string } | { ignore: true } | null;
+
+/** 기본값 출석을 채운 계기 — 앱을 켤 때 · 켜 둔 채 날이 바뀌어(2026-11-29) · 켜는 순간 · 명령줄 */
+export type DefaultPresentTrigger = "launch" | "daily" | "enable" | "cli";
+export const DEFAULT_PRESENT_TRIGGER: Record<DefaultPresentTrigger, string> = {
+  launch: "앱을 켤 때",
+  daily: "날이 바뀌어",
+  enable: "켜면서",
+  cli: "명령줄",
+};
+
+/** 기본값을 출석으로 (F3-R27) — 켜 두면 앱을 켤 때마다(켜 둔 채라면 날이 바뀔 때 한 번 — 2026-11-29) 그때까지 끝난 수업 중 빈 것을 출석으로 적는다 */
+export interface DefaultPresentState {
+  enabled: boolean;
+  lastRun: { at: string; filled: number; trigger: DefaultPresentTrigger; semester: string } | null;
+  filledCount: number; // 이 학기에 기본값으로 적은 출석 (칩을 누르면 내가 적은 것이 된다)
 }
 
 export interface AttSession {
@@ -74,6 +105,7 @@ export interface AttSession {
   makeupName: string | null;
   attendance: Attendance | null;
   recorded?: Attendance | null; // 휴강으로 바꿔도 남아 있는 기록
+  filledBy?: "default" | null; // 'default' = 앱을 켤 때 기본값으로 적은 출석 (점선 칩)
   memo: string;
   started: boolean;
   ended: boolean;
@@ -85,11 +117,13 @@ export interface AttSummary {
   canceledCount: number;
   makeupCount: number;
   autoCanceledCount: number;
-  autoCanceled: { academic: number; eclass: number };
+  autoCanceled: { academic: number; eclass: number; end: number };
+  endCanceledCount: number; // 종강 뒤 휴강 (공지 · 내가 지정)
   absentCount: number;
   lateCount: number;
   excusedCount: number;
   presentCount: number;
+  defaultPresentCount: number; // 출석 중 기본값으로 적은 것
   lateCounted: number;
   convertedCount: number;
   manualAdjust: { absent: number; late: number };
@@ -115,6 +149,7 @@ export interface NoticeHint {
   url: string | null;
   posted: string;
   date?: string;
+  kind?: "end"; // 종강 공지인데 마지막 수업 날짜를 못 찾음 (없으면 휴강 공지)
   why: string;
 }
 
@@ -148,7 +183,8 @@ export interface AttCourse {
   sessions: AttSession[];
   orphans: { id: string; date: string; attendance: Attendance | null; state: string | null; memo: string | null }[];
   alertLevel: Level | null;
-  noticeHints: NoticeHint[]; // 공지에 휴강이 있지만 걸 회차를 못 찾은 것 — 확인 필요
+  noticeHints: NoticeHint[]; // 공지에 휴강·종강이 있지만 걸 회차를 못 찾은 것 — 확인 필요
+  earlyEnd: EarlyEnd;
 }
 
 export interface SemesterInfo {
@@ -206,6 +242,7 @@ export interface AttendanceOverview {
   periods: PeriodView;
   academicWarning: { threshold: number; scale: number; sourceUrl: string; gpa: { value: number; scale: number } | null; below: boolean | null; message: string | null };
   notices: { available: boolean }; // e클래스 게시판(자동 휴강 원천)을 읽었는지
+  defaultPresent: DefaultPresentState;
   eclassCourses: number | null;
   updatedAt: string | null;
   alerts: AttAlert[];
@@ -262,9 +299,11 @@ export interface ClassProps {
   periodsText: string;
   room: string;
   state: SessionState;
+  baseState: SessionState;
   cancelSource: CancelSource | null;
   autoCancel: AutoCancel | null;
   attendance: Attendance | null;
+  filledBy?: "default" | null;
   sessionKind: "regular" | "makeup";
   origin: "timetable" | "school" | "user";
   makeupName: string | null;
@@ -306,11 +345,14 @@ export function periodTime(pv: PeriodView | null | undefined, weekday: number, p
   return (pv[mod] ?? pv.mwf)[String(period)] ?? pv.mwf[String(period)] ?? null;
 }
 
-/** 요일마다 고를 수 있는 교시 수 — 화·목(75분)은 10교시까지, 나머지 15교시 */
-export function maxPeriod(pv: PeriodView | null | undefined, weekday: number): number {
-  if (!pv) return weekday === 1 || weekday === 3 ? 10 : 15;
+/** 요일마다 고를 수 있는 교시 — 화·목(75분)은 1~10교시, 나머지는 0~15교시 (0교시는 학교 시간표 모듈 문서에 없지만
+ *  학부시간표에 있다 — 음악 실기·약학 실습 등, 2026-11-27 전 학과 점검) */
+export function periodOptions(pv: PeriodView | null | undefined, weekday: number): number[] {
+  if (!pv) return weekday === 1 || weekday === 3 ? Array.from({ length: 10 }, (_, i) => i + 1) : Array.from({ length: 16 }, (_, i) => i);
   const mod = pv.weekdayModule[WEEKDAYS[weekday]] ?? "mwf";
-  return Object.keys(pv[mod]).length;
+  return Object.keys(pv[mod])
+    .map(Number)
+    .sort((a, b) => a - b);
 }
 
 export function sameMeetings(a: Meeting[], b: Meeting[]): boolean {
@@ -335,14 +377,30 @@ export function applyPatch(c: AttCourse, id: string, p: SessionPatch): AttCourse
         : {
             ...s,
             ...(p.state ? { state: p.state, cancelSource: p.state === "canceled" ? (s.cancelSource ?? "user") : null } : {}),
-            ...(p.attendance !== undefined ? { attendance: p.attendance } : p.state === "canceled" ? { attendance: null } : {}),
+            ...(p.attendance !== undefined ? { attendance: p.attendance, filledBy: null } : p.state === "canceled" ? { attendance: null } : {}),
           },
     ),
   };
 }
 
-/** 자동 휴강 근거 한 줄 — '학사일정 · 추석연휴' / 'e클래스 공지 · 오늘 수업 휴강(9/16)' */
+/** 'YYYY-MM-DD' → '12/9' */
+export function md(day: string): string {
+  return `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;
+}
+
+/** 자동 휴강 근거 한 줄 — '학사일정 · 추석연휴' / 'e클래스 공지 · 오늘 수업 휴강(9/16)' / 'e클래스 종강 공지 · 종강 안내' */
 export function autoCancelText(a: AutoCancel | null | undefined): string {
   if (!a) return "";
+  if (a.kind === "end") {
+    if (a.source === "user") return `내가 지정한 종강 · 마지막 수업 ${a.lastDay ? md(a.lastDay) : ""}`;
+    return `e클래스 종강 공지${a.reason ? ` · ${a.reason}` : ""}`;
+  }
   return `${CANCEL_SOURCE_LABEL[a.source]}${a.reason ? ` · ${a.reason}` : ""}`;
+}
+
+/** 근거 줄 앞말 — 지금 휴강이면 '자동 휴강 — ' · '종강 뒤 — ', 되돌렸으면 '…이었지만 수업함으로 바꿈 — ' */
+export function cancelNote(s: { state: SessionState; autoCancel: AutoCancel | null }): string {
+  const end = s.autoCancel?.kind === "end";
+  if (s.state === "canceled") return end ? "종강 뒤 — " : "자동 휴강 — ";
+  return end ? "종강 뒤였지만 수업함으로 바꿈 — " : "자동 휴강이었지만 수업함으로 바꿈 — ";
 }

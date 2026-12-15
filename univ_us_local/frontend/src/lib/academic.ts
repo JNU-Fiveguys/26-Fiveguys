@@ -35,6 +35,7 @@ export interface AcademicSource {
   postedAt: string | null;
   fetchedAt: string;
   removed: boolean; // 원문(표 행·공지)에서 사라짐
+  title?: string | null; // 그 일정이 나온 공지 제목 — 일정 이름만으로 뜻이 안 통할 때 함께 보여 준다 ('제출' · '합격자 발표')
 }
 
 export interface Audience {
@@ -42,7 +43,7 @@ export interface Audience {
   colleges: string[] | null;
   departments: string[] | null;
   enrollment: string[] | null;
-  roles: string[] | null; // faculty · graduate
+  roles: string[] | null; // faculty · graduate · applicant(신청한 사람만의 일정 — appliesToMe 는 null)
   raw: string;
 }
 
@@ -55,6 +56,8 @@ export interface AcademicEvent {
   end: string | null; // 종일이면 exclusive
   allDay: boolean;
   endTime: string | null; // 종일 기간인데 끝 시각만 있는 경우 '16:00' (지어내지 않는다)
+  /** 끝만 있는 일정('~11.28.까지' · '제출 기한: …') — start 가 그 마감 날짜(시각)다. 화면에는 시작을 비우고 '~ 11/28(토)' 로 보인다 */
+  deadlineOnly: boolean;
   type: AcademicType;
   typeLabel: string;
   color: string;
@@ -92,7 +95,7 @@ export interface AcademicOverview {
 
 export interface AcademicPatch {
   status?: "approved" | "hidden" | "restore";
-  start?: string; // 승인할 때 고친 날짜 — YYYY-MM-DD 또는 YYYY-MM-DDTHH:MM
+  start?: string; // 승인할 때 고친 날짜 — YYYY-MM-DD 또는 YYYY-MM-DDTHH:MM. 비우고 end 만 보내면 마감만 있는 일정
   end?: string | null; // 마지막 날(포함) 또는 끝 시각
   memo?: string;
   pinned?: boolean;
@@ -112,12 +115,13 @@ export function lastDay(e: Pick<AcademicEvent, "start" | "end" | "allDay">): Dat
   return end.getHours() === 0 && end.getMinutes() === 0 && end > s ? addDays(end, -1) : end;
 }
 
-/** '8/24(월) ~ 8/28(금)' · '8/5(화) 10:00' · '10/1(목) ~ 10/2(금) 16:00' */
-export function academicPeriod(e: Pick<AcademicEvent, "start" | "end" | "allDay" | "endTime">): string {
+/** '8/24(월) ~ 8/28(금)' · '8/5(화) 10:00' · '10/1(목) ~ 10/2(금) 16:00' · 마감만 있으면 '~ 11/28(토) 17:00' */
+export function academicPeriod(e: Pick<AcademicEvent, "start" | "end" | "allDay" | "endTime"> & { deadlineOnly?: boolean }): string {
   if (!e.start) return "날짜 미확인";
   const s = parseLocal(e.start);
   const last = lastDay(e)!;
   const head = e.allDay ? fmtMD(s) : `${fmtMD(s)} ${fmtTime(s)}`;
+  if (e.deadlineOnly) return `~ ${head}`;
   const endHasTime = !e.allDay && e.end && !(parseLocal(e.end).getHours() === 0 && parseLocal(e.end).getMinutes() === 0);
   const sameDay = last.toDateString() === s.toDateString();
   if (sameDay) {
@@ -133,6 +137,7 @@ export function audienceText(a: Audience): string {
   if (a.raw) return a.raw;
   if (a.roles?.includes("faculty")) return "교원";
   if (a.roles?.includes("graduate")) return "대학원생";
+  if (a.roles?.includes("applicant")) return "신청한 사람만";
   return "전체 학생";
 }
 
@@ -142,10 +147,12 @@ export const semesterLabel = (s: string) => {
   return n ? `${y}학년도 ${n}학기` : s;
 };
 
-/** 확인 필요 카드의 입력 초기값 — 종일이면 날짜, 시각이 있으면 datetime-local, 끝은 마지막 날(포함) */
+/** 확인 필요 카드의 입력 초기값 — 종일이면 날짜, 시각이 있으면 datetime-local, 끝은 마지막 날(포함).
+ *  마감만 있는 일정은 시작을 비우고 끝에 그 날짜를 넣는다 ('~11.28.까지' → 시작 없음 · 종료 11/28). */
 export function toInputs(e: AcademicEvent): { start: string; end: string; withTime: boolean } {
   if (!e.start) return { start: "", end: "", withTime: false };
   const withTime = !e.allDay;
+  if (e.deadlineOnly) return { start: "", end: withTime ? e.start.slice(0, 16) : e.start.slice(0, 10), withTime };
   if (!withTime) {
     const last = lastDay(e)!;
     const pad = (n: number) => String(n).padStart(2, "0");

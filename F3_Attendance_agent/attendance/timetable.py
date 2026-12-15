@@ -6,6 +6,8 @@
       '수10수11수8수9'  → 수 8·9·10·11교시 (원문 순서가 섞여 있어도 정렬한다 — 2026-09-28 실측)
    같은 요일이라도 교시가 이어지지 않으면('월1월3') 따로 떨어진 수업 두 개로 본다.
    강의실 칸은 토큰마다 한 줄이다('공2-100<br>공2-100<br>공2-100') → 토큰 순서대로 짝짓는다.
+      '토0토1'          → 토 0·1교시 (0교시 — 2026-11-27 전 학과 점검에서 55개 분반, config.MODULE_MWF 주석)
+      '****'            → 강의시간 없음(no_time)으로 — 별표만 있는 칸(1개 분반)은 시간이 안 정해진 것
 
 ② 교과목조회 `Suup053C.aspx` (로그인 불필요). ASP.NET 포스트백 — 첫 GET 의 __VIEWSTATE 등을 들고 POST.
    e클래스 과목명 `운영체제[2] (CIS2001)` → 이름 '운영체제' 로 검색 → 결과의 `CIS2001-2` 행을 고른다.
@@ -25,7 +27,7 @@ from typing import Any, Callable, Iterable, Optional
 from . import config as C
 
 # 맥 python.org 설치판은 인증서 묶음이 없어 urllib 이 CERTIFICATE_VERIFY_FAILED 로 실패한다.
-# truststore 가 있으면 검증을 끄지 않고 OS 신뢰 저장소(맥 키체인·Windows 인증서 저장소)를 쓴다 (F1·notice_agent 와 같은 처리).
+# truststore 가 있으면 검증을 끄지 않고 OS 신뢰 저장소(맥 키체인·Windows 인증서 저장소)를 쓴다 (F1 과 같은 처리).
 try:
     import truststore
     truststore.inject_into_ssl()
@@ -34,6 +36,7 @@ except ImportError:
 
 _TOKEN = re.compile(r"([월화수목금토일])\s*(\d{1,2})")
 _JUNK = re.compile(r"[\s,/·]+")
+_BLANK = re.compile(r"^[\s*\-·.]*$")          # '****' · '-' — 시간이 안 정해진 칸
 
 
 class ParseError(ValueError):
@@ -44,7 +47,7 @@ def parse_times(raw: str, rooms: Optional[Iterable[str]] = None) -> list[dict]:
     """강의시간 원문 → [{weekday: 0(월)~6(일), periods: [..], room}] (요일·첫 교시 순).
     읽지 못하는 글자가 섞여 있으면 ParseError — 모르는 형식을 아는 척하지 않는다."""
     text = (raw or "").strip()
-    if not text:
+    if not text or _BLANK.match(text):
         return []
     tokens = [(m.group(1), int(m.group(2))) for m in _TOKEN.finditer(text)]
     if not tokens or _JUNK.sub("", _TOKEN.sub("", text)):
@@ -52,7 +55,7 @@ def parse_times(raw: str, rooms: Optional[Iterable[str]] = None) -> list[dict]:
     room_list = [r.strip() for r in (rooms or [])]
     by_day: dict[int, dict[int, str]] = {}
     for i, (day, period) in enumerate(tokens):
-        if not 1 <= period <= 15:
+        if not 0 <= period <= 15:
             raise ParseError(f"교시가 이상합니다: {day}{period}")
         room = room_list[i] if i < len(room_list) else (room_list[-1] if room_list else "")
         by_day.setdefault(C.WEEKDAYS.index(day), {})[period] = room
@@ -98,9 +101,11 @@ def normalize_meetings(ms: Any) -> list[dict]:
             raise ParseError("교시는 숫자입니다") from e
         if not periods:
             raise ParseError(f"{C.WEEKDAYS[wd]}요일 교시가 비었습니다")
-        limit = max(C.MODULE_TT) if C.WEEKDAY_MODULE[wd] == "tt" else max(C.MODULE_MWF)
-        if periods[0] < 1 or periods[-1] > limit:
-            raise ParseError(f"{C.WEEKDAYS[wd]}요일은 1~{limit}교시입니다")
+        table = C.MODULE_TT if C.WEEKDAY_MODULE[wd] == "tt" else C.MODULE_MWF
+        # 화·목 표에 없는 0교시도 받는다 — 학교 시간표가 그렇게 주면 저장할 수 있어야 한다(시각은 월수금 표, sessions.period_span)
+        low, limit = 0, max(table)
+        if periods[0] < low or periods[-1] > limit:
+            raise ParseError(f"{C.WEEKDAYS[wd]}요일은 {min(table)}~{limit}교시입니다")
         for p in periods:
             if (wd, p) in seen:
                 raise ParseError(f"{C.WEEKDAYS[wd]} {p}교시가 두 번 들어 있습니다")
@@ -252,13 +257,20 @@ class TimetableSearch:
         return rows
 
 
+# 시간표가 교과목명 뒤에 붙이는 수업 형태 꼬리 (2026-11-27 전 학과 점검: '영어 30%' 421개 · '영어 100%' 120개 ·
+# '대학 간 학점교류 원격수업' · '혼합수업(대면+실시간)' · '실시간 화상 수업' · '군 복무 원격수업' …). 검색창은 꼬리를 모른다 —
+# e클래스 이름에는 없지만('소프트웨어공학론[1]' ↔ 시간표 '소프트웨어공학론 영어 30%') 혹시 붙어 오면 떼고 한 번 더 찾는다.
+_NAME_TAIL = re.compile(r"\s+(?:(?:영어|독일어|이태리어|일본어|중국어|프랑스어|스페인어|러시아어)\s*\d+\s*%|대학\s*간\s*(?:공동\s*교육과정|학점\s*교류)"
+                        r"|혼합\s*수업\s*\(|콘텐츠\s*활용\s*수업|실시간\s*화상\s*수업|거점국립대학\s*원격|군\s*복무|원격\s*수업).*$")
+
+
 def search_names(short: str) -> list[str]:
-    """검색에 쓸 이름 후보 — 전체 이름, 없으면 괄호 앞 ('산학협력프로젝트(캡스톤디자인)' → '산학협력프로젝트')."""
+    """검색에 쓸 이름 후보 — 전체 이름, 수업 형태 꼬리를 뗀 이름, 괄호 앞 ('산학협력프로젝트(캡스톤디자인)' → '산학협력프로젝트')."""
     s = html.unescape(short or "").strip()
     out = [s] if s else []
-    base = re.split(r"[\(\[（]", s)[0].strip()
-    if base and base != s:
-        out.append(base)
+    for cand in (_NAME_TAIL.sub("", s).strip(), re.split(r"[\(\[（]", s)[0].strip()):
+        if cand and cand not in out:
+            out.append(cand)
     return out
 
 
@@ -299,14 +311,14 @@ def lookup(courses: list[dict], year: int, term: str, grade: int = 1, *, search:
                         "message": f"시간표에서 {c['code']}-{c['section']} 을 찾지 못했습니다"})
             continue
         raw = {k: row[k] for k in ("times", "rooms", "professor", "campus", "credits", "category")}
-        if not row["times"]:
-            out.append({**base, "raw": raw, "status": "no_time",
-                        "message": "시간표에 강의시간이 없습니다 (원격·집중강의일 수 있음)"})
-            continue
         try:
             ms = parse_times(row["times"], row["rooms"])
         except ParseError as e:
             out.append({**base, "raw": raw, "status": "parse_error", "message": str(e)})
+            continue
+        if not ms:                                     # 빈 칸 · '****'
+            out.append({**base, "raw": raw, "status": "no_time",
+                        "message": "시간표에 강의시간이 없습니다 (원격·집중강의일 수 있음)"})
             continue
         out.append({**base, "raw": raw, "status": "found", "meetings": ms, "message": meetings_text(ms)})
     return out

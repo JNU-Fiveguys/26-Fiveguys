@@ -144,7 +144,18 @@ function studyInput(ev: CalEvent): EventInput {
 function EventContent({ info }: { info: EventDisplayInfo }) {
   const p = info.event.extendedProps as Extended;
   if (p.kind === "class") {
-    const tag = p.state === "canceled" ? (p.cancelSource && p.cancelSource !== "user" ? "휴강·자동" : "휴강") : p.attendance ? ATT_LABEL[p.attendance] : p.sessionKind === "makeup" ? "보강" : "";
+    const tag =
+      p.state === "canceled"
+        ? p.autoCancel?.kind === "end"
+          ? "종강"
+          : p.cancelSource && p.cancelSource !== "user"
+            ? "휴강·자동"
+            : "휴강"
+        : p.attendance
+          ? ATT_LABEL[p.attendance]
+          : p.sessionKind === "makeup"
+            ? "보강"
+            : "";
     return (
       <div
         className="fc-ev"

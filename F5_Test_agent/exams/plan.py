@@ -426,9 +426,10 @@ def _judge(o: dict, exam: dict, parts: dict, left: int, alloc: Optional[dict] = 
         verdict = "no_time"
         # 가능일이 비는 것은 시작일이 이미 시험일 이후라는 뜻이다 — 오늘이 시험일이거나 시험이 지났다.
         when = "시험일이 지났습니다" if exam["date"] < parts["start"].isoformat() else "시험이 오늘입니다"
+        # 예전 문구 '요약과 예상 문제를 보세요'는 F4 요약·문제가 2026-11-28 폐기돼 강의자료 다시 보기로 바꿨다
         warnings.append({"level": "error", "code": "no_time",
                          "message": f"{when} — 계획을 나눌 날이 없습니다. "
-                                    f"남은 시간에는 요약과 예상 문제를 보세요"})
+                                    f"남은 시간에는 강의자료를 다시 훑어보세요"})
     elif not study:
         verdict = "no_time"
         warnings.append({"level": "error", "code": "no_study_days",

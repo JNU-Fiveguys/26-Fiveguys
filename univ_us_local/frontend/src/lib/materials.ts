@@ -1,20 +1,15 @@
 // F4 강의자료 — /api/materials 가 주는 모양 (F4_Textbook_agent/textbook/service.py 의 view·overview 와 1:1).
-// 1차 범위는 **자료를 모아 두고 열어 보는 것까지**다. 요약·문제·질문(RAG)은 analysis.available 이 false 인 동안 예시로 둔다.
+// F4 는 **e클래스 자료를 저절로 모아 보관하고, 앱 안에서 열어 보고 내려받는 것**이 전부다.
+// 요약·예상 문제·질문(RAG)은 2026-11-28 정의에서 폐기했다 — 그 자리(분석 상태·동의·예시 데이터)도 같이 걷어냈다.
 
 import type { Tone } from "@/components/ui/Chip";
+import { fmtDateTime, parseLocal } from "./dates";
 
 export type MaterialKind = "lecture" | "board" | "assignment" | "upload";
-/** pending 대기 · running 분석 중 · done 준비됨 · failed 실패 · ocr_needed 텍스트 없음 · locked 암호 · unsupported 분석 제외 · duplicate 중복 · missing 파일 없음 */
-export type MaterialState =
-  | "pending"
-  | "running"
-  | "done"
-  | "failed"
-  | "ocr_needed"
-  | "locked"
-  | "unsupported"
-  | "duplicate"
-  | "missing";
+/** ok 이상 없음(배지 없음) · missing 파일 없음 · detached e클래스에서 내려감 · locked 암호 · duplicate 중복 */
+export type MaterialState = "ok" | "missing" | "detached" | "locked" | "duplicate";
+/** 시간 정보의 근거 — uploaded e클래스에 올라온 시각 · added 직접 추가한 시각 · collected 올라온 시각을 몰라 받은 시각 */
+export type MaterialTimeBasis = "uploaded" | "added" | "collected";
 
 export interface MaterialItem {
   id: string; // mt:<해시12>
@@ -30,19 +25,20 @@ export interface MaterialItem {
   pages: number | null;
   size: number;
   sizeMB: number;
-  week: number | null;
-  weekGuess: boolean; // 이름에서 추정한 주차다 — 화면에 '추정'을 밝힌다
+  uploadedAt: string | null; // e클래스에 올라온 시각 — 파일 Last-Modified, 없으면 게시글 작성일
+  uploadedFrom: "file" | "post" | null;
+  timeAt: string | null; // 시간순의 기준이자 화면에 보이는 시각 (uploadedAt → 직접 추가면 addedAt → 받은 시각)
+  timeBasis: MaterialTimeBasis;
   stored: "link" | "copy" | "upload" | "eclass" | ""; // F4 보관함에 어떻게 들여왔나 (eclass = 못 들여와 F6 자리를 가리킴)
   detached: boolean; // e클래스 목록에서는 내려갔지만 보관본이 남아 있다 — 이때만 지울 수 있다
   state: MaterialState;
-  stateLabel: string;
+  stateLabel: string; // ok 면 빈 문자열
   note: string;
   textState: "text" | "none" | "unknown";
   dupOf: string | null;
   missing: boolean;
-  indexable: boolean;
   viewable: boolean; // 앱 안에서 바로 열리는 형식인가 (아니면 내려받기만)
-  canDelete: boolean; // 직접 추가한 파일만 true (e클래스 수집분은 원본이 그쪽)
+  canDelete: boolean; // 직접 추가분과 '내려간 보관본'만 true (e클래스에 아직 있는 자료는 원본이 그쪽)
   eclassUrl: string;
   fileUrl: string;
   downloadUrl: string;
@@ -69,10 +65,9 @@ export interface MaterialCourse {
   byKind: Record<MaterialKind, number>;
   states: Partial<Record<MaterialState, number>>;
   uploads: number;
-  ready: number;
-  waiting: number;
-  attention: number; // 확인 필요 — 암호·실패·파일 없음 (텍스트 없는 PDF 는 안내만, 세지 않는다)
+  attention: number; // 확인 필요 — 파일 없음·암호 (중복·내려감은 안내만, 세지 않는다)
   lastCollectedAt: string | null;
+  lastUploadedAt: string | null; // 이 과목에 가장 최근 올라온 자료의 시각
 }
 
 export interface MaterialTotals {
@@ -112,12 +107,11 @@ export interface MaterialsOverview {
     libraryDir: string; // 자료가 실제로 보관되는 곳 (F4_Textbook_agent/data/materials)
     uploadDir: string;
   };
-  limits: { maxFileMB: number; allowedExt: string[]; indexableExt: string[] };
+  limits: { maxFileMB: number; allowedExt: string[] };
   totals: MaterialTotals;
   courses: MaterialCourse[];
-  materials: MaterialItem[];
+  materials: MaterialItem[]; // 서버는 시간순(올라온 순서)으로 준다
   filter: { course: string | null; kind: MaterialKind | null; q: string };
-  analysis: { available: boolean; note: string };
 }
 
 /** /api/status 의 materials 칸 (기능 타일) */
@@ -134,16 +128,12 @@ export interface MaterialsStatus {
   eclassAvailable?: boolean;
 }
 
-/** 상태 색 — 색만으로 구분하지 않는다(라벨은 서버가 stateLabel 로 준다) */
+/** 상태 색 — 색만으로 구분하지 않는다(라벨은 서버가 stateLabel 로 준다). ok 는 배지를 그리지 않는다 */
 export const STATE_TONE: Record<MaterialState, Tone> = {
-  done: "ok",
-  running: "info",
-  pending: "neutral",
-  failed: "danger",
+  ok: "neutral",
   missing: "danger",
-  ocr_needed: "neutral", // 조치할 것이 없다 — 경고색을 쓰지 않는다
   locked: "warn",
-  unsupported: "neutral",
+  detached: "neutral",
   duplicate: "neutral",
 };
 
@@ -168,6 +158,51 @@ export const sizeText = (m: { sizeMB: number; size: number }) =>
 export const pagesText = (m: { pages: number | null; ext: string }) =>
   m.pages ? `${m.pages}${m.ext === ".pptx" || m.ext === ".ppt" ? "장" : "쪽"}` : "—";
 
-/** 원문 뷰어 주소 — 브라우저 PDF 뷰어는 #page=12 로 그 쪽을 연다 (F4-S04·S05) */
-export const fileSrc = (m: Pick<MaterialItem, "fileUrl">, page?: number | null) =>
-  `${m.fileUrl}${page && page > 1 ? `#page=${page}` : ""}`;
+/* ---------------------------------------------------------------- 보기: 시간순 · 이름순 (F4-R51, 2026-11-28) */
+
+/** time = 올라온 순서(먼저 올라온 것이 위, 기본) · name = 이름순 */
+export type MaterialSort = "time" | "name";
+export const MATERIAL_SORTS = ["time", "name"] as const satisfies readonly MaterialSort[];
+
+// 이름 안의 숫자는 숫자로 비교한다 — '2강' < '10강', 'Week 2_2' < 'Week10'
+const collator = new Intl.Collator("ko", { numeric: true, sensitivity: "base" });
+const stem = (title: string) => title.replace(/\.[^.\s]{1,8}$/, "");
+
+/** 이름순 — 확장자를 뺀 이름을 먼저 비교한다. 그래야 '8강 서브모듈.pdf' 가 '8강 서브모듈_업데이트.pdf' 보다 앞이다
+ *  (확장자까지 비교하면 '_' 가 '.' 보다 앞이라 업데이트본이 먼저 온다). 서버 tie-break(service.natural_key)와 같은 규칙. */
+export const compareNames = (a: string, b: string) => collator.compare(stem(a), stem(b)) || collator.compare(a, b);
+
+/** 시간순 — timeAt 오름차순, 시각이 같으면(한 글에 여러 파일) 이름순, 시각을 모르면 맨 아래 */
+function byTime(a: MaterialItem, b: MaterialItem): number {
+  if (a.timeAt !== b.timeAt) {
+    if (!a.timeAt) return 1;
+    if (!b.timeAt) return -1;
+    return a.timeAt < b.timeAt ? -1 : 1;
+  }
+  return compareNames(a.title, b.title);
+}
+
+export function sortMaterials(list: MaterialItem[], sort: MaterialSort): MaterialItem[] {
+  return [...list].sort(sort === "name" ? (a, b) => compareNames(a.title, b.title) || byTime(a, b) : byTime);
+}
+
+/* ---------------------------------------------------------------- 시간 정보 (예전 '주차(추정)' 자리) */
+
+const TIME_WORD: Record<MaterialTimeBasis, string> = { uploaded: "", added: "추가", collected: "받음" };
+
+/** 자료 줄의 시각 — '9월 3일 (수) 13:21'. 올해가 아니면 연도를 붙이고, e클래스 시각이 아니면 '추가'·'받음'을 붙인다 */
+export function timeText(m: Pick<MaterialItem, "timeAt" | "timeBasis">, now = new Date()): string {
+  if (!m.timeAt) return "시각 모름";
+  const d = parseLocal(m.timeAt);
+  if (isNaN(d.getTime())) return m.timeAt;
+  const base = `${d.getFullYear() !== now.getFullYear() ? `${d.getFullYear()}년 ` : ""}${fmtDateTime(d)}`;
+  const word = TIME_WORD[m.timeBasis];
+  return word ? `${base} ${word}` : base;
+}
+
+/** 시각에 마우스를 올렸을 때 — 그 시각이 무엇인지 */
+export function timeTitle(m: Pick<MaterialItem, "timeBasis" | "uploadedFrom">): string {
+  if (m.timeBasis === "added") return "직접 추가한 시각";
+  if (m.timeBasis === "collected") return "e클래스에 올라온 시각을 몰라 받은 시각을 적었습니다";
+  return m.uploadedFrom === "post" ? "e클래스에 올라온 시각 (게시글 작성 시각)" : "e클래스에 올라온 시각";
+}

@@ -1,17 +1,17 @@
 """대시보드(univ_us_local)에 붙이는 F4 API — FastAPI APIRouter. (Frontend-Route 9-8)
 
-    GET    /api/materials?course=&kind=&q=      과목 요약 + 자료 목록 (F4-S01·S02)
+    GET    /api/materials?course=&kind=&q=      과목 요약 + 자료 목록 (F4-S01·S02) — 자료는 시간순(올라온 순서)
     GET    /api/materials/status                가벼운 상태 — 마지막 스캔·건수 (화면 폴링용)
     POST   /api/materials/scan                  수집 폴더를 다시 훑는다 (쪽수·해시 다시 읽기: ?force=1)
     POST   /api/materials?course=&name=         직접 추가 — **본문이 파일 그대로** (F4-R02)
     GET    /api/materials/{id}                  자료 하나 (같은 활동의 다른 파일·중복 여부 포함)
-    DELETE /api/materials/{id}                  직접 추가한 파일만 삭제 (F4-R08)
-    GET    /api/materials/{id}/file?download=1  원문 열기 / 내려받기 (F4-S05)
+    DELETE /api/materials/{id}                  직접 추가분과 'e클래스에서 내려간' 보관본만 삭제 (F4-R08)
+    GET    /api/materials/{id}/file?download=1  원문 열기 / 내려받기 (F4-R52 · S05)
 
 업로드가 multipart 가 아닌 이유: 사이드카에 python-multipart 를 더 묶지 않으려고 **본문에 파일을 그대로**
 받는다(`fetch(url, {method:'POST', body: file})`). 파일 이름·과목은 쿼리로 온다. 설치할 것이 없다는 규칙이 먼저다.
 
-요약·예상 문제·질문(F4-R10~R34)은 아직 없다. 자리를 비워 두었을 뿐이므로 `analysis.available = false` 로 알린다.
+요약·예상 문제·질문(RAG)은 만들지 않는다 — 2026-11-28 F4 정의에서 폐기(예전 F4-R03·R10~R34). 이 API 가 전부다.
 의존성: fastapi + 표준 라이브러리. 과목 목록은 get_courses() (e클래스 courses.json 을 백엔드가 읽은 모양).
 """
 from __future__ import annotations
@@ -20,6 +20,7 @@ from typing import Any, Callable, Optional
 
 from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
+from starlette.concurrency import run_in_threadpool
 
 from . import config as C
 from . import catalog, service, store
@@ -96,8 +97,16 @@ def build_router(get_courses: Optional[CoursesGetter] = None) -> APIRouter:
         declared = request.headers.get("content-length")
         if declared and declared.isdigit() and int(declared) > limit:
             raise HTTPException(413, f"{C.MAX_FILE_MB}MB 가 넘는 파일은 받지 않습니다")
-        with store.connect() as con:
-            dest = _errors(lambda: service.upload_target(con, course, name, get_courses))
+        # 본문 읽기만 await 하고 파일·sqlite·스캔은 스레드풀로 — 큰 PDF 를 받는 동안 서버 전체가 멈추지 않게
+        def target():
+            with store.connect() as con:
+                return _errors(lambda: service.upload_target(con, course, name, get_courses))
+
+        def finish():
+            with store.connect() as con:
+                return _errors(lambda: service.finish_upload(con, dest, get_courses))
+
+        dest = await run_in_threadpool(target)
         tmp = dest.with_name(dest.name + ".part")
         written = 0
         try:
@@ -106,7 +115,7 @@ def build_router(get_courses: Optional[CoursesGetter] = None) -> APIRouter:
                     written += len(chunk)
                     if written > limit:
                         raise HTTPException(413, f"{C.MAX_FILE_MB}MB 가 넘는 파일은 받지 않습니다")
-                    f.write(chunk)
+                    await run_in_threadpool(f.write, chunk)
             if written == 0:
                 raise HTTPException(422, "빈 파일입니다")
             tmp.replace(dest)
@@ -116,8 +125,7 @@ def build_router(get_courses: Optional[CoursesGetter] = None) -> APIRouter:
         except OSError as e:
             tmp.unlink(missing_ok=True)
             raise HTTPException(500, f"파일을 저장하지 못했습니다: {e}")
-        with store.connect() as con:
-            material = _errors(lambda: service.finish_upload(con, dest, get_courses))
+        material = await run_in_threadpool(finish)
         return {"material": material, "updatedAt": material["addedAt"]}
 
     @r.get("/api/materials/{material_id}")
@@ -133,9 +141,9 @@ def build_router(get_courses: Optional[CoursesGetter] = None) -> APIRouter:
 
     @r.get("/api/materials/{material_id}/file")
     def get_file(material_id: str, download: bool = False, page: Optional[int] = None) -> FileResponse:
-        """원문 열기 (F4-S05) — 브라우저에 바로 그리거나(inline) 내려받는다(download=1).
+        """원문 열기 (F4-R52 · S05) — 브라우저에 바로 그리거나(inline) 내려받는다(download=1).
 
-        `page` 는 화면이 `#page=12` 로 붙여 쓰는 값이라 서버는 쓰지 않는다 — 주소를 그대로 공유해도 같은 쪽이 열리게."""
+        `page` 는 받기만 하고 쓰지 않는다 — 예전 근거 칩(`#page=12`)이 쓰던 자리라 옛 주소가 깨지지 않게 남겼다."""
         with store.connect() as con:
             path, filename, mime = _errors(lambda: service.file_target(con, material_id))
         return FileResponse(path, media_type=mime, filename=filename,

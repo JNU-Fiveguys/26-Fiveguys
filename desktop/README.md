@@ -26,10 +26,18 @@ UnivUs (Tauri, Rust)                         univus-backend (PyInstaller onedir,
 
 - **데이터**: 설치 폴더(`%LOCALAPPDATA%\UnivUs`)가 아니라 `%LOCALAPPDATA%\kr.univus.desktop\data` / `~/Library/Application Support/kr.univus.desktop/data` 에 기능 폴더와 같은 모양으로
   (`<폴더>/F6_Eclass_agent/data` …, C0 `osenv.appdata`). **이 폴더가 원본이다** — 저장소의 `data/`·`state/` 는 쓰지 않는다. 서버 로그 `logs/backend.log`, Chromium `pw-browsers/`.
-- **Chromium**: 첫 실행 때 백그라운드로 받는다(약 150MB, `logs/browsers.log`). 받는 동안 로그인·가져오기는 "내려받는 중"이라고 답한다.
+- **Chromium**: 없거나 **앱에 든 Playwright 와 판이 다르면**(첫 실행 · 앱을 올린 뒤) 백그라운드로 받는다(`logs/browsers.log`). 받는 동안 로그인·가져오기는 "내려받는 중"이라고 답한다.
+  폴더가 있는지만 보지 않는다 — Playwright 는 판마다 정해진 Chromium 만 띄워서(`chromium-1255` 처럼 폴더 이름 끝이 판 번호) 예전 판 폴더가 남아 있어도 쓸 수 없다. 받기에 성공하면 그때의 판 목록 해시를 `pw-browsers/.univus-browsers` 에 적고, 실행할 때마다 지금 것과 견준다(`desktop.py` `_ensure_browsers`, 2026-11-30). 옛 판 폴더는 Playwright 가 지운다.
+- **대화 모델**(F9): 대화 화면에서 `모델 내려받기`를 눌렀을 때만 받는다 — 모델 약 2.7GB + `llama-server` 약 25MB 를 `F9_Chat_agent/data/llm/` 에, 크기·sha256 을 확인하고.
+  대화를 처음 보낼 때 사이드카가 `llama-server` 를 127.0.0.1 의 빈 포트에 띄우고(띄울 때마다 새 키), 앱이 끝나면 같이 끈다. 자세한 것은 [F9_Chat_agent/README.md](../F9_Chat_agent/README.md).
 - **보안**: 서버는 127.0.0.1 의 빈 포트에만 열리고, 앱 창이 가진 세션 쿠키가 없으면 모든 요청에 403 —
   같은 PC 의 다른 프로그램·브라우저 탭이 성적·일정·로그인 세션을 다루는 API 를 부를 수 없다. 대시보드에는 Tauri API 를 열지 않는다.
 - **창 닫기 = 트레이로 숨기기** (예약 수집·마감 알림은 계속). 완전히 끝내려면 트레이 → 종료. 두 번 실행하면 떠 있는 창을 앞으로.
+- **사이드카가 뜻밖에 끝나면** 창이 시작 화면("다시 시작하는 중")으로 돌아가 사이드카를 다시 띄우고, 준비되면 보던 화면으로 돌아간다
+  (`/desktop/launch?…&next=<경로>` — 이 서버 안 경로만). 새 사이드카가 앞 서버의 종료 코드를 `logs/backend.log` 에 적는다
+  (`다시 시작 — 앞 서버가 종료 코드 0x… 로 끝나서 앱이 다시 띄움`). 10분 안에 세 번 넘게 끝나면 그만두고 시작 화면에 오류를 띄운다.
+  로그 줄에는 시각이 붙고, 서버가 스스로 끝날 때는 `서버 끝 — <이유>` 가, Windows 콘솔 제어 이벤트(CTRL_CLOSE·LOGOFF·SHUTDOWN)를 받으면 그 이름이 남는다.
+  `서버 끝` 줄 없이 `다시 시작` 이 나오면 밖에서 끝낸 것(강제 종료·충돌)이다 (2026-11-11 — 사이드카만 조용히 사라져 창이 '연결 거부'로 남았던 일).
 - **바깥 링크**(e클래스·학교 공지)는 기본 브라우저로, 강의자료 원문 등 로컬 주소는 앱 창으로.
 - **학교 로그인**: 수집 원천 → e클래스 → `로그인 창 열기`(휴대폰 2차 인증 한 번) · `자동 로그인 정보 저장`(아이디·비밀번호를 DPAPI/키체인에 — 완전 무인).
 - **예약 실행**: 대시보드 `켜기` 가 Windows 작업 스케줄러 / 맥 launchd 에 **앱 실행 파일**을 등록한다(`--run-module eclass tick` · `bachelor tick`).

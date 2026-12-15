@@ -20,14 +20,15 @@ C2_Profile_agent/
 │   ├── schema.py           항목 정의 — 검사 · 쓰는 기능(F1·F2·F11) · 민감정보 이유
 │   ├── store.py            SQLite data/profile.db — 항목마다 '자동/내가 입력' 을 남긴다
 │   ├── service.py          읽기·쓰기 규칙, 가져오기 반영, 다른 기능용 모양(matching_view), 옛 데이터 옮기기
-│   ├── master.py           학과 마스터 읽기·찾기·갱신(옛 코드 보존)
+│   ├── master.py           학과 마스터 읽기·찾기·갱신(옛 코드 보존) · 줄마다 상태(지금 모집/최근 모집/예전)
 │   ├── master_crawl.py     교육과정검색 수집 (표준 라이브러리)
+│   ├── master_audit.py     줄마다 '언제까지 신입생을 받은 곳인가' 실측 → master/status.json (개발자용 도구)
 │   ├── hakstd.py           학사정보시스템 가져오기 (자식 프로세스 — osenv.module_cmd)
 │   ├── jobs.py             대시보드 버튼 뒤의 백그라운드 작업 (목록 갱신 · 가져오기)
-│   ├── notice_bridge.py    F11(notice_agent/data/profile.json)로 넘기기
 │   ├── api.py              FastAPI 라우터
 │   └── __main__.py         명령줄
 ├── master/departments.json 학과 목록 스냅숏 (저장소에 포함 — 처음 실행에도 네트워크 없이 뜬다)
+├── master/status.json      학과 목록 점검 결과 — 줄마다 마지막으로 신입생을 받은 학년도 (master_audit.py 가 만든다)
 ├── tests/                  pytest
 └── data/  state/           (gitignore, 개발 기본값) 내 프로필 DB · 갱신한 학과 목록 · 가져오기 로그 — 앱은 앱 데이터 폴더에
 ```
@@ -44,8 +45,15 @@ python desktop/cli.py student set-dept 30001265 30001267     # 소속 (학과 �
 python desktop/cli.py student set admissionYear=2024 track=single grade=3
 python desktop/cli.py student import                         # 학사정보시스템에서 가져오기
 python desktop/cli.py student master-sync                    # 교육과정검색에서 학과 목록 다시 받기 (1분 남짓)
-python desktop/cli.py student export-notice                  # F11 notice_agent 로 넘기기
 python desktop/cli.py student clear                          # 전부 지우기
+```
+
+개발자용 — 학과 목록 점검(아래 '줄 상태'). 저장소의 스냅숏과 `master/status.json` 을 다시 만든다. 이 폴더에서:
+
+```bash
+python -m student master-sync --snapshot      # 저장소 스냅숏(master/departments.json)을 새 목록으로 — 사라진 코드는 retired, 새 코드는 since
+python -m student master-audit                # 교육과정검색 실측 → 판정 (처음엔 한 시간 남짓 — 받은 것은 state/master-audit.json 에 쌓아 두고 건너뛴다)
+python -m student master-audit --reclassify   # 학교에 접속하지 않고, 결과 파일에 적힌 실측 원본으로 판정만 다시 (규칙·별표1 을 고친 뒤)
 ```
 
 테스트: 이 폴더에서 `python -m pytest tests -q` (개발 venv — `desktop/sidecar/.venv`)
@@ -60,7 +68,7 @@ python desktop/cli.py student clear                          # 전부 지우기
 | GET | `/api/profile/schema` | 항목 이름 · 쓰는 기능 · 민감정보 이유 · 선택지 |
 | POST | `/api/profile/legacy` | 브라우저에만 있던 옛 프로필 옮기기 (프로필이 비어 있을 때만) |
 | POST / GET | `/api/profile/import` | 학사정보시스템 가져오기 시작(`{interactive}`) / 진행 상태. 로그인 기록이 없으면 **409 `{needLogin}`** |
-| GET | `/api/master/departments` | 학과 선택기 목록 (625곳) |
+| GET | `/api/master/departments` | 학과 선택기 목록 — 628줄 전부 + 줄마다 `status`·`until`·`why`·`upcoming`. `count` = 고를 수 있는 줄(302), `hidden` = 숨기는 예전 줄(326) |
 | POST | `/api/master/departments/sync` · GET `/api/master/status` | 교육과정검색 재수집 · 진행 상태 |
 
 ## 규칙
@@ -77,11 +85,35 @@ python desktop/cli.py student clear                          # 전부 지우기
 
 - 원천: 교육과정검색 `CurriCulumnSM.aspx?aYear=<연도>&aLanguage=1&aColl=<단과대>` — **GET 만으로 학과 select 가 채워진다**(2026-09-28 실측).
   학과·전공 계층은 이름으로 드러난다(`인공지능학부` / `인공지능학부 인공지능전공`).
-- 범위: **학부 단과대만**(코드 3000…, 대학원 2000… 제외, C2-Q4 1차 답). 2026학년도 기준 29개 단과대 · 283개 학과 → 선택기 625줄.
+- 범위: **학부 단과대만**(코드 3000…, 대학원 2000… 제외, C2-Q4 1차 답). 2026-11-27 스냅숏 기준 30개 단과대 · 286개 학과 → 628줄(그중 선택기가 기본으로 보이는 줄은 302 — 아래 '줄 상태').
   교육과정 DB 에 섞인 비학과 조직(○○사업단·연구센터·부속공장)은 선택기에서 뺀다.
 - 한 줄 = 고를 수 있는 한 곳: 학부는 '(전공 배정 전)' 한 줄 + 전공마다 한 줄, 전공 하나뿐인 융합전공은 한 줄.
-- 갱신하면 사라진 학과·전공도 지우지 않고 `retired` 로 남긴다 — 옛 코드로 저장된 프로필이 깨지지 않게.
+- 갱신하면 사라진 학과·전공도 지우지 않고 `retired` 로 남긴다 — 옛 코드로 저장된 프로필이 깨지지 않게. 새로 보인 학과·전공에는 `since`(처음 본 날)를 적는다.
 - 요청 간격 1.5초, 동시성 1.
+
+### 줄 상태 — 고를 만한 줄만 보인다 (C2-R12, 2026-11-27)
+
+교육과정검색의 학과 목록은 **지금까지 있었던 코드 전부**다(학년도를 바꿔도 같다) — 없어진 학과, 이름은 같고 코드만 다른 옛 조직, 의학과 아래 교실, 도서관이 섞여 있다.
+그래서 줄마다 **마지막으로 신입생을 받은 학년도**를 실측해 `master/status.json` 에 두고(`master_audit.py`), 읽을 때 상태를 붙인다(`master.tier`).
+
+| `status` | 뜻 | 선택기 |
+|---|---|---|
+| `current` | 지금 신입생을 받는 곳 (올해 별표1·교육과정에 있다 · 새로 생긴 곳은 `upcoming`) | 먼저 보인다 |
+| `past` | 신입생은 더 받지 않지만 프로필에서 고를 수 있는 입학년도(올해부터 10개) 안에 받았던 곳 — `until` = 마지막 학년도 | `(2022학년도 입학생까지)` 를 붙여 뒤에 보인다 |
+| `old` | 그 밖 — `why`: `closed` 오래전에 끝남 · `dup` 같은 이름의 지금 코드가 따로 있다 · `org` 학생 소속이 아닌 조직 · `none` 모집 기록 없음 · `gone` 목록에서 사라짐 | 숨긴다(`retired`). `예전 학과도 보기`에서만 |
+
+- 근거 둘: 「교학규정」[별표 1] 의 입학년도 표(F2 의 `credits/jnu-credits.json` — 이름만 있다) + 교육과정검색의 코드 × 학년도 교과목 유무. 같은 이름의 줄은 교과목이 나오는 코드가 지금 것이다
+  (둘 다 있었으면 가장 늦게까지 있던 코드 — 표의 그 뒤 해도 그 코드 것이다. 목록에서 사라진 줄은 자리를 다투지 않는다).
+- **숨기는 것은 근거가 있을 때만**: 새로 생긴 줄(번호가 '작년 표에도 있고 작년 교과목도 있던 코드'보다 뒤 · 목록에 처음 올라온 해가 표의 마지막 해나 그 전해)은 `(신설)` 로 보인다.
+- **모르는 것은 '없음'으로 굳히지 않는다**: 요청이 실패한 해가 있는 코드는 '확인하지 못함'이고, 그런 코드가 남으면 `master-audit` 은 `master/status.json` 을 바꾸지 않고 끝난다(다시 돌리면 못 받은 것만 묻는다).
+  올해·다음 학년도의 '교과목 없음'은 받은 지 30일이 지나면 다시 묻는다. 결과 파일의 실측 원본에 없는 코드가 목록에 생겼으면 `--reclassify` 로는 안 되고 실측을 돌려야 한다.
+- **숨긴 줄도 코드로는 계속 찾는다**(`find`·`by_code`) — 이미 예전 코드로 저장된 프로필은 그대로 읽히고 다시 저장할 수 있다(C2-R10).
+- `find_by_names`(학사정보시스템의 주전공 이름 → 줄)는 같은 이름이 여럿이면 지금 것 → 재학생용 → 새로 생긴 것 → 예전 것 순으로 본다(목록에서 사라진 줄은 보지 않는다).
+- 점검 뒤에 '학과 목록 갱신'으로 새로 생긴 코드는 근거가 없으니 숨기지 않는다. `status.json` 이 없거나 깨졌으면(모양·값의 형이 다르다) 조직 이름만 빼고 모두 보인다.
+- 2026-11-27 실측(요청 2,936건 · 실패 0), 2026-11-28 판정만 다시: 지금 모집 232(새로 생긴 줄 17 포함) · 재학생용 70 · 예전 326(오래전에 끝남 57 · 같은 이름의 옛 코드 9 · 조직 59 · 모집 기록 없음 200 · 목록에서 사라짐 1).
+  2017~2026학년도 별표1 의 모든 줄을 기본 목록에서 고를 수 있다(100% — 학부 이름까지 같은 자리로 엄격히 재면 1,716곳 중 1,706곳, 나머지 10곳은 별표1 을 읽다 이름이 깨진 5줄 × 2년으로 실제 줄을 확인). 자세한 것은 요구사항정의서 C2 10절 '2026-11-27 점검'.
+- 다시 만들 때: 별표1 이 개정되거나 학과 목록을 다시 받은 뒤 `python -m student master-audit`. `tests/test_master_data.py` 가 결과 파일이 학과 목록·별표1·규칙과 맞는지,
+  최근 10개 입학년도 별표1 의 모든 줄을 기본 목록에서 고를 수 있는지(F2 의 방법 · 엄격한 자리 맞추기 둘 다), '지금 모집'으로 같은 자리에 두 줄이 남지 않았는지 본다.
 
 ## 학사정보시스템 가져오기 (C2-R04)
 

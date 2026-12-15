@@ -90,7 +90,9 @@ LIST = """<ul class="tabs">
 <li><a href="#" onclick="jf_searchArtcl('bbsOpenWrdSeq', '235'); return false;">일반</a></li>
 <li><a href="#" onclick="jf_searchArtcl('bbsOpenWrdSeq', '236'); return false;"> 학사 </a></li>
 <li><a href="#" onclick="jf_searchArtcl('bbsOpenWrdSeq', '237'); return false;">대학원 학사</a></li>
-</ul><table class="board-table"></table>"""
+</ul><table class="board-table"><tr><td class="td-date">2026.11.20</td></tr></table>"""
+LIST_HAKSA = '<table class="board-table"><tr><td class="td-date">2026.11.10</td></tr></table>'      # 말머리 '학사' 로 거른 목록
+TODAY = date(2026, 11, 25)
 
 
 def test_menu_scoring():
@@ -132,11 +134,12 @@ def test_discover():
         "https://aisw.jnu.ac.kr": ("https://aisw.jnu.ac.kr/aisw/index.do", HOME),
         "https://aisw.jnu.ac.kr/aisw/3331/subview.do": ("https://aisw.jnu.ac.kr/aisw/3331/subview.do", MENU),
         "https://aisw.jnu.ac.kr/bbs/aisw/64/artclList.do": ("https://aisw.jnu.ac.kr/bbs/aisw/64/artclList.do", LIST),
+        "https://aisw.jnu.ac.kr/bbs/aisw/64/artclList.do?bbsOpenWrdSeq=236": ("-", LIST_HAKSA),
     })
-    d = kd.discover("https://aisw.jnu.ac.kr", http)
-    assert (d["site"], d["board"], d["boardLabel"], d["category"], d["categoryParam"]) == \
-        ("aisw", "64", "학사공지", "236", "bbsOpenWrdSeq")
-    assert len(http.calls) == 3
+    d = kd.discover("https://aisw.jnu.ac.kr", http, TODAY)
+    assert (d["kind"], d["site"], d["board"], d["boardLabel"], d["category"], d["categoryParam"]) == \
+        ("k2web", "aisw", "64", "학사공지", "236", "bbsOpenWrdSeq")
+    assert len(http.calls) == 4                      # 첫 화면 · 메뉴 화면 · 게시판 목록 · 말머리 목록(살아 있는지)
 
 
 def test_discover_falls_back_to_more_link():
@@ -144,10 +147,49 @@ def test_discover_falls_back_to_more_link():
         "https://x.jnu.ac.kr": ("https://x.jnu.ac.kr/x/index.do", '<a href="/bbs/x/5/artclList.do">더보기</a>'),
         "https://x.jnu.ac.kr/bbs/x/5/artclList.do": ("https://x.jnu.ac.kr/bbs/x/5/artclList.do", "<table></table>"),
     })
-    d = kd.discover("https://x.jnu.ac.kr", http)
+    d = kd.discover("https://x.jnu.ac.kr", http, TODAY)
     assert (d["board"], d["boardLabel"], d["category"]) == ("5", "첫 화면 공지", None)
     with pytest.raises(FormatChanged):
         kd.discover("https://y.jnu.ac.kr", FakeHttp({"https://y.jnu.ac.kr": ("https://y.jnu.ac.kr/", "<p>빈 화면</p>")}))
+
+
+# 2026-11-25 실측: 같은 '공지사항' 이라도 윗메뉴가 대학원·실험실이면 학부 공지가 아니다 (전자공학과·기계설계공학과 등 20여 곳)
+NESTED = """<nav><ul>
+<li><a href="/ee/100/subview.do">대학원</a><ul><li><a href="/ee/12430/subview.do">공지사항</a></li></ul></li>
+<li><a href="/ee/200/subview.do">실험실</a><ul><li><a href="/ee/201/subview.do">제어실험실</a><ul>
+    <li><a href="/ee/3125/subview.do">공지사항</a></li></ul></li></ul></li>
+<li><a href="/ee/250/subview.do">학생활동</a><ul><li><a href="/ee/14430/subview.do">공지사항</a></li></ul></li>
+<li><a href="/ee/300/subview.do">커뮤니티</a><ul><li><a href="/ee/12439/subview.do">공지사항</a></li>
+    <li><a href="/ee/12440/subview.do">학부 공지</a></li></ul></li>
+</ul></nav>"""
+
+
+def _list(day: str, tabs: str = "") -> str:
+    return f'{tabs}<table class="board-table"><tr><td class="td-date">{day}</td></tr></table>'
+
+
+def test_menu_path_excludes_graduate_and_lab_boards():
+    got = [(s, t, u.rsplit("/", 2)[-2]) for s, _i, t, u in kd.menu_candidates(NESTED, "https://ee.jnu.ac.kr/ee/index.do")]
+    assert got == [(20, "학부 공지", "12440"), (10, "공지사항", "12439")]
+
+
+def test_discover_skips_stale_board_and_stale_category():
+    tabs = """<a onclick="jf_searchArtcl('bbsOpenWrdSeq', '9'); return false;">학사</a>"""
+    base = "https://ee.jnu.ac.kr"
+    http = FakeHttp({
+        base: (f"{base}/ee/index.do", NESTED),
+        f"{base}/ee/12440/subview.do": ("-", '<a href="/bbs/ee/70/1/artclView.do">글</a>'),
+        f"{base}/bbs/ee/70/artclList.do": ("-", _list("2024.03.20")),                 # '학부 공지' — 2년째 글이 없다
+        f"{base}/ee/12439/subview.do": ("-", '<a href="/bbs/ee/80/1/artclView.do">글</a>'),
+        f"{base}/bbs/ee/80/artclList.do": ("-", _list("2026.11.03", tabs)),            # '공지사항' — 살아 있다
+        f"{base}/bbs/ee/80/artclList.do?bbsOpenWrdSeq=9": ("-", _list("2024.10.07")),  # 말머리 '학사' 는 안 쓴 지 오래
+    })
+    d = kd.discover(base, http, TODAY)
+    assert (d["board"], d["boardLabel"], d["category"]) == ("80", "공지사항", None)
+    # 말머리가 살아 있으면 쓴다
+    http.pages[f"{base}/bbs/ee/80/artclList.do?bbsOpenWrdSeq=9"] = ("-", _list("2026.10.30"))
+    assert kd.discover(base, http, TODAY)["category"] == "9"
+    assert kd.newest_post(_list("2026.11.03") + _list("2026.11.24")) == "2026-11-24"
 
 
 # ── 켜고 끄기 ────────────────────────────────────────────
@@ -216,13 +258,13 @@ def flow(db, directory, monkeypatch):
         return {**BOARD, "base": homepage, "site": site, "boardUrl": f"{homepage}/bbs/{site}/64/artclList.do",
                 "discoveredAt": datetime.now().isoformat(timespec="seconds")}
 
-    def run_board(cfg, http, dry_run, pages):
+    def run_board(cfg, http, dry_run, pages, ocr=None):
         state["boards"].append(cfg)
         with store.connect() as con:
             register(con, cfg["key"], [cand(f"{cfg['site']} 학사 일정", date(2026, 10, 7), post="1")], post_id="1")
         return {"count": 1}
 
-    monkeypatch.setattr(pipeline.k2web_discover, "discover", discover)
+    monkeypatch.setattr(pipeline.discover, "discover", discover)
     monkeypatch.setattr(pipeline, "run_board", run_board)
     return state
 

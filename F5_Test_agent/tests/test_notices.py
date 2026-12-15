@@ -51,6 +51,31 @@ CAPSTONE_SCHEDULE = """안녕하세요.
 - 09월 30일: 팀별 활동 (수업 없음)
 - 10월 07일: 중간진도 점검 발표 (발표 5분 이내)"""
 
+# ── 실측 ④ 산학협력프로젝트 향후 발표 일정 (2026-10-28 작성) ──
+#    중간·기말이 없는 과목인데 '기말고사 기간 중인 12월 16일에 발표'를 기말고사로 읽었고(사용자가 직접 지웠다),
+#    '12월 23일 발표는 … 고려하지 않고 있으며' 도 발표로 읽었다. 제출 줄(12월 2일)은 예전부터 건너뛴다.
+CAPSTONE_FINAL = """오늘 중간발표 모두 수고 하셨습니다.
+수업 마무리때 최종 발표 일정에 대해서 말씀드렸는데 잘못된 안내가 있어 정정드립니다 혼선을 드려 미안해요
+- 진도 점검 : 11월 18일 , 현장 발표 (11팀 부터 역순으로 발표)
+- 진도 보고서 제출 : 12월 2일, 이전 진도점검 이후 진행 사항 보고서로 제출 (자유양식) 현장 발표 없음.
+- 최종 발표 : 12월 16일, 현장 발표, 식사제공
+*12월 23일 발표는 학기 종료 이후라서 고려하지 않고 있으며,
+기말고사 기간 중인 12월 16일에 발표를 예정하고 있으니 양해 바랍니다."""
+
+# ── 실측 ⑤ 운영체제 '중간고사 시험지 확인' (2026-11-04 작성) · ⑥ '중간고사 성적 안내' (2026-10-19 작성, 줄임) ──
+#    시험이 끝난 뒤의 공지다. ⑤ 는 열람 일시(11/5)를 중간고사 날짜로, ⑥ 은 '월요일'을 그날 시험으로 읽었다.
+OS_PAPER_CHECK = """안녕하세요 학생여러분!
+시간이 쪼까 늦었지만,
+중간고사 시험지 확인을 안내드리고자 합니다
+-일시: 11월 5일 목요일 14:00 - 16:00  (내일입니다)
+과목 구분없이 오시면 되고,
+혹여 사람이 많이 몰릴 경우 추후 다른 일정을 다시 잡아보도록 하겠습니다"""
+OS_GRADES = """안녕하세요 학생 여러분!
+중간고사 치르시느라 대단히 고생많으셨습니다
+아마 월요일이다보니 시험 초반부 이실텐데, 다들 남은 수업도 뽜이팅 이십니다!
+1. 수업시간에 안내해드린 바와 같이, 이번주 수요일 수업이 있습니다(진도 나갑니다)!
+그리고 아래는 여러분 시험 점수에 대한 통계입니다."""
+
 
 def found(title, body, posted="2026-09-29"):
     return notices.exams_in(title, body, date.fromisoformat(posted))
@@ -99,6 +124,75 @@ def test_submission_deadline_is_not_an_exam():
     """'9/15일까지 제출' 은 과제 마감(F6)이다 — 시험으로 만들지 않는다."""
     exams, _ = found("사업단 연계 여부 제출 및 향후 일정 안내", CAPSTONE_SCHEDULE, posted="2026-09-09")
     assert "2026-09-15" not in [e["date"] for e in exams]
+
+
+# ---------------------------------------------------------------- 시험이 없는 과목 · 시험 뒤의 공지 (2026-11-28 실측)
+
+NO_EXAMS = frozenset({"midterm", "final"})
+
+
+def test_real_capstone_notice_in_a_course_without_exams():
+    """중간·기말이 없다고 해 둔 과목 — 공지가 '기말고사'를 말해도 그 날짜는 발표다."""
+    exams, hints = notices.exams_in("향후 발표 일정 공지", CAPSTONE_FINAL, date(2026, 10, 28), NO_EXAMS)
+    assert [(e["date"], e["type"], e["title"]) for e in exams] == [
+        ("2026-10-28", "presentation", "중간 발표"),          # '오늘 중간발표 …' (상대 표현 — 확인 필요)
+        ("2026-11-18", "presentation", "발표"),
+        ("2026-12-16", "presentation", "최종 발표")]
+    assert [e["saidType"] for e in exams] == ["", "", ""]     # 12/16 은 '최종 발표' 줄이 있다 — 원래 발표라고 한 날짜
+    assert "2026-12-02" not in [e["date"] for e in exams]     # 보고서 제출 — 과제 마감이다
+    assert not hints
+
+
+def test_same_notice_in_a_course_with_a_final():
+    """기말고사를 보는 과목이면 예전대로 읽는다 — 바뀐 것은 '고려하지 않고 있으며'(12/23)뿐이다."""
+    exams, _ = notices.exams_in("향후 발표 일정 공지", CAPSTONE_FINAL, date(2026, 10, 28))
+    got = [(e["date"], e["type"]) for e in exams]
+    assert ("2026-12-16", "final") in got and ("2026-12-16", "presentation") in got
+    assert "2026-12-23" not in [d for d, _ in got]
+
+
+def test_far_negation_does_not_swallow_ordinary_lines():
+    """부정의 거리를 늘리지 않고 동사를 좁혔다 — '지각하지 않도록' 같은 줄은 그대로 읽는다."""
+    exams, _ = found("중간고사 공지", "중간고사는 10월 22일이며 지각하지 않도록 해 주세요")
+    assert [e["date"] for e in exams] == ["2026-10-22"]
+
+
+def test_turned_off_exam_dates_are_all_presentations():
+    body = "기말고사는 텀프로젝트 발표로 대체합니다.\n일시: 12월 10일, 12월 17일 수업시간 (팀별 10분)\n장소: 공7-219"
+    exams, hints = notices.exams_in("기말고사 안내", body, date(2026, 11, 28), frozenset({"final"}))
+    assert [(e["date"], e["type"], e["title"], e["saidType"]) for e in exams] == [
+        ("2026-12-10", "presentation", "기말 발표", "final"), ("2026-12-17", "presentation", "기말 발표", "final")]
+    assert all(e["place"] == "공7-219" and e["status"] == "confirmed" for e in exams) and not hints
+    # 기말고사를 보는 과목이면 예전대로 — 하나만 남기고 확인을 받는다
+    exams, hints = notices.exams_in("기말고사 안내", body, date(2026, 11, 28))
+    assert [e["type"] for e in exams] == ["final"] and exams[0]["saidType"] == "" and hints
+
+
+def test_presentation_name_on_the_line_wins_over_the_generic_one():
+    exams, _ = notices.exams_in("중간고사 대체 안내", "중간고사 대신 10월 21일에 제안서 발표를 합니다",
+                                date(2026, 10, 10), frozenset({"midterm"}))
+    assert [(e["type"], e["title"], e["saidType"]) for e in exams] == [("presentation", "제안서 발표", "midterm")]
+
+
+def test_quiz_and_plain_exam_words_stay_as_they_are():
+    """꺼 둔 시험만 발표로 읽는다 — 퀴즈·'시험'이라고만 한 것(실기 시험 등)은 그대로다."""
+    exams, _ = notices.exams_in("평가 안내", "11월 12일 퀴즈 봅니다\n실기 시험은 12월 3일입니다", date(2026, 11, 1), NO_EXAMS)
+    assert sorted((e["type"], e["date"], e["saidType"]) for e in exams) == [
+        ("etc", "2026-12-03", ""), ("quiz", "2026-11-12", "")]
+
+
+def test_real_notices_after_the_exam_are_not_exams():
+    """실측 — '중간고사 시험지 확인'의 열람 일시(11/5)를 중간고사로, '성적 안내'의 '월요일'을 그날 시험으로 읽었다."""
+    assert found("중간고사 시험지 확인", OS_PAPER_CHECK, posted="2026-11-04") == ([], [])
+    assert found("중간고사 성적 안내", OS_GRADES, posted="2026-10-19") == ([], [])
+    assert found("10/28일 중간발표 팀별 점수 공지", "중간 발표 팀 별 점수 공유합니다.", posted="2026-11-19") == ([], [])
+    assert found("중간고사 이의신청 요령", "방문 가능 시간: 10시~18시.", posted="2026-10-28") == ([], [])
+
+
+def test_notice_after_the_exam_still_reads_a_line_that_names_an_exam():
+    exams, _ = found("중간고사 성적 및 기말고사 안내",
+                     "중간고사 성적은 과제란에서 확인하세요.\n기말고사는 12월 15일 오후 3시에 봅니다.", posted="2026-11-10")
+    assert [(e["type"], e["date"], e["time"]) for e in exams] == [("final", "2026-12-15", "15:00")]
 
 
 # ---------------------------------------------------------------- 유형 · 시각 · 범위
@@ -203,6 +297,16 @@ def test_load_handles_single_digit_dates(db):
     make_eclass([("74261", "2026-09-6 21:30", "퀴즈 공지", "9월 9일 퀴즈 봅니다")])
     out = notices.load(today=date(2026, 9, 30))
     assert out["byCourse"]["74261"]["exams"][0]["postedAt"] == "2026-09-06"
+
+
+def test_load_reads_with_course_settings(db):
+    """같은 공지라도 과목 설정이 다르면 다시 읽는다 — 꺼 둔 시험은 발표로."""
+    make_eclass([("74261", "2026-11-27 10:00", "기말고사 안내", "기말고사 일정: 12월 15일 화요일 오후 3시")])
+    today = date(2026, 11, 28)
+    assert notices.load(today=today)["byCourse"]["74261"]["exams"][0]["type"] == "final"
+    e = notices.load(today=today, no_exam={"74261": {"final"}})["byCourse"]["74261"]["exams"][0]
+    assert (e["type"], e["saidType"], e["title"]) == ("presentation", "final", "기말 발표")
+    assert notices.load(today=today, no_exam={"74245": {"final"}})["byCourse"]["74261"]["exams"][0]["type"] == "final"
 
 
 def test_load_without_manifest(db):

@@ -135,9 +135,9 @@ function Line({ c, s, att, showDate }: { c: AttCourse; s: AttSession; att: Atten
           {periodsText(s)} {s.start}~{s.end}
         </span>
         {s.kind === "makeup" && <span className="text-[12px] font-semibold text-info-text">보강</span>}
-        {s.state === "canceled" && s.autoCancel && s.cancelSource !== "user" && (
+        {s.state === "canceled" && s.autoCancel && (s.cancelSource !== "user" || s.autoCancel.kind === "end") && (
           <span className="truncate text-[12px] text-faint" title={autoCancelText(s.autoCancel)}>
-            자동 휴강 · {autoCancelText(s.autoCancel)}
+            {s.autoCancel.kind === "end" ? "종강 뒤" : "자동 휴강"} · {autoCancelText(s.autoCancel)}
           </span>
         )}
         {s.state === "scheduled" && !s.started && <span className="text-[12px] text-faint">다가옴</span>}
@@ -146,6 +146,7 @@ function Line({ c, s, att, showDate }: { c: AttCourse; s: AttSession; att: Atten
         state={s.state}
         value={s.attendance}
         future={!s.started}
+        filledBy={s.filledBy}
         onChange={(p) => void att.mark(c.id, s.id, p)}
         size="sm"
         label={`${c.short} ${fmtMD(parseLocal(s.date))} 출결`}

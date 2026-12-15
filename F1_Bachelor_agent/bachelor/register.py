@@ -21,7 +21,7 @@ from typing import Optional
 
 from . import config as C
 from .models import Candidate
-from .store import dumps, now_iso, priority_map
+from .store import dumps, loads, now_iso, priority_map
 from .textutil import iso_date, normalize_title, short_hash
 
 
@@ -63,7 +63,7 @@ def _idents(source_key: str, cands: list[Candidate], post_id: Optional[str]) -> 
 def _merge_target(con: sqlite3.Connection, c: Candidate, norm: str, post_id: Optional[str], source_key: str) -> Optional[str]:
     """다른 원천·글에서 이미 들어온 같은 일정의 event_id. 같은 글 안의 항목끼리는 합치지 않는다."""
     if c.start is None:
-        return None
+        return _placeholder_target(con, norm, c.type, c.posted_at, post_id, source_key)
     rows = con.execute(
         "SELECT event_id, norm, type, source_key, post_id FROM items WHERE start_date = ? AND removed_at IS NULL",
         (c.start.isoformat(),)).fetchall()
@@ -73,10 +73,85 @@ def _merge_target(con: sqlite3.Connection, c: Candidate, norm: str, post_id: Opt
             continue
         if r["norm"] == norm:
             return r["event_id"]
-        short, long_ = sorted((r["norm"], norm), key=len)
-        if loose is None and r["type"] == c.type and len(short) >= 4 and short in long_:
+        if loose is None and r["type"] == c.type and _contains(r["norm"], norm):
             loose = r["event_id"]
     return loose
+
+
+LOOSE_EXTRA = 4
+
+
+def _contains(a: str, b: str) -> bool:
+    """한 제목이 다른 제목을 품고, 남는 글자가 몇 자뿐인가 — '수강신청' = '2학기수강신청', '동계계절학기' = '동계계절학기수업'.
+    남는 것이 길면 다른 일정이다('동계계절학기' ≠ '동계계절학기개강후수강취소' — 예전엔 같은 날 시작한다는 이유로 합쳐졌다)."""
+    short, long_ = sorted((a, b), key=len)
+    return len(short) >= 4 and short in long_ and len(long_) - len(short) <= LOOSE_EXTRA
+
+
+PLACEHOLDER_NEAR_DAYS = 120
+
+
+def _placeholder_target(con: sqlite3.Connection, norm: str, type_: str, posted_at: Optional[str],
+                        post_id: Optional[str], source_key: str) -> Optional[str]:
+    """날짜를 못 읽은 공지(이미지뿐)가 **이미 날짜를 아는 일정**과 같은 일이면 그 일정에 붙인다.
+    '동계 계절학기 수강료 납부 안내'(이미지)의 납부 기간은 앞서 올라온 운영 계획 공고문에서 이미 읽었다 —
+    따로 '날짜 미확인' 카드를 만들지 않고 그 일정의 출처 하나로 보인다. 게시일에서 넉 달 안쪽의 일정만 본다."""
+    posted = posted_at or ""
+    if len(norm) < 4 or not posted:
+        return None
+    try:
+        anchor = date.fromisoformat(posted[:10])
+    except ValueError:
+        return None
+    rows = con.execute(
+        "SELECT event_id, norm, type, source_key, post_id, start_date FROM items "
+        "WHERE start_date IS NOT NULL AND removed_at IS NULL").fetchall()
+    best = None
+    for r in rows:
+        if r["source_key"] == source_key and r["post_id"] == post_id:
+            continue
+        try:
+            gap = abs((date.fromisoformat(r["start_date"]) - anchor).days)
+        except ValueError:
+            continue
+        if gap > PLACEHOLDER_NEAR_DAYS:
+            continue
+        same = r["norm"] == norm or (r["type"] == type_ and _contains(r["norm"], norm))
+        if same and (best is None or gap < best[0]):
+            best = (gap, r["event_id"])
+    return best[1] if best else None
+
+
+def _untouched_alone(con: sqlite3.Connection, event_id: str) -> bool:
+    """그 일정에 출처가 이 항목 하나뿐이고 사용자가 손대지 않았나(승인·숨김·메모·고정·알림·날짜 입력 없음)."""
+    ev = con.execute("SELECT * FROM events WHERE id = ?", (event_id,)).fetchone()
+    alone = con.execute("SELECT COUNT(*) FROM items WHERE event_id = ?", (event_id,)).fetchone()[0] == 1
+    touched = ev is not None and (ev["user_status"] or ev["memo"] or ev["pinned"] or ev["reminders"] or ev["user_dates"])
+    return alone and not touched
+
+
+def _drop_event(con: sqlite3.Connection, event_id: str) -> None:
+    con.execute("DELETE FROM events WHERE id = ?", (event_id,))
+    con.execute("DELETE FROM notifications WHERE ref_id = ? AND kind = 'academic'", (event_id,))
+
+
+def settle_placeholders(con: sqlite3.Connection) -> int:
+    """수집이 끝난 뒤 한 번 — 따로 떠 있는 '날짜 미확인' 카드 중 그 일정의 날짜를 이미 아는 것을 그 일정으로 옮긴다.
+
+    글은 새것부터 읽는다. 이미지 공지(새 글)를 등록할 때 날짜가 적힌 공고문(옛 글)이 아직 안 읽혔거나 예전 규칙의 이름으로
+    남아 있으면 그때는 짝을 못 찾는다 — 그리고 바뀌지 않은 글은 다시 읽지 않으므로 다음 수집에서도 그대로 남는다.
+    그래서 원천을 모두 돈 뒤 한 번 더 맞춰 본다(원천이 달라도 — 학과 이미지 공지 ↔ 학교 공지의 일정). 옮긴 수를 돌려준다."""
+    moved = 0
+    rows = con.execute("SELECT * FROM items WHERE start_date IS NULL AND removed_at IS NULL").fetchall()
+    for r in rows:
+        if not _untouched_alone(con, r["event_id"]):
+            continue
+        target = _placeholder_target(con, r["norm"], r["type"], r["posted_at"], r["post_id"], r["source_key"])
+        if target and target != r["event_id"]:
+            con.execute("UPDATE items SET event_id = ? WHERE ident = ?", (target, r["ident"]))
+            _drop_event(con, r["event_id"])
+            moved += 1
+    return moved
 
 
 def _is_representative(con: sqlite3.Connection, event_id: str, ident: str, prio: dict[str, int]) -> bool:
@@ -107,7 +182,17 @@ def register(con: sqlite3.Connection, source_key: str, cands: list[Candidate], *
     prio = priority_map(con)
     stats = {"new": 0, "changed": 0, "same": 0, "removed": 0}
     seen: set[str] = set()
-    for ident, c in _idents(source_key, cands, post_id):
+    idents = _idents(source_key, cands, post_id)
+    # 같은 글을 새 추출 규칙으로 다시 읽으면 일정 이름이 달라져 식별자가 바뀐다('기간: ‘26.' → '동계 계절학기 수강료 납부').
+    # 그대로 두면 사용자가 승인·숨김·메모한 일정이 '원문 삭제됨'으로 남고 같은 일정이 새로 하나 더 생긴다 →
+    # 이번에 안 나온 예전 항목 중 **시작일이 같은 것**이 있으면 그 일정(events 행)을 물려받는다.
+    orphans: dict[Optional[str], list[sqlite3.Row]] = defaultdict(list)
+    if post_id is not None:
+        fresh = {i for i, _ in idents}
+        for r in con.execute("SELECT * FROM items WHERE source_key = ? AND post_id = ?", (source_key, post_id)).fetchall():
+            if r["ident"] not in fresh:
+                orphans[r["start_date"]].append(r)
+    for ident, c in idents:
         seen.add(ident)
         norm = normalize_title(c.title)
         fields = {
@@ -119,6 +204,14 @@ def register(con: sqlite3.Connection, source_key: str, cands: list[Candidate], *
         }
         row = con.execute("SELECT * FROM items WHERE ident = ?", (ident,)).fetchone()
         if row is None:
+            heir = _heir(con, orphans, c)
+            if heir is not None:                 # 이름만 바뀐 같은 일정 — 사용자 값(events)과 처음 본 시각을 물려받는다
+                con.execute("DELETE FROM items WHERE ident = ?", (heir["ident"],))
+                cols = ["ident", "event_id", *fields.keys(), "first_seen"]
+                con.execute(f"INSERT INTO items({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})",
+                            (ident, heir["event_id"], *fields.values(), heir["first_seen"]))
+                stats["same"] += 1
+                continue
             event_id = _merge_target(con, c, norm, post_id, source_key)
             if event_id is None:
                 event_id = f"ac:{source_key}:{short_hash(ident, n=8)}"
@@ -132,6 +225,13 @@ def register(con: sqlite3.Connection, source_key: str, cands: list[Candidate], *
 
         before, after = _row_dates(row), _dates(c)
         sets = dict(fields, removed_at=None)
+        if c.start is None:
+            # 예전에 따로 만들어 둔 '날짜 미확인' 카드 — 그 사이 같은 일정의 날짜를 다른 공지에서 읽었으면 그 일정으로 옮긴다
+            # (사용자가 손대지 않았고 그 카드에 다른 출처가 없을 때만)
+            target = _placeholder_target(con, norm, c.type, c.posted_at, post_id, source_key)
+            if target and target != row["event_id"] and _untouched_alone(con, row["event_id"]):
+                sets["event_id"] = target
+                _drop_event(con, row["event_id"])
         if before != after and before["start_date"] and after["start_date"]:
             sets.update(prev=dumps(before), changed_at=now)
             stats["changed"] += 1
@@ -161,6 +261,25 @@ def register(con: sqlite3.Connection, source_key: str, cands: list[Candidate], *
             _drop_or_mark(con, r["ident"], now, keep=post_id is None)
             stats["removed"] += 1
     return stats
+
+
+def _heir(con: sqlite3.Connection, orphans: dict, c: Candidate) -> Optional[sqlite3.Row]:
+    """새 후보가 물려받을 예전 항목 — 같은 글에서 이번에 안 나온 것 중 시작일이 같은 것(끝도 같으면 먼저).
+    날짜를 못 읽어 사용자가 직접 넣고 승인한 항목(start 없음 + user_dates)은 그 날짜가 같으면 물려받는다."""
+    if c.start is None:
+        return None
+    start = iso_date(c.start)
+    pool = orphans.get(start) or []
+    if pool:
+        heir = next((r for r in pool if r["end_date"] == iso_date(c.end)), pool[0])
+        pool.remove(heir)
+        return heir
+    for r in list(orphans.get(None) or []):
+        ev = con.execute("SELECT user_dates FROM events WHERE id = ?", (r["event_id"],)).fetchone()
+        if ev and (loads(ev["user_dates"]) or {}).get("start_date") == start:
+            orphans[None].remove(r)
+            return r
+    return None
 
 
 def retire_source_items(con: sqlite3.Connection, source_key: str) -> int:

@@ -1,7 +1,8 @@
 """저장소 — SQLite 한 파일 (data/exams.db). 표준 라이브러리만.
 
   exams      시험 한 줄 — id `ex:<과목>:<해시8>` · 유형 · 일시·장소 · 범위 · 원천(공지/수기) ·
-             근거 원문·신뢰도 · 승인 상태 · 사용자가 손댔는지(edited) · 지웠는지(removed_at)
+             근거 원문·신뢰도 · 승인 상태 · 사용자가 손댔는지(edited) · 지웠는지(removed_at) ·
+             기말 범위에 중간 범위도 넣는지(scope_all) · 공지가 말한 원래 유형(said_type — 발표로 잡은 것만)
   plans      학습 계획 — 어떤 시험의 계획인가 · 분량·환산 기준 · 복습일·제외일·상한 · 상태
              (id 는 정수 rowid, 화면에는 `pl:<n>` 으로 나간다 — 학습 블록 id 가 `st:<n>:<날짜>` 로 짧아진다)
   plan_days  날짜별 분량 — (계획, 날짜)가 열쇠다. 쪽·분 · study|review · 완료 · 사용자가 옮겼는지
@@ -50,6 +51,9 @@ CREATE TABLE IF NOT EXISTS exams (
     removed_at    TEXT,                            -- 사용자가 지웠다 (다시 살아나지 않게 줄은 남긴다)
     note          TEXT NOT NULL DEFAULT '',        -- 임의 일정이면 어떻게 잡았는지 ('중간 수업평가 기간 안의 첫 수업 · 화 15:00')
     time_auto     INTEGER NOT NULL DEFAULT 0,      -- 공지에 시각이 없어 그 과목 수업 시간으로 채웠다
+    ready_at      TEXT,                            -- 발표 '준비 완료'를 누른 시각 (없으면 아직)
+    scope_all     INTEGER NOT NULL DEFAULT 0,      -- 기말고사: 중간고사 범위도 포함 (기본은 중간고사 뒤에 올라온 자료만)
+    said_type     TEXT NOT NULL DEFAULT '',        -- 공지는 midterm|final 이라 했지만 그 시험이 없는 과목이라 발표로 잡았다
     added_at      TEXT NOT NULL,
     seen_at       TEXT NOT NULL
 );
@@ -114,6 +118,8 @@ _ADDED_COLUMNS: tuple[tuple[str, str, str], ...] = (
     ("exams", "time_auto", "INTEGER NOT NULL DEFAULT 0"),   # 2026-10-01 — 시각 미정 → 수업 시간
     ("plans", "day_minutes", "TEXT NOT NULL DEFAULT '{}'"), # 2026-10-06 — 학습일마다 직접 정한 공부 시간 {날짜: 분}
     ("exams", "ready_at", "TEXT"),                          # 2026-10-06 — 발표 '준비 완료'를 누른 시각 (없으면 아직)
+    ("exams", "scope_all", "INTEGER NOT NULL DEFAULT 0"),   # 2026-11-28 — 기말고사 범위에 중간고사 범위도 넣는다 (F5-R16)
+    ("exams", "said_type", "TEXT NOT NULL DEFAULT ''"),     # 2026-11-28 — 시험이 없는 과목의 공지 날짜 → 발표 (F5-R07a)
 )
 
 _initialized: set[str] = set()

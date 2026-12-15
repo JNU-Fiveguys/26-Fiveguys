@@ -1,16 +1,19 @@
 """저장소 — SQLite 한 파일 (data/textbook.db). 표준 라이브러리만.
 
-**원본 파일은 옮기지 않는다.** e클래스 수집분은 F6_Eclass_agent/data 에 그대로 두고, 이 표에는
-어디에 있는 무슨 파일인지와 우리가 읽어 낸 값(쪽수·텍스트 유무·해시·상태)만 적는다.
-직접 추가한 파일만 이 폴더(data/uploads)에 들어온다.
+e클래스 수집분은 이 폴더의 보관함(data/materials)으로 들여놓고(catalog.place), 직접 추가한 파일은 data/uploads 에 둔다.
+이 표에는 어디에 있는 무슨 파일인지와 우리가 읽어 낸 값(쪽수·텍스트 유무·해시·상태·올라온 시각)을 적는다.
 
   materials  자료 한 줄 — id `mt:<해시12>` · 과목 · 종류(강의자료·게시판 첨부·과제 첨부·직접 추가) ·
              경로(root+상대경로) · 어디서 왔는지(origin_path) · 어떻게 들여놨는지(stored) ·
-             쪽수 · 텍스트 유무 · 내용 해시 · 중복 표시 · 인덱싱 상태
-  meta       scanned_at · updated_at · manifest_stamp(마지막으로 반영한 manifest.json) · schema
+             쪽수 · 텍스트 유무 · 내용 해시 · 중복 표시 · 파일 상태 · e클래스에 올라온 시각(uploaded_at)
+  meta       scanned_at · updated_at · manifest_stamp(마지막으로 반영한 manifest.json) · scan_version
 
-인덱싱 상태(index_state)는 AI팀 파이프라인이 붙기 전까지 전부 `pending` 이다. 다만 **붙여도 소용없는 것**은
-스캔 때 미리 갈라 둔다 — `locked`(암호) · `ocr_needed`(텍스트 없음) · `unsupported`(확장자) · `duplicate`(같은 파일).
+파일 상태는 `index_state` 칸에 `ok` · `locked`(암호) · `duplicate`(같은 파일) 중 하나로 적는다.
+칸 이름은 예전(RAG 인덱싱 상태) 그대로다 — F5(exams.scope)가 이 표를 직접 읽어서 이름을 바꾸지 않았다.
+F5 는 올라온 시각(`uploaded_at` → `collected_at`·`added_at`)도 읽는다 — 기말고사 범위를 그 과목의 중간고사 날짜부터
+올라온 자료로 자르는 기준이다(F5-R16, 2026-11-28). 이 칸들의 이름·뜻을 바꾸면 F5 도 같이 고친다.
+요약·문제·질문이 2026-11-28 폐기돼 인덱싱 상태(`pending`·`running`·`done`·`failed`·`ocr_needed`·`unsupported`)는
+더 쓰지 않는다 — 예전 DB 에 남은 값은 다음 스캔(catalog.SCAN_VERSION)에서 다시 적힌다.
 """
 from __future__ import annotations
 
@@ -39,7 +42,7 @@ CREATE TABLE IF NOT EXISTS materials (
     post          TEXT NOT NULL DEFAULT '',      -- 게시판 글 제목 (첨부일 때)
     url           TEXT NOT NULL DEFAULT '',      -- e클래스 원문 주소
     source_key    TEXT NOT NULL DEFAULT '',      -- manifest 의 파일 키 (id 를 만든 근거)
-    week          INTEGER,
+    week          INTEGER,                       -- 이름에서 추정한 주차 — F5 시험 범위(주차)만 쓴다. F4 화면에는 없다
     week_guess    INTEGER NOT NULL DEFAULT 1,    -- 이름에서 추정한 주차인가
     size          INTEGER NOT NULL DEFAULT 0,
     mtime         REAL,                          -- 파일 수정 시각 (바뀌면 다시 읽는다)
@@ -49,9 +52,11 @@ CREATE TABLE IF NOT EXISTS materials (
     dup_of        TEXT,                          -- 같은 내용의 먼저 들어온 자료 id (F4 8절)
     meta_state    TEXT NOT NULL DEFAULT 'pending',   -- pending | done | failed (쪽수·해시 읽기)
     meta_error    TEXT NOT NULL DEFAULT '',
-    index_state   TEXT NOT NULL DEFAULT 'pending',   -- pending | running | done | failed | ocr_needed | locked | unsupported | duplicate
-    index_error   TEXT NOT NULL DEFAULT '',
+    index_state   TEXT NOT NULL DEFAULT 'ok',    -- 파일 상태: ok | locked | duplicate (칸 이름은 예전 그대로 — 위 설명)
+    index_error   TEXT NOT NULL DEFAULT '',      -- (쓰지 않는다 — 예전 인덱싱 실패 사유 칸)
     collected_at  TEXT,                          -- e클래스가 내려받은 시각 / 직접 추가한 시각
+    uploaded_at   TEXT,                          -- e클래스에 올라온 시각 — 파일 Last-Modified, 없으면 게시글 작성일 (2026-11-28)
+    uploaded_from TEXT NOT NULL DEFAULT '',      -- file(파일 응답) | post(게시글 작성일) | ''(모름·직접 추가)
     added_at      TEXT NOT NULL,                 -- 이 목록에 처음 들어온 시각
     seen_at       TEXT NOT NULL,                 -- 마지막 스캔에서 확인한 시각
     missing       INTEGER NOT NULL DEFAULT 0     -- 파일이 사라졌다 (목록에는 두고 표시만)
@@ -69,6 +74,8 @@ _ADDED_COLUMNS = (
     ("origin_path", "TEXT NOT NULL DEFAULT ''"),
     ("stored", "TEXT NOT NULL DEFAULT ''"),
     ("detached", "INTEGER NOT NULL DEFAULT 0"),
+    ("uploaded_at", "TEXT"),                             # 2026-11-28 — 시간순 보기·올라온 시각 (F4-R50·R51)
+    ("uploaded_from", "TEXT NOT NULL DEFAULT ''"),
 )
 
 _initialized: set[str] = set()

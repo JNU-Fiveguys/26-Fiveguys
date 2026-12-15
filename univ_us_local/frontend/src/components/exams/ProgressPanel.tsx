@@ -60,7 +60,8 @@ export function ProgressPanel({
           {plan.behindMessage}
         </Banner>
       )}
-      {plan.state === "done" && !plan.behind && <Banner tone="info">이 계획을 다 끝냈습니다 — 예상 문제로 마무리해 보세요.</Banner>}
+      {/* 예전에는 F4 예상 문제로 이끌었다 — F4 요약·문제·질문이 2026-11-28 폐기돼 강의자료 다시 보기로 바꿨다 */}
+      {plan.state === "done" && !plan.behind && <Banner tone="info">이 계획을 다 끝냈습니다 — 시험 전까지 강의자료를 한 번 더 훑어보세요.</Banner>}
 
       <ul className="divide-y divide-border rounded-xl border border-border" aria-label="날짜별 분량과 완료 체크">
         {plan.days.map((d) => {

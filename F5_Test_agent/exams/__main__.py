@@ -156,9 +156,16 @@ def cmd_status(a) -> int:
         when = f"{e['date']}({e['weekday']}) {e['time'] or '시각미정'}"
         print(f"- {e['ddayLabel']:>5}  {e['course']} {e['typeLabel']}  {when}  {e['place'] or ''}{flag}")
         sc = e["scope"]
-        where = "·".join(f"{w}주" for w in sc["weeks"]) if sc["weeks"] else (sc["note"] or "미지정")
-        print(f"         범위 {where} · {sc.get('autoNote') or '자료 —'}")
-        if e["plan"]:
+        where = ("·".join(f"{w}주" for w in sc["weeks"]) if sc["weeks"]
+                 else (sc["note"] or sc.get("label") or "미지정"))     # label = '중간고사(10/22) 이후 자료' 등
+        if e.get("prepOnly"):                              # 발표 — 범위·계획 없이 준비 완료만
+            print(f"         {e['title']} · {'준비 완료' if e.get('ready') else '준비 중'}"
+                  + (f" · {e['note']}" if e.get("saidType") else ""))
+        else:
+            print(f"         범위 {where} · {sc.get('autoNote') or '자료 —'}")
+        if e.get("prepOnly"):
+            pass
+        elif e["plan"]:
             pr = e["plan"]["progress"]
             print(f"         계획 {e['plan']['stateLabel']} — 진도 {pr['donePages']}/{pr['plannedPages']}쪽 "
                   f"({pr['percent']}%) {e['plan']['id']}")
@@ -183,6 +190,7 @@ def cmd_sync(a) -> int:
         return 1
     print(f"공지 {out['posts']}건을 읽었습니다 — 새 시험 {out['new']} · 갱신 {out['updated']} · "
           f"확인 필요 {out['reviewCount']}")
+    _print_moved(out.get("moved", []))
     for p in out["postponed"]:
         print(f"  ⚠ {p['course']} {p['typeLabel']} 날짜 변경: {p['from']} → {p['to']}")
     for h in out["hints"]:
@@ -232,13 +240,30 @@ def cmd_add(a) -> int:
     return 0
 
 
+def _print_materials(items: list[dict]) -> None:
+    for m in items:
+        at = (m.get("timeAt") or "")[:10] or "—"           # e클래스에 올라온 날 — 범위를 자르는 기준 (F5-R16)
+        print(f"  {'✔' if m['done'] else ' '} {at:>10}  {m['week'] or '—':>2}주  {m['pages'] or '—':>4}쪽  {m['title']}  [{m['id']}]")
+
+
+def _print_moved(moved: list[dict]) -> None:
+    """과목 설정에 맞춰 시험 ↔ 발표로 옮긴 줄 (F5-R07a)."""
+    for m in moved:
+        if m["to"] == "presentation":
+            print(f"  → {m['course']} {m['fromLabel']} {m['date']} 을 발표({m['title']})로 옮겼습니다 — 이 과목은 {m['fromLabel']}가 없습니다")
+        else:
+            print(f"  ← {m['course']} {m['date']} 발표를 {C.type_label(m['to'])}로 되돌렸습니다")
+
+
 def cmd_scope(a) -> int:
+    """과목의 자료를 센다. --since·--until 은 올라온 날짜로 자른다(기말고사 = 중간고사 날짜부터, F5-R16).
+    시험마다의 실제 범위는 `exams studied <시험>` 이 보여 준다."""
     cid = _course_id(a.course)
     with store.connect() as con:
-        info = scope.measure(cid, _weeks(a.weeks), None, store.material_done(con, cid))
-    print(f"{info['note']}  (자료 {info['files']}개 · 주차 {info['weeks']})")
-    for m in info["materials"]:
-        print(f"  {'✔' if m['done'] else ' '} {m['week'] or '—':>2}주  {m['pages'] or '—':>4}쪽  {m['title']}  [{m['id']}]")
+        info = scope.measure(cid, _weeks(a.weeks), None, store.material_done(con, cid),
+                             since=a.since, until=a.until)
+    print(f"{info['label']} — {info['note']}  (자료 {info['files']}개 · 주차 {info['weeks']})")
+    _print_materials(info["materials"])
     return 0
 
 
@@ -263,8 +288,11 @@ def cmd_studied(a) -> int:
     unit = "쪽" if st["unit"] == "pages" else "개"
     print(f"{out['exam']['course']} {out['exam']['typeLabel']} — 공부 {st['done']}/{st['total']}{unit} ({st['percent']}%)"
           f" · 체크 {st['checked']}{unit} · 계획 완료 {st['planned']}{unit}")
-    for m in out["materials"]:
-        print(f"  {'✔' if m['done'] else ' '} {m['week'] or '—':>2}주  {m['pages'] or '—':>4}쪽  {m['title']}  [{m['id']}]")
+    print(f"범위 {out['exam']['scope'].get('label') or '—'} — {out['note']}")
+    _print_materials(out["materials"])
+    if out["others"]:
+        print(f"범위 밖 자료 {len(out['others'])}개")
+        _print_materials(out["others"])
     if out.get("planStale"):
         print(f"  ⚠ {out['planStale']['message']}")
     return 0
@@ -393,7 +421,9 @@ def _print_courses(rows: list[dict]) -> None:
             elif on:
                 parts.append(f"{name} 아직 없음")
             else:
-                parts.append(f"{name} 안 봄")
+                as_pres = c.get(f"{kind}AsPresentation") or []     # 끈 시험을 공지가 말해 발표로 잡은 날짜 (F5-R07a)
+                parts.append(f"{name} 안 봄" + (f" (공지 날짜 → 발표 {', '.join(x['date'][5:] for x in as_pres)})"
+                                              if as_pres else ""))
         print(f"- {c['course']:<20} " + " · ".join(parts))
 
 
@@ -419,6 +449,7 @@ def cmd_course(a) -> int:
         print(f"  + {x['label']} {x['date']} {x['time'] or ''} (임의)")
     for x in out["removed"]:
         print(f"  - {x['label']} 임의 일정을 치웠습니다")
+    _print_moved(out.get("moved", []))
     return 0
 
 
@@ -491,6 +522,8 @@ def main(argv: Optional[list[str]] = None) -> int:
     p = sub.add_parser("scope", help="범위 안 자료 쪽수 (F4)")
     p.add_argument("course")
     p.add_argument("--weeks", action="append", metavar="1-5")
+    p.add_argument("--since", metavar="YYYY-MM-DD", help="이 날짜부터 올라온 자료만 (기말고사 = 중간고사 날짜)")
+    p.add_argument("--until", metavar="YYYY-MM-DD", help="이 날짜 전까지 올라온 자료만")
     p.set_defaults(fn=cmd_scope)
 
     for name, fn, helptext in (("preview", cmd_preview, "계획 미리보기 (저장 안 함)"),

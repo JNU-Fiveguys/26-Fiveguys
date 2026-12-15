@@ -6,10 +6,10 @@
 | | 학사 에이전트 | 캠퍼스 에이전트 |
 |---|---|---|
 | 무엇 | 내 PC 의 유니버스(Univ-Us) 데스크톱 앱 | 폰에서 쓰는 캠퍼스 앱(PWA) + 캠퍼스 서버 |
-| 어디서 왔나 | WE-Meet 프로젝트 [AIM-Output/26-WE-Meet-Project](https://github.com/AIM-Output/26-WE-Meet-Project) 에서 가져왔다 — 2026-11-15 원본과 분리해 이제 **이 저장소에서 고친다** | 이 저장소에서 **새로 만든다** — [`campus/`](../campus/) 에 모아 둔다 |
-| 상태 | 동작 중 ([v0.2.1](https://github.com/AIM-Output/26-WE-Meet-Project/releases/tag/v0.2.1)) · [설치 파일 받기](https://github.com/AIM-Output/26-WE-Meet-Project/releases/latest) | 기능 정의 완료 · 개발 시작 |
+| 어디서 왔나 | WE-Meet 프로젝트 [AIM-Output/26-WE-Meet-Project](https://github.com/AIM-Output/26-WE-Meet-Project) 에서 가져왔다 — 2026-11-15 원본과 분리했고, 2026-12-15 원본의 v0.3.2 까지를 한 번 더 합쳤다. 이제 **이 저장소에서 고친다** | 이 저장소에서 **새로 만든다** — [`campus/`](../campus/) 에 모아 둔다 |
+| 상태 | 동작 중 (원본 [v0.3.2](https://github.com/AIM-Output/26-WE-Meet-Project/releases/tag/v0.3.2) 기준) · [설치 파일 받기](https://github.com/AIM-Output/26-WE-Meet-Project/releases/latest) | 기능 정의 완료 · 개발 시작 |
 
-> 학사 앱 **설치 파일**(Windows `.exe` · 맥 `.dmg`)은 원본 저장소의 [Releases](https://github.com/AIM-Output/26-WE-Meet-Project/releases/latest)에 있는 분리 전 버전입니다 — 이 저장소에는 아직 설치 파일이 없습니다.
+> 학사 앱 **설치 파일**(Windows `.exe` · 맥 `.dmg`)은 원본 저장소의 [Releases](https://github.com/AIM-Output/26-WE-Meet-Project/releases/latest)에 있습니다(학사 기능만 든 원본 앱) — 캠퍼스 기능까지 든 이 저장소의 설치 파일은 아직 없습니다.
 > 학사 앱을 설치해서 쓰는 방법은 루트의 [README.md](../README.md), 학사 앱 개발은 [DEVELOPMENT.md](../DEVELOPMENT.md) — 둘 다 원본에서 가져온 문서입니다.
 > 이 문서(`.github/README.md`)가 저장소 첫 화면에 보이는 **프로젝트 소개**입니다.
 
@@ -31,7 +31,7 @@
 
 | 구분 | 기능 | 상태 |
 |---|---|---|
-| 학사 (PC 앱) | e클래스 과제·마감 · 학사일정 · 졸업요건 · 출결 · 강의자료 · 시험 공부 계획 · 과제 우선순위 · 공강 학습 플랜 · 장학 매칭 · 대외활동 · 아침 브리핑 | 동작 중 |
+| 학사 (PC 앱) | e클래스 과제·마감 · 학사일정 · 졸업요건 · 출결 · 강의자료 · 시험 공부 계획 · 과제 우선순위 · 공강 학습 플랜 · 장학 매칭 · 대외활동 · 아침 브리핑 · 자연어 대화(이 PC 안에서 도는 내장 모델) | 동작 중 |
 | **CA1** | 공강 맞춤 식사 추천 — 이번 공강에 **다녀올 수 있는** 식당·학식 3곳 (공강·다음 강의실·예산·날씨·취향) | 정의 완료 · 개발 예정 |
 | **CA2** | 캠퍼스 생활 Q&A + 에이전트 대화 — 공식 자료를 근거로 답하고, 추천·메뉴는 알맞은 기능을 대신 불러 준다 | 정의 완료 · 개발 예정 |
 
@@ -60,7 +60,7 @@
 │   ── 아래는 학사 에이전트: WE-Meet 에서 가져온 코드 — 이 저장소에서 바로 고친다 ──
 ├── C0~C4_*_agent/ · F1~F12_*_agent/  학사 기능 (공통 기반 C · 기능 F)
 ├── desktop/ · univ_us_local/         데스크톱 앱 (Tauri + FastAPI 사이드카 + Next.js)
-├── notice_agent/                     참고 코드
+├── server/                           학사 쪽 얇은 서버 (Cloudflare Workers + D1 · 팀플 일정 조율) — campus/server 와 다른 것
 ├── README.md · DEVELOPMENT.md        학사 앱 사용·개발 안내
 └── 요구사항정의서.md · Frontend-*.md · WE-Meet_*.md   학사 문서
 ```
@@ -79,8 +79,9 @@
 
 ## 원본과의 관계
 
-2026-11-15 원본 WE-Meet 과 분리했다(GitHub 포크 연결 해제). 이제 원본을 따라 받지 않고, 학사 코드(`campus/` 밖)도 이 저장소에서 바로 고친다.
-원본의 Releases·태그는 분리 전 기록이다.
+2026-11-15 원본 WE-Meet 과 분리했다(GitHub 포크 연결 해제). 학사 코드(`campus/` 밖)도 이 저장소에서 바로 고친다.
+분리 뒤에도 원본에서 학사 개발이 이어져서, 2026-12-15 원본의 v0.3.2(2026-12-03)까지를 한 번 합쳤다 — 자연어 대화(F9 · PC 내장 모델) · 전 학과 점검 · 얇은 서버(`server/`)가 들어왔고 `notice_agent/` 는 빠졌다. 대화는 두 화면으로 따로 쓴다 — **학사 대화**(`/chat` · F9 · PC 내장 모델) · **캠퍼스 대화**(`/campus/chat` · CA2).
+원본의 Releases·태그는 원본 앱(학사 기능만)의 기록이다.
 
 ## 함께 개발하기
 

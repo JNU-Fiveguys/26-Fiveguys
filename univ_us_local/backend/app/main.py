@@ -10,22 +10,30 @@ from __future__ import annotations
 
 import hmac
 import sys
+import time
+import traceback
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Query, Request
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import academic, activity, assistant, attendance, briefing, calendar_events, exams, graduation, materials, placement, priority, scholarship
+from . import academic, activity, assistant, attendance, briefing, calendar_events, chat, exams, graduation, materials, placement, priority, scholarship
 from . import config as C
 from . import eclass_data, login_creds, meal_recommendation, student_profile
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    calendar_events.init()               # C1: 표 만들기 · 옛 자리(univ_us_local/data)의 일정 DB 옮기기
-    student_profile.migrate_legacy()     # 예전 kv 프로필이 남아 있으면 C2 로 옮긴다 (한 번)
+    # 다른 기능처럼 '못 해도 서버는 뜬다' — 여기서 죽으면 앱이 재시작만 반복하다 전체가 멈춘다
+    for step in (calendar_events.init,           # C1: 표 만들기 · 옛 자리(univ_us_local/data)의 일정 DB 옮기기
+                 student_profile.migrate_legacy,  # 예전 kv 프로필이 남아 있으면 C2 로 옮긴다 (한 번)
+                 attendance.on_launch):           # F3: '기본값을 출석으로'가 켜져 있으면 지금까지 끝난 수업 중 빈 것을 출석으로
+        try:
+            step()
+        except Exception:                        # noqa: BLE001
+            traceback.print_exc()                # backend.log 로 간다
     yield
 
 
@@ -109,6 +117,7 @@ def get_status() -> dict:
         "placement": placement.status(),     # F8: 앞으로 남은 학습 블록 · 오늘 블록 · updatedAt (바뀌면 화면이 캘린더를 다시 받는다)
         "scholarship": scholarship.status(),  # F11: 해당 · 확인 필요 · 마감 임박 · 수집 상태 (겸사겸사 새 장학 알림 배달 · 06·18시 자동 수집)
         "activity": activity.status(),        # F12: 내 관심사 · 관련 있음 · 담은 것 · 마감 임박 (겸사겸사 관심 기회 알림 · 장학 다음 06·18시 수집)
+        "chat": chat.status(),               # F9: 대화 가능 여부 · LLM 설정 · 모델 이름 (설정이 없으면 화면이 입력창을 잠근다)
         # C4: 오늘 브리핑 상태 · 건수 · updatedAt (겸사겸사 예정 시각이 지났으면 만든다 — 위 기능들이 알림을 배달한 뒤라 맨 끝에 둔다)
         "briefing": briefing.status(),
     }
@@ -152,6 +161,12 @@ CALENDAR_SOURCES = (
 )
 if (_c1_router := calendar_events.router(CALENDAR_SOURCES)) is not None:
     app.include_router(_c1_router)
+
+# F9 자연어 대화 — /api/chat* (F9_Chat_agent/chat/api.py)
+# LLM 은 도구를 고르기만 한다. 읽기는 /api/events 와 같은 합치기 · F2 · F3 · F5 · F7 값을 그대로 옮기고,
+# 쓰기는 미리보기만 만든다 — 사용자가 확인하면 C1 내 일정에 쓴다.
+if (_f9_router := chat.router(CALENDAR_SOURCES)) is not None:
+    app.include_router(_f9_router)
 
 # F6 과제·마감 — /api/assignments* · /api/sources/eclass · /api/sync/login (F6_Eclass_agent/eclass/api.py)
 # F1 의 /api/sources/{key} 보다 먼저 붙여야 /api/sources/eclass 가 F6 로 간다.
@@ -205,19 +220,21 @@ if (_f8_router := placement.router(_busy_events)) is not None:
     app.include_router(_f8_router)
 
 
-# F11 장학 공지 매칭·신청서 초안 — /api/scholarships* (F11_Scholarship_agent/scholarship/api.py)
+# F11 장학 공지 매칭 — /api/scholarships* (F11_Scholarship_agent/scholarship/api.py)
 # 학교 장학안내 · 부서 · 사업단 · 내 단과대학·학과 게시판과 상시 장학 안내를 모아 C2 프로필(민감정보 포함)과 조건별로 대조한다.
-# 신청 마감은 '캘린더에 넣기'로 C1 내 일정이, 제출 서류는 할 일이 된다. 제출은 하지 않는다 — 초안·체크리스트·링크까지.
+# 신청 마감은 '캘린더에 넣기'로 C1 내 일정이, 제출 서류는 할 일이 된다. 제출은 하지 않는다 — 판정 근거·체크리스트·링크·마감 알림까지
+# (신청서 초안은 2026-11-19 폐기).
 if (_f11_router := scholarship.router()) is not None:
     app.include_router(_f11_router)
 
 # F12 대외활동(맞춤 기회) — /api/opportunities* (F12_Activity_agent/activity/api.py)
-# F11 과 같은 원천(게시판 수집기·원천 목록을 빌려 쓴다)에서 장학이 아닌 공지 — 교내 프로그램·공모전·대외활동·취업·해외·창업·기자재 대여 … —
-# 를 모아 C2 프로필의 관심사로 '내 관심사 / 관련 있음 / 관심 밖'을 가른다. 담으면 신청 마감이 C1 내 일정이 되고, 신청서 초안까지 만든다(제출은 하지 않는다).
+# F11 과 같은 원천(게시판 수집기·원천 목록을 빌려 쓴다)에서 장학이 아닌 공지 — 교내 프로그램·공모전·대외활동·취업·해외·창업·
+# 기자재·공간 대여·연구·행사 … (학사 일정에 이미 있을 법한 안내는 뺀다) — 를 모아 C2 프로필의 관심사로 '내 관심사 / 관련 있음 / 관심 밖'을
+# 가른다. 담으면 신청 마감이 C1 내 일정이 된다(제출은 하지 않는다 · 신청서 초안은 2026-11-19 폐기).
 if (_f12_router := activity.router()) is not None:
     app.include_router(_f12_router)
 
-# C4 브리핑 (요구사항 F10 아침 브리핑을 공통 기능으로) — /api/briefing* · /api/settings/briefing (C4_Briefing_agent/briefing/api.py)
+# C4 브리핑 (아침 브리핑 — 공통 기능, 요구사항정의서 C4 절) — /api/briefing* · /api/settings/briefing (C4_Briefing_agent/briefing/api.py)
 # 각 기능이 브리핑용으로 내놓은 값(F3 오늘 수업 · F6 마감 · F7 먼저 할 것 · F1 학사 D-3 · F5 오늘 공부 · F8 블록 · F11·F12 마감
 # · 알림 센터의 안 읽은 알림)을 모아 하루 한 번 스냅샷을 만든다. 오늘 일정·마감은 /api/events 와 같은 합치기에서 읽는다.
 if (_c4_router := briefing.router(lambda start, end: calendar_events.collect(CALENDAR_SOURCES, start, end))) is not None:
@@ -235,17 +252,19 @@ app.mount("/api/meal", meal_recommendation.application(), name="meal")
 # ---------------------------------------------------------------- 데스크톱 앱
 
 @app.get("/desktop/launch", include_in_schema=False)
-def desktop_launch(code: str = ""):
-    """앱 창이 맨 처음 여는 주소 — 한 번 쓰는 코드를 세션 쿠키로 바꾸고 첫 화면으로 보낸다."""
+def desktop_launch(code: str = "", next_path: str = Query("/", alias="next")):
+    """앱 창이 맨 처음 여는 주소 — 한 번 쓰는 코드를 세션 쿠키로 바꾸고 첫 화면으로 보낸다.
+    next: 로컬 서버가 멈춰 앱이 다시 띄웠을 때 돌아갈 화면(desktop/src-tauri main.rs). 이 서버 안의 경로만 받는다."""
     if not C.SESSION_TOKEN or not C.consume_launch_code(code):
         return JSONResponse({"detail": "이미 쓰였거나 맞지 않는 실행 코드입니다 — 앱을 다시 실행하세요"}, status_code=403)
-    resp = RedirectResponse("/", status_code=303)
+    same_site = next_path.startswith("/") and not next_path.startswith(("//", "/\\")) and next_path.isprintable()
+    resp = RedirectResponse(next_path if same_site else "/", status_code=303)
     # 맥(WKWebView)은 tauri:// 시작 화면에서 넘어온 이 이동을 다른 사이트 이동으로 봐서, 303 에 실은 Strict 쿠키를
     # 리다이렉트된 '/' 요청에 붙이지 않는다 → 첫 화면이 403 (2026-10-27 실측). 앱 창은 바깥 주소를 열지 않고(on_navigation)
     # 변경 요청은 Origin 검사가 막으므로 맥만 Lax 로 둔다. Windows(WebView2)는 그대로 Strict.
     samesite = "lax" if sys.platform == "darwin" else "strict"
     resp.set_cookie(C.SESSION_COOKIE, C.SESSION_TOKEN, httponly=True, samesite=samesite, path="/")
-    print("desktop: 앱 창이 연결됨 (실행 코드 사용)", file=sys.stderr, flush=True)
+    print(f"{time.strftime('%Y-%m-%d %H:%M:%S')} desktop: 앱 창이 연결됨 (실행 코드 사용)", file=sys.stderr, flush=True)
     return resp
 
 

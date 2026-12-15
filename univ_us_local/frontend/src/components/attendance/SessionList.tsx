@@ -5,11 +5,12 @@ import { ExternalLink, Plus, Trash2 } from "lucide-react";
 import { Chip } from "@/components/ui/Chip";
 import { AttendanceChips } from "./AttendanceChips";
 import type { AttendanceApi } from "@/lib/useAttendance";
-import { autoCancelText, maxPeriod, periodsText, periodTime, WEEKDAYS, type AttCourse, type AttSession, type PeriodView } from "@/lib/attendance";
+import { autoCancelText, cancelNote, periodOptions, periodsText, periodTime, WEEKDAYS, type AttCourse, type AttSession, type PeriodView } from "@/lib/attendance";
 import { addDays, fmtMD, parseLocal, toDateStr } from "@/lib/dates";
 
 // 회차 목록 (F3-S03) — 과목을 펼치면 날짜별 회차(수업한 날 하나 = 1회)와 상태. 상세 모달 없이 행에서 바로 고른다.
 // 칩 = 출석 · 결석 · 지각 · 공결 · 휴강. 학사일정·e클래스 공지에서 찾은 휴강은 칩이 미리 켜져 있고 근거를 옆에 적는다.
+// 종강 뒤 회차(F3-R18)도 휴강 칩이 켜진 채 '종강 뒤 — …' 근거가 붙는다. 기본값 출석(F3-R27)은 점선 칩.
 // 지난 미입력은 점으로 강조, 다가올 회차는 공결·휴강만. 2주 뒤부터는 접어 둔다.
 
 const AHEAD_DAYS = 14;
@@ -67,7 +68,14 @@ function SessionRow({ s, course, att }: { s: AttSession; course: AttCourse; att:
       )}
       <span className="ml-auto flex flex-wrap items-center gap-2">
         {future && !canceled && <span className="text-[12px] text-faint">다가옴</span>}
-        <AttendanceChips state={s.state} value={s.attendance} future={future} onChange={(p) => void att.mark(course.id, s.id, p)} label={`${fmtMD(d)} 출결`} />
+        <AttendanceChips
+          state={s.state}
+          value={s.attendance}
+          future={future}
+          filledBy={s.filledBy}
+          onChange={(p) => void att.mark(course.id, s.id, p)}
+          label={`${fmtMD(d)} 출결`}
+        />
         {s.origin === "user" && (
           <button type="button" className="btn btn-ghost btn-icon btn-sm btn-danger" onClick={() => void att.deleteMakeup(s.id)} aria-label="이 보강 지우기">
             <Trash2 aria-hidden />
@@ -76,7 +84,7 @@ function SessionRow({ s, course, att }: { s: AttSession; course: AttCourse; att:
       </span>
       {auto && (
         <span className="basis-full pl-[14px] text-[12px] text-faint md:pl-[176px]">
-          {canceled && s.cancelSource !== "user" ? "자동 휴강 — " : "자동 휴강이었지만 수업함으로 바꿈 — "}
+          {cancelNote(s)}
           {auto.url ? (
             <a href={auto.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-0.5 font-semibold text-primary hover:underline">
               {autoCancelText(auto)}
@@ -112,8 +120,7 @@ function MakeupForm({ course, att, periods }: { course: AttCourse; att: Attendan
   const [memo, setMemo] = useState("");
   const [busy, setBusy] = useState(false);
   const wd = useMemo(() => (parseLocal(date).getDay() + 6) % 7, [date]);
-  const max = maxPeriod(periods, wd);
-  const opts = Array.from({ length: max }, (_, i) => i + 1);
+  const opts = periodOptions(periods, wd);
   const t0 = periodTime(periods, wd, from);
   const t1 = periodTime(periods, wd, Math.max(from, to));
 

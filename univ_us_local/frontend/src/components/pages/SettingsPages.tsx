@@ -169,7 +169,7 @@ export function ProfileSettings() {
           <span className="text-[14px]">{p.deptPath ?? <span className="text-faint">미입력</span>}</span>
           <SourceChip s={source("deptCode")} />
           {p.affiliationRetired && (
-            <Chip tone="warn" square>
+            <Chip tone="warn" square title="학과 목록에서 예전 줄로 가려진 소속입니다(개편·폐지 · 같은 이름의 옛 조직). 저장된 값은 그대로 쓰이고, '바꾸기'에서 지금 학과를 고를 수 있습니다">
               개편·폐지된 학과
             </Chip>
           )}
@@ -949,7 +949,7 @@ export function AvailabilitySettings() {
 
 /* ------------------------------------------------------------------ /settings/notifications */
 
-/** 브리핑 (C4 · 요구사항 F10-R06·R07·R22) — 켜기 · 시각 · 보관 기간. 서버(C4_Briefing_agent)에 저장하고, 서버가 그 시각에 만든다. */
+/** 브리핑 (C4-R06·R07·R22) — 켜기 · 시각 · 보관 기간. 서버(C4_Briefing_agent)에 저장하고, 서버가 그 시각에 만든다. */
 function BriefingRows() {
   const toast = useToast();
   const [cfg, setCfg] = useState<BriefingSettings | null>(null);
@@ -1147,7 +1147,7 @@ function DeadlineReminderRow() {
 export function NotificationSettings() {
   return (
     <SettingsShell title="알림·브리핑" subtitle="PC 화면 안에서 끝나는 알림 — 헤더 종 + 놓친 알림 모아보기">
-      <Section title="브리핑 (C4 · F10)">
+      <Section title="브리핑 (C4)">
         <BriefingRows />
       </Section>
       <Section title="알림 시점">

@@ -1,8 +1,9 @@
 """글자·날짜 유틸 — 한국식 날짜 파싱, 제목 키, 근거 문장 찾기. 표준 라이브러리만 (백엔드도 import 한다).
 
-날짜 규칙은 notice_agent/scripts/textutil.py 에서 옮겨 왔다 (실측 표기 그대로):
+날짜 규칙은 예전 장학 도구 notice_agent 에서 옮겨 왔다 (실측 표기 그대로):
     2026. 9. 9.(수) 18:00 · 2026.09.11 13:21 · 2026-09-11 · 2026년 9월 30일(수)
     9. 14.(월) ~ 9. 30.(수) · ~9/16까지 · 2026.9.1.~9.18. · 9월 18일까지 · 1월 19일(월) ~ 20일(화)
+    '26. 11. 16.(월) ~ 26.(목) 18:00 · ’26. 10. 22.(수) 9시 ∼ ’26. 11. 12.(목) 18시   (두 자리 연도 · 날만 있는 끝, 2026-11-23)
 """
 from __future__ import annotations
 
@@ -24,11 +25,31 @@ def squash(s: Optional[str]) -> str:
     return re.sub(r"[\s\W_]+", "", nfkc(s)).lower()
 
 
-def norm_title(title: str) -> str:
-    """같은 공지가 여러 게시판에 올라온 것을 묶는 키 — 말머리·괄호·기호를 뺀 제목."""
-    t = nfkc(title)
-    t = re.sub(r"\[[^\]]*\]|\([^)]*\)|「[^」]*」|『[^』]*』|<[^>]*>", " ", t)
-    t = re.sub(r"새글|new", " ", t, flags=re.I)
+# 게시판 말머리 — 제목 앞 [ ] 가 이것이면 글 내용이 아니라 게시판 분류다 (대표 공지 '[모집공고]·[장학안내]·[취업정보]…' ·
+# 학과 K2Web '[학사]·[장학]·[장학관련]' · COSS 분류). 같은 글 묶기(title_key)와 F12 분류·주관 찾기(activity.extract)가 같이 쓴다.
+# [KIA]·[(재)김해시미래인재장학재단] 같은 기관 괄호는 넣지 않는다 — 그게 글을 가른다.
+BOARD_CATEGORIES = frozenset({
+    "모집공고", "학사안내", "공모전", "대학생활", "채용공고", "취업정보", "행정공고", "입찰공고", "장학안내", "일반공지", "학술연구",
+    "공지", "공지사항", "안내", "행사", "특강", "학사", "취업", "장학", "장학관련", "일반", "모집", "교육", "대학원", "학부", "학과",
+    "기타", "홍보", "알림", "학생지원", "경진대회", "비교과", "프로그램", "학과공지", "학부공지", "행사안내", "채용"})
+
+
+def strip_board_category(title: str) -> str:
+    """제목 앞의 말머리 [모집공고]·[장학안내] 같은 것만 떼고, [KIA]·[제주대학교] 같은 기관 괄호는 둔다."""
+    t = nfkc(title).strip()
+    while True:
+        m = re.match(r"^\[([^\]]{1,14})\]\s*", t)
+        if not m or m.group(1).strip() not in BOARD_CATEGORIES:
+            return t
+        t = t[m.end():]
+
+
+def title_key(title: str) -> str:
+    """같은 글을 묶는 제목 키 (F11·F12 — 여러 게시판에 올라온 같은 글, 같은 게시판에 다시 올린 글) — 앞 말머리와 공백·기호만 뺀다.
+    괄호·대괄호·「」 안은 남긴다: 재단·대학·회사·프로그램 이름, 회차('(2차)'), 연사, 날짜가 거기 있다. 2026-11-19 까지는 괄호 안을
+    다 지워 다른 글이 하나로 접혔다 — 장학: 김해시↔경주시·인천↔대구 달서 장학이 묶여 숨고 푸른등대 '(2차)'가 1차 뒤에 숨었다 ·
+    대외활동: 묶음 83건 중 65건(대학별 교류수학 추천·글로컬대학사업 「…」·회사만 다른 채용·추가모집)."""
+    t = re.sub(r"새글|new", " ", strip_board_category(title), flags=re.I)
     return re.sub(r"[^0-9A-Za-z가-힣]+", "", t).lower()
 
 
@@ -63,10 +84,21 @@ _SHORT = re.compile(
     r"(?<![\d./])(?P<m>\d{1,2})\s*[./월]\s*(?P<d>\d{1,2})(?![\d/])\s*일?\.?(?:\s*\([^)]{1,4}\))?"
     r"(?:\s*,?\s*(?P<h>\d{1,2})\s*[:시]\s*(?P<mi>\d{2})?)?"
 )
+# 끝 날짜에 날만 있는 표기 — '~ 20일(화)' · '~ 26.(목) 18:00' ('일' 없이 요일 괄호만 붙은 것은 2026-11-23 실측)
 _DAY_ONLY = re.compile(
-    r"(?:~|∼|～|-|–|—)\s*(?P<d>\d{1,2})\s*일(?:\s*\([^)]{1,4}\))?"
+    r"(?:~|∼|～|-|–|—)\s*(?P<d>\d{1,2})\s*(?:일(?:\s*\([^)]{1,4}\))?|\.?\s*\([월화수목금토일]\))"
     r"(?:\s*,?\s*(?P<h>\d{1,2})\s*[:시]\s*(?P<mi>\d{2})?)?"
 )
+# 두 자리 연도 — 한국장학재단·재단 공고문에 많다: '26. 11. 16.(월) · ’26.10.26.(월) · `26. 10. 30.(금)
+_Y2 = re.compile(r"['’‘`′´]\s*(\d{2})(?=\s*[.년/\-]\s*\d{1,2}\s*[.월/\-])")
+# 따옴표 없는 '26.10.26.(월)' 은 세 덩어리 뒤에 요일 괄호가 있을 때만 — 평점·전화번호·'9. 14.(월)' 과 헷갈리지 않게
+_Y2_BARE = re.compile(r"(?<![\d.'’‘`′´])(2[4-9])(?=\s*\.\s*\d{1,2}\s*\.\s*\d{1,2}\s*\.?\s*\([월화수목금토일]\))")
+
+
+def _years(text: str) -> str:
+    """두 자리 연도를 네 자리로 ('26. → 2026.) — 날짜 규칙이 연도를 '26월'로 읽어 날짜를 통째로 놓치지 않게."""
+    text = _Y2.sub(lambda m: "20" + m.group(1), text)
+    return _Y2_BARE.sub(lambda m: "20" + m.group(1), text)
 
 
 def _mk(y: int, m: int, d: int, h: Optional[str], mi: Optional[str]) -> Optional[str]:
@@ -85,7 +117,7 @@ def parse_date(text: str, default_year: Optional[int] = None) -> Optional[str]:
     """문자열 안의 첫 날짜 → ISO. 연도가 없으면 default_year(없으면 올해)."""
     if not text:
         return None
-    text = nfkc(text)
+    text = _years(nfkc(text))
     m = _FULL.search(text)
     if m:
         return _mk(int(m["y"]), int(m["m"]), int(m["d"]), m["h"], m["mi"])
@@ -100,7 +132,7 @@ def parse_period(text: str, default_year: Optional[int] = None) -> tuple[Optiona
     뒤쪽 날짜에 연도가 없으면 앞쪽 연도를 물려받는다. 하나만 있으면 end 로 본다('~까지' 가 대부분 종료일)."""
     if not text:
         return None, None
-    text = nfkc(text)
+    text = _years(nfkc(text))
     found: list = []
     for m in _FULL.finditer(text):
         found.append((m.start(), _mk(int(m["y"]), int(m["m"]), int(m["d"]), m["h"], m["mi"]), int(m["y"])))

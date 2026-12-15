@@ -9,6 +9,7 @@ import { Banner, ErrorPanel, SkeletonCards } from "@/components/ui/Feedback";
 import { CourseStatusCard } from "@/components/attendance/CourseStatusCard";
 import { WeekCheck } from "@/components/attendance/WeekCheck";
 import { TimetableEditor } from "@/components/attendance/TimetableEditor";
+import { DefaultPresentButton } from "@/components/attendance/DefaultPresentButton";
 import { useAttendance } from "@/lib/useAttendance";
 import { navigateQuery, useQueryParam, useQueryValue } from "@/lib/useQueryState";
 import { LEVEL_RANK, num, type AttCourse } from "@/lib/attendance";
@@ -88,6 +89,7 @@ export default function AttendancePage() {
                 </option>
               ))}
             </select>
+            {isCurrent && <DefaultPresentButton data={d} att={att} />}
             <button type="button" className="btn btn-sm" onClick={() => setTab("timetable")}>
               시간표 설정
             </button>
@@ -124,6 +126,7 @@ export default function AttendancePage() {
         {t.unchecked > 0 && tab !== "week" && (
           <Banner tone="warn" action={<button type="button" className="btn btn-sm" onClick={() => setTab("week")}>지금 입력</button>}>
             확인하지 않은 수업 {t.unchecked}회
+            {d.defaultPresent.enabled && isCurrent && <span className="font-normal"> — 기본값 출석이 켜져 있어 날이 바뀌거나 앱을 다시 켤 때 출석으로 채웁니다</span>}
           </Banner>
         )}
       </div>
@@ -144,7 +147,7 @@ export default function AttendancePage() {
         (d.courses.length === 0 ? null : (
           <ul className="space-y-3">
             {sorted.map((c) => (
-              <CourseStatusCard key={c.id} course={c} att={att} periods={d.periods} expanded={open === c.id} />
+              <CourseStatusCard key={c.id} course={c} att={att} periods={d.periods} sem={sem} expanded={open === c.id} />
             ))}
           </ul>
         ))}

@@ -18,7 +18,7 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 REPO = Path(SPECPATH).resolve().parents[1]
 AGENTS = ["C0_Platform_agent", "C1_Calendar_agent", "C2_Profile_agent", "C3_Login_agent", "C4_Briefing_agent", "F1_Bachelor_agent",
           "F2_Graduation_agent", "F3_Attendance_agent", "F4_Textbook_agent", "F5_Test_agent", "F6_Eclass_agent",
-          "F7_Task_agent", "F8_Plan_agent", "F11_Scholarship_agent", "F12_Activity_agent"]
+          "F7_Task_agent", "F8_Plan_agent", "F9_Chat_agent", "F11_Scholarship_agent", "F12_Activity_agent"]
 TREES = [(REPO / a, f"univus/{a}") for a in AGENTS] + [
     (REPO / "campus" / "CA1_Meal_agent", "univus/campus/CA1_Meal_agent"),    # CA1 코드·기존 화면
     (REPO / "campus" / "CA2_Assistant_agent", "univus/campus/CA2_Assistant_agent"),    # CA2 캠퍼스 생활 Q&A·대화
@@ -29,7 +29,7 @@ SKIP_DIRS = {"data", "state", ".venv", ".local", "tests", "__pycache__", "node_m
 SKIP_FILES = {".env", ".gitignore"}
 SKIP_SUFFIX = {".cmd", ".command", ".ps1", ".pyc", ".lnk", ".log", ".db"}
 KEEP_FILES = {"register-task.ps1",                         # F1·F6 예약 켜기가 앱 안에서도 이 스크립트를 부른다 (-Command 로 앱 실행 파일)
-              "ocr_win.ps1"}                               # F11·F12 수집기의 Windows 내장 OCR (osenv/ocr.py 가 -File 로)
+              "ocr_win.ps1"}                               # F1·F11·F12 수집기의 Windows 내장 OCR (osenv/ocr.py 가 -File 로)
 
 datas, sources = [], []
 # Managed Python runtimes may load a certificate distrust policy beside ssl.py.

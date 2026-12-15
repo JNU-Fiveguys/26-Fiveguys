@@ -49,7 +49,9 @@ def _finish(name: str, **kw) -> None:
         _state[name].update(running=False, finishedAt=datetime.now().isoformat(timespec="seconds"), **kw)
         snap = dict(_state[name])
     C.STATE_DIR.mkdir(parents=True, exist_ok=True)
-    _last_file(name).write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+    tmp = _last_file(name).with_suffix(".tmp")           # 쓰다 죽어도 원래 파일은 온전하게
+    tmp.write_text(json.dumps(snap, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, _last_file(name))
 
 
 def _begin(name: str) -> Optional[dict]:
@@ -86,8 +88,8 @@ def _run_import(interactive: bool) -> None:
            "C3_AGENT_DIR": str(C.C3_AGENT_DIR), "C3_STATE_DIR": str(C.C3_STATE_DIR), "C2_AGENT_DIR": str(C.C2_AGENT_DIR)}
     try:
         with open(C.IMPORT_LOG, "a", encoding="utf-8") as log:
-            code = subprocess.run(cmd, cwd=str(C.ROOT), env=env, stdout=log, stderr=subprocess.STDOUT,
-                                  timeout=C.INTERACTIVE_TIMEOUT if interactive else C.IMPORT_TIMEOUT).returncode
+            code = C.run_group(cmd, C.INTERACTIVE_TIMEOUT if interactive else C.IMPORT_TIMEOUT,   # 앱이 꺼지면 로그인 Chromium 까지 같이 끈다
+                               cwd=str(C.ROOT), env=env, stdout=log, stderr=subprocess.STDOUT)
     except subprocess.TimeoutExpired:
         _finish("import", ok=False, error=f"시간이 초과되었습니다 (기록: {C.IMPORT_LOG})")
         return
@@ -103,8 +105,17 @@ def _run_import(interactive: bool) -> None:
         return
     try:
         doc = json.loads(C.IMPORT_OUT.read_text(encoding="utf-8"))
+        fetched = doc.get("courses") or []
         with store.connect() as con:
-            res = service.apply_import(con, doc.get("courses") or [])
+            had = con.execute("SELECT COUNT(*) FROM courses").fetchone()[0]
+            if not fetched and had:
+                # 과목이 한 건도 안 보였다 — 이미 가져온 내역이 있으면 지우지 않는다 (조회가 덜 된 화면을 읽었을 수 있다)
+                _finish("import", ok=False, error="이번에는 학사정보시스템에 과목이 한 건도 보이지 않았습니다 — 이전 이수 내역을 그대로 둡니다. "
+                                                  "잠시 뒤 다시 가져와 보세요")
+                return
+            res = service.apply_import(con, fetched)
+        res["empty"] = not fetched                      # 아직 이수한 과목이 없는 학생(첫 학기) — 실패가 아니다
+        res["skipped"] = (doc.get("grid") or {}).get("skipped", 0)
         profile_res = None
         if on_profile and doc.get("profile"):
             try:
@@ -145,11 +156,14 @@ def _run_curriculum(college: str, codes: list[str], year: int) -> None:
         got = []
         for code in codes:
             doc = curriculum.crawl(college, code, year, http=http, log=lines.append)
+            curriculum.save_local(doc)                   # 교과목이 없는 코드도 '없음'으로 남긴다 — 다시 받으라고 되풀이해 묻지 않게
             if doc["courses"]:
-                curriculum.save_local(doc)
                 got.append({"code": code, "count": len(doc["courses"])})
         _finish("curriculum", ok=True, result={"year": year, "codes": got, "empty": [c for c in codes
                                                                                    if c not in {g['code'] for g in got}]})
+        if codes:
+            with store.connect() as con:                 # 과목 목록이 생겼다 — 화면이 다시 계산해 받게 updatedAt 을 올린다
+                store.touch(con)
         if on_change:
             on_change()
     except Exception as e:                              # noqa: BLE001 — 실패해도 계산은 과목 목록 없이 계속된다
@@ -164,3 +178,23 @@ def start_curriculum(college: Optional[str], codes: list[str], year: Optional[in
         return busy
     threading.Thread(target=_run_curriculum, args=(college, codes, int(year)), daemon=True).start()
     return state("curriculum")
+
+
+# 프로필(학과·전공·입학년도)이 바뀌면 그 교육과정을 **저절로** 받는다 (전역 G7 ② — 사용자가 버튼을 누르지 않아도 된다).
+_auto_tried: dict[tuple, float] = {}
+AUTO_RETRY = 6 * 3600           # 같은 대상은 6시간에 한 번만 다시 시도한다 (오프라인이거나 그 해 교육과정이 비어 있을 때 되풀이하지 않게)
+
+
+def auto_curriculum(profile: Optional[dict]) -> Optional[dict]:
+    """내 학과·전공·입학년도의 교육과정 스냅숏이 없으면 뒤에서 받는다. 받기 시작했으면 상태를, 할 일이 없으면 None."""
+    if not C.autosync_enabled():
+        return None
+    st = service.curriculum_state(profile)
+    if not st["missing"] or not st["collegeCode"] or not st["year"]:
+        return None
+    key = (st["collegeCode"], tuple(st["missing"]), st["year"])
+    now = datetime.now().timestamp()
+    if now - _auto_tried.get(key, 0) < AUTO_RETRY:
+        return None
+    _auto_tried[key] = now
+    return start_curriculum(st["collegeCode"], st["missing"], st["year"])

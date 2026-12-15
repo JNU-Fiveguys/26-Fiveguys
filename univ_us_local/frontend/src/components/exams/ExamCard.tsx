@@ -9,7 +9,8 @@ import { isPrep, pagesText, scopeText, TYPE_TONE, type Exam } from "@/lib/exams"
 // 시험 카드 (Frontend-Route 10-3) — D-day · 과목 · 범위 · 진도 · 근거.
 // 공지에서 온 시험은 **근거 원문 링크**를 늘 보여 준다 (F5 9절 '신뢰').
 // 2026-10-06: 공부 진도 그래프 = 서비스 밖에서 공부했다고 **체크한 자료** + 계획에서 **완료한 블록** (범위 자료 대비).
-// 범위를 정하지 않은 시험은 e클래스에 올라온 강의자료 전체가 범위다.
+// 범위를 정하지 않은 시험은 e클래스에 올라온 강의자료 전체가 범위다 — 기말고사는 **중간고사 날짜부터 올라온 자료**만(2026-11-28).
+// 2026-11-28: 시험이 없다고 해 둔 과목의 공지 날짜는 발표로 들어온다 — 카드가 그 까닭(공지는 기말고사라고 적었다)을 보여 준다.
 // 2026-10-06: **발표**는 범위·진도 그래프·자료 체크·계획 만들기 없이 '준비 완료' 버튼 하나만 둔다.
 
 export function ExamCard({
@@ -91,6 +92,16 @@ export function ExamCard({
           {e.isAuto && e.note && (
             <p className="mt-2 rounded-lg border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted">
               {e.note}. 공지에서 일정이 나오면 바뀌고, 직접 고칠 수도 있습니다.
+            </p>
+          )}
+          {/* 시험이 없는 과목의 공지 날짜 → 발표 (F5-R07a) — 왜 발표로 잡혔는지 말한다. 되돌리는 길은 과목별 시험이다 */}
+          {e.saidType && e.note && (
+            <p className="mt-2 rounded-lg border border-dashed border-border-strong px-3 py-2 text-[13px] text-muted">
+              {e.note}.{" "}
+              <button type="button" className="font-semibold text-primary hover:underline" onClick={() => navigateQuery({ setup: "courses" }, "push")}>
+                과목별 시험
+              </button>
+              에서 {e.saidTypeLabel}를 다시 켜면 시험으로 돌아갑니다.
             </p>
           )}
           {e.needsReview && e.evidence[0] && (

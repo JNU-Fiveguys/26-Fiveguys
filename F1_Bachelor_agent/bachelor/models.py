@@ -16,7 +16,7 @@ class Audience:
     colleges: Optional[list[str]] = None        # 단과대 이름
     departments: Optional[list[str]] = None     # 학과(부)·전공 이름
     enrollment: Optional[list[str]] = None      # 재학 · 휴학 · 졸업유예
-    roles: Optional[list[str]] = None           # faculty(교원) · graduate(대학원생). None 이면 학부생 포함
+    roles: Optional[list[str]] = None           # faculty(교원) · graduate(대학원생) · applicant(신청한 사람만 — '내 해당'을 판단하지 않는다). None 이면 학부생 포함
     raw: str = ""                               # 사람이 읽는 대상 문구 ('재학생', '4학년' …)
 
     def to_dict(self) -> dict:
@@ -56,4 +56,7 @@ class Candidate:
     posted_at: Optional[str] = None
     action_url: Optional[str] = None            # '수강신청 바로가기' 같은 바로 가는 링크
     action_label: Optional[str] = None
-    flags: list[str] = field(default_factory=list)   # needs_ocr · year_guessed · attachment · llm · derived · split
+    # needs_ocr(이미지뿐, 날짜 못 읽음) · ocr(이미지에서 읽음) · attachment(첨부에서 읽음) · deadline(끝만 있는 일정 — start 가 마감일)
+    # year_guessed · weekday_mismatch(적힌 요일이 달력과 다름) · year_fixed(연도를 요일에 맞춰 고쳐 읽음) · fragment · collapsed
+    # · llm · derived · split
+    flags: list[str] = field(default_factory=list)

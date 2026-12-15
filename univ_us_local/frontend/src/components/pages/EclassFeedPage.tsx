@@ -244,7 +244,7 @@ export default function EclassFeedPage() {
             { key: "material", label: "강의자료", count: count("material") },
           ]}
         />
-        <Link href="/courses" className="btn btn-sm flex-none" title="강의자료 화면(F4)으로 — 받아 둔 자료 열람·요약">
+        <Link href="/courses" className="btn btn-sm flex-none" title="강의자료 화면(F4)으로 — 받아 둔 자료 열기·내려받기">
           <BookOpen aria-hidden />
           강의자료
         </Link>

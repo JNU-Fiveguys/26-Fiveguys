@@ -102,10 +102,32 @@ def materials(monkeypatch):
     return rows
 
 
-def _m(mid, title, week, pages, dupOf=None, missing=False) -> dict:
+def _m(mid, title, week, pages, dupOf=None, missing=False, at=None) -> dict:
+    """at = e클래스에 올라온 시각 'YYYY-MM-DDTHH:MM:SS' — 없으면 시각을 모르는 자료(범위를 자를 때 빼지 않는다)."""
     return {"id": mid, "title": title, "week": week, "weekGuess": False, "pages": pages,
             "kind": "lecture", "ext": ".pdf", "activity": f"{title} 파일", "missing": missing,
-            "dupOf": dupOf, "state": "pending"}
+            "dupOf": dupOf, "state": "pending", "at": at, "atBasis": "uploaded" if at else "collected"}
+
+
+# 2026-11-28 실측(소프트웨어공학론)을 줄인 것 — 중간고사 10/22 를 사이에 두고 올라온 자료 (주차 · 쪽 · 올라온 시각)
+TIMELINE = [
+    ("mt:1", "1-1_Course Introduction.pdf", 1, 30, "2026-09-01T12:17:57"),
+    ("mt:2", "2-1_소프트웨어품질1.pdf", 2, 40, "2026-09-08T11:18:49"),
+    ("mt:7", "7-2_요구공학3.pdf", 7, 50, "2026-10-15T14:01:00"),
+    ("mt:9", "9-1_아키텍쳐설계.pdf", 9, 60, "2026-10-27T14:56:00"),
+    ("mt:10", "10-1_상세설계2.pdf", 10, 70, "2026-11-03T14:33:00"),
+]
+
+
+@pytest.fixture()
+def timeline(monkeypatch):
+    """올라온 시각이 있는 자료 — 기말고사 범위를 중간고사 날짜로 자르는 시험에 쓴다 (F5-R16)."""
+    from exams import scope
+    rows = [_m(mid, title, week=week, pages=pages, at=at) for mid, title, week, pages, at in TIMELINE]
+    monkeypatch.setattr(scope, "_rows", lambda course_id: list(rows) if course_id == "74261" else [])
+    monkeypatch.setattr(scope, "available", lambda: True)
+    monkeypatch.setattr(scope, "error", lambda: None)
+    return rows
 
 
 def add_exam(con, when="2026-10-23", etype="midterm", course="74261", **kw):

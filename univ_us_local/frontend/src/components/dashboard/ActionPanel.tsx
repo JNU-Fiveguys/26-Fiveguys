@@ -7,11 +7,11 @@ import { ArrowRight, CalendarPlus, ListTodo, Maximize2, RefreshCw, Send, Sparkle
 import { useAppData } from "@/components/app/AppData";
 import { fmtRelative } from "@/lib/dates";
 import type { AcademicStatus } from "@/lib/types";
-import { CHAT_EXAMPLES } from "@/lib/demo";
+import { CAMPUS_CHAT_EXAMPLES, CHAT_EXAMPLES } from "@/lib/demo";
 import { navigateQuery } from "@/lib/useQueryState";
 import { attachmentWarning, hasSyncWarning, syncFailureText, syncRunResult } from "@/lib/eclassSync";
 
-// 왼쪽 컬럼 — 일정·할 일 등록 / 빠른 실행(원천별 동기화) / 확인 필요 / 대화 카드 (Frontend-Route 6-2 · 11-5 · 14-3).
+// 왼쪽 컬럼 — 일정·할 일 등록 / 빠른 실행(원천별 동기화) / 확인 필요 / 대화 카드 두 장(학사 · 캠퍼스) (Frontend-Route 6-2 · 11-5 · 14-3).
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -212,26 +212,65 @@ export default function ActionPanel({ reviewCount, onNew }: { reviewCount: numbe
         </div>
       )}
 
-      <ChatCard />
+      <ChatCard
+        id="chat-quick"
+        title="학사 대화"
+        note="이 PC 안의 모델이 답합니다"
+        href="/chat"
+        examples={CHAT_EXAMPLES}
+        placeholder="다음 주 목요일 발표 리허설 저녁 8시"
+        label="질문 또는 일정"
+      />
+      <ChatCard
+        id="campus-chat-quick"
+        title="캠퍼스 대화"
+        note="캠퍼스 안내를 찾고, 연결한 AI 가 답합니다"
+        href="/campus/chat"
+        examples={CAMPUS_CHAT_EXAMPLES}
+        placeholder="백도 노트북 열람실은 어디야?"
+        label="캠퍼스 질문"
+      />
     </div>
   );
 }
 
-/** F9 대화 카드 — 모달이 아니라 대시보드에 늘 떠 있다(14-3). 분석 서비스 연결 전이라 입력은 /chat 으로 넘긴다. */
-function ChatCard() {
+/** 대화 카드 — 모달이 아니라 대시보드에 늘 떠 있다(14-3). 입력은 그 대화의 전체 화면으로 넘긴다(?q=).
+ *  학사 대화(F9 · /chat · 이 PC 안의 내장 모델)와 캠퍼스 대화(CA2 · /campus/chat)는 따로 쓰는 화면이라 카드도 따로 둔다. */
+function ChatCard({
+  id,
+  title,
+  note,
+  href,
+  examples,
+  placeholder,
+  label,
+}: {
+  id: string;
+  title: string;
+  note: string;
+  href: string;
+  examples: readonly string[];
+  placeholder: string;
+  label: string;
+}) {
   const router = useRouter();
   const [text, setText] = useState("");
-  const go = (q: string) => router.push(`/chat${q ? `?q=${encodeURIComponent(q)}` : ""}`);
+  const go = (q: string) => router.push(`${href}${q ? `?q=${encodeURIComponent(q)}` : ""}`);
   return (
-    <section className="card p-4">
-      <div className="mb-3 flex items-center gap-2">
-        <h2 className="text-[13px] font-bold tracking-wide text-muted">무엇이든 물어보세요</h2>
-        <Link href="/chat" className="btn btn-ghost btn-icon btn-sm ml-auto" aria-label="대화 전체 화면">
+    <section className="card p-4" aria-labelledby={`${id}-title`}>
+      <div className="mb-3 flex items-start gap-2">
+        <div className="min-w-0">
+          <h2 id={`${id}-title`} className="text-[13px] font-bold tracking-wide text-muted">
+            {title}
+          </h2>
+          <p className="mt-0.5 text-[12px] text-faint">{note}</p>
+        </div>
+        <Link href={href} className="btn btn-ghost btn-icon btn-sm ml-auto" aria-label={`${title} 전체 화면`}>
           <Maximize2 aria-hidden />
         </Link>
       </div>
       <div className="mb-3 flex flex-wrap gap-1.5">
-        {CHAT_EXAMPLES.map((q) => (
+        {examples.map((q) => (
           <button key={q} type="button" className="rounded-full bg-surface-3 px-2.5 py-1 text-[12px] font-medium text-muted transition-colors hover:bg-primary-soft hover:text-primary" onClick={() => go(q)}>
             {q}
           </button>
@@ -244,11 +283,11 @@ function ChatCard() {
           if (text.trim()) go(text.trim());
         }}
       >
-        <label htmlFor="chat-quick" className="sr-only">
-          질문 또는 일정
+        <label htmlFor={id} className="sr-only">
+          {label}
         </label>
-        <input id="chat-quick" className="field field-sm h-9 flex-1" placeholder="다음 주 목요일 발표 리허설 저녁 8시" value={text} onChange={(e) => setText(e.target.value)} />
-        <button type="submit" className="btn btn-primary btn-icon btn-sm size-9" aria-label="보내기" disabled={!text.trim()}>
+        <input id={id} className="field field-sm h-9 flex-1" placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
+        <button type="submit" className="btn btn-primary btn-icon btn-sm size-9" aria-label={`${title}로 보내기`} disabled={!text.trim()}>
           <Send aria-hidden />
         </button>
       </form>

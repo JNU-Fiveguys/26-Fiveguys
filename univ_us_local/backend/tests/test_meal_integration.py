@@ -30,6 +30,10 @@ def desktop_app(tmp_path_factory):
     patch.setenv("UNIVUS_SESSION_TOKEN", "meal-integration-test")
     patch.setenv("MEAL_PUBLIC", "0")
     patch.delenv("CA1_ENTRIES_DIR", raising=False)
+    # 다른 테스트 모듈이 수집 단계에서 app.* 를 먼저 불렀으면(test_wrappers_log 의 `from app import eclass_data`)
+    # app.config 가 세션 토큰 없이 굳어 있어 세션 검사가 꺼진 채로 돈다. 위 환경변수로 다시 읽히게 app.* 를 비우고 만든다.
+    for name in [n for n in sys.modules if n == "app" or n.startswith("app.")]:
+        del sys.modules[name]
     main = importlib.import_module("app.main")
     yield main, root
     patch.undo()

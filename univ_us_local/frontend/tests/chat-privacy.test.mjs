@@ -5,7 +5,8 @@ import {runInNewContext} from 'node:vm';
 import ts from 'typescript';
 
 // Run the actual component handlers with controlled streaming responses.
-const source = readFileSync(new URL('../src/components/pages/ChatPage.tsx', import.meta.url), 'utf8');
+// The CA2 chat is its own page, /campus/chat (the F9 academic chat stays at /chat).
+const source = readFileSync(new URL('../src/components/pages/CampusChatPage.tsx', import.meta.url), 'utf8');
 const output = ts.transpileModule(source, {compilerOptions: {
   module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX,
 }}).outputText;

@@ -14,6 +14,7 @@ import {
   type AttendanceOverview,
   type AttTotals,
   type CourseSettings,
+  type EarlyEndPatch,
   type Meeting,
   type TimetableImportState,
 } from "./attendance";
@@ -196,7 +197,14 @@ export function useAttendance(semester?: string) {
   const patchCourse = useCallback(
     async (
       id: string,
-      body: Partial<CourseSettings> & { adjust?: { absent?: number; late?: number }; excluded?: boolean; name?: string; code?: string; section?: string },
+      body: Partial<CourseSettings> & {
+        adjust?: { absent?: number; late?: number };
+        excluded?: boolean;
+        name?: string;
+        code?: string;
+        section?: string;
+        earlyEnd?: EarlyEndPatch;
+      },
     ) => {
       try {
         const r = await api.patchAttCourse(id, body, semId);
@@ -280,6 +288,30 @@ export function useAttendance(semester?: string) {
     [data, load, refreshApp, toast],
   );
 
+  /** 기본값을 출석으로 (F3-R27) — 켜면 그 순간까지 끝난 수업 중 빈 것을 바로 채우고, 앞으로 앱을 켤 때마다(켜 둔 채라면 날이 바뀔 때 한 번) 채운다 */
+  const setDefaultPresent = useCallback(
+    async (enabled: boolean, revert = false) => {
+      try {
+        const r = await api.putDefaultPresent({ enabled, revert });
+        await load();
+        void refreshApp();
+        if (enabled)
+          toast(
+            r.filled
+              ? `지난 수업 ${r.filled}회를 출석으로 적었습니다 — 빠진 날만 결석·지각으로 고치세요`
+              : "기본값을 출석으로 켰습니다 — 앞으로 앱을 켤 때와 날이 바뀔 때 지난 수업을 채웁니다",
+            { tone: "success", duration: 7000 },
+          );
+        else toast(r.reverted ? `기본값으로 적은 출석 ${r.reverted}회를 미입력으로 되돌렸습니다` : "기본값 출석을 껐습니다", { tone: "success" });
+        return true;
+      } catch (e) {
+        toast(`저장하지 못했습니다: ${msg(e)}`, { tone: "error" });
+        return false;
+      }
+    },
+    [load, refreshApp, toast],
+  );
+
   const savePeriods = useCallback(
     async (body: Parameters<typeof api.putPeriods>[0] | null) => {
       try {
@@ -314,6 +346,7 @@ export function useAttendance(semester?: string) {
     deleteCourse,
     setSemester,
     savePeriods,
+    setDefaultPresent,
   };
 }
 

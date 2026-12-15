@@ -15,7 +15,7 @@ import type { SourceRowApi, SourcesResponse } from "./types";
 export const sourceTitle = (r: Pick<SourceRowApi, "name" | "scope" | "target">) => (r.scope && r.target ? `${r.target} 공지` : r.name);
 
 /** 켰을 때 바로 받아 와야 하나 — 한 번도 안 받았거나 소속이 바뀐 뒤 아직 안 받은 것 (프로필에 소속이 없으면 받을 게 없다) */
-const needsFetch = (r: SourceRowApi) => r.enabled && (r.state === "never" || r.stale) && r.resolve !== "needs_profile" && r.resolve !== "not_found";
+const needsFetch = (r: SourceRowApi) => r.enabled && (r.state === "never" || r.stale) && (r.resolve === "ok" || r.resolve === null);
 
 export function useAcademicSources() {
   const toast = useToast();

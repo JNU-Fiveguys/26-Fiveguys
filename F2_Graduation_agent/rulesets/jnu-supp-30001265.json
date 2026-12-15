@@ -1,0 +1,36 @@
+{
+  "id": "jnu:supp:30001265",
+  "kind": "supplement",
+  "university": "전남대학교",
+  "deptCode": "30001265",
+  "department": "인공지능학부",
+  "appliesFrom": 2021,
+  "appliesTo": null,
+  "certifications": [
+    {
+      "key": "thesis",
+      "label": "졸업논문",
+      "detail": "전공프로젝트를 수행한 학생은 그 프로젝트 논문을 작성해 지도교수 확인을 받은 뒤 합격·불합격을 판정받는다",
+      "required": true,
+      "evidence": "인공지능학부 졸업안내 '졸업자격인정기준' 전공영역 (전체 입학년도)"
+    },
+    {
+      "key": "foreign_language",
+      "label": "외국어 영역",
+      "detail": "하나 이상: ① 회화시간이 포함된 영어 교과목 이수 ② 생활영어1 또는 생활영어2 이수 ③ TOEIC 600 이상 (다른 공인시험은 TOEIC 환산)",
+      "required": true,
+      "hintCourses": ["생활영어1", "생활영어2"],
+      "evidence": "인공지능학부 졸업안내 '졸업자격인정기준' 외국어영역 (2021~ 입학)"
+    }
+  ],
+  "notes": [
+    "장기수료자(수료 3년 이상)는 취업·창업 증빙으로 졸업자격인정을 받을 수 있다 (학과 졸업안내)"
+  ],
+  "source": {
+    "docName": "인공지능학부 홈페이지 졸업안내 (졸업자격인정기준)",
+    "url": "https://aisw.jnu.ac.kr/aisw/515/subview.do",
+    "checkedAt": "2026-09-28"
+  },
+  "version": 1,
+  "verified": true
+}

@@ -5,7 +5,9 @@
     cli.py attendance semester                        학기 범위 · 휴업일 · 학교 지정 보강일 (학사일정 F1 에서)
     cli.py attendance import                          시간표 자동으로 가져오기 (학사정보시스템 공개 조회, 로그인 불필요)
     cli.py attendance mark <회차 id> absent            출결 적기 (present·absent·late·excused·none) · canceled/scheduled = 휴강/되돌리기
-    cli.py attendance notices                         e클래스 공지에서 찾은 휴강 (자동 휴강 원천)
+    cli.py attendance notices                         e클래스 공지에서 찾은 휴강 · 종강 (자동 휴강 원천)
+    cli.py attendance end 운영체제 2026-12-09          종강 — 마지막 수업 날 지정 · ignore(공지의 종강 안 씀) · auto(공지대로)
+    cli.py attendance default-present on|off|run      기본값 출석 켜기/끄기(--revert: 기본값으로 적은 출석 되돌리기) · run = 앱을 켤 때처럼 지금 채우기
     cli.py attendance parse 월5월6수5                  강의시간 원문 해석 (시각 포함)
     cli.py attendance periods                         교시 ↔ 시각 (학교 시간표 모듈)
     cli.py attendance campus-context --date YYYY-MM-DD  식사 추천용 하루 시간표(JSON, 읽기 전용)
@@ -74,8 +76,20 @@ def cmd_status(a) -> int:
         print(f"    {s['levelLabel']:<3} 결석 {s['effectiveAbsent']}회 / 허용 {_n(s['allowed'])}회 · 더 빠질 수 있는 횟수 "
               f"{s['spareSessions']}회 · 미입력 {s['uncheckedSessions']}회")
         print(f"    {s['basis']}")
+        e = c["earlyEnd"]
+        if e["status"] == "applied":
+            src = "내가 지정" if e["source"] == "user" else f"e클래스 공지 '{(e['notice'] or {}).get('reason')}'"
+            print(f"    종강: 마지막 수업 {e['lastDay']} ({src}) — 그 뒤 {e['canceledCount']}회 휴강")
+        elif e["status"] in ("ignored", "needsConfirm"):
+            why = "적용 안 함" if e["status"] == "ignored" else e["candidate"].get("why")
+            print(f"    종강(걸지 않음): 공지 '{(e['notice'] or {}).get('reason')}' 의 {e['candidate']['lastDay']} — {why}")
         for h in c["noticeHints"]:
             print(f"    ⚠ 공지 '{h['reason']}' — {h['why']}")
+    dp = o["defaultPresent"]
+    last = dp["lastRun"]
+    print(f"기본값 출석: {'켜짐' if dp['enabled'] else '꺼짐'} · 이 학기에 기본값으로 적은 출석 {dp['filledCount']}회"
+          + (f" · 마지막 {last['at']} {last['filled']}회({service.TRIGGER_LABEL.get(last['trigger'], last['trigger'])})"
+             if last else ""))
     w = o["academicWarning"]
     if w.get("message"):
         print(f"학사경고: {w['message']}")
@@ -94,6 +108,8 @@ def cmd_sessions(a) -> int:
         print(f"{c['short']} — {c['summary']['basis']}")
         for s in c["sessions"]:
             why = {"academic": "학사일정", "eclass": "e클래스 공지", "user": "내가 표시"}.get(s["cancelSource"] or "", "")
+            if (s["autoCancel"] or {}).get("kind") == "end":
+                why = "종강 뒤"
             st = f"휴강({why}{' · ' + s['autoCancel']['reason'] if s['autoCancel'] and s['state'] == 'canceled' else ''})"                 if s["state"] == "canceled" else ""
             mk = " 보강" + (f"({s['makeupName']})" if s["makeupName"] else "") if s["kind"] == "makeup" else ""
             att = service.ATTENDANCE_LABEL[s["attendance"]] if s["state"] == "scheduled" else ""
@@ -152,8 +168,38 @@ def cmd_notices(a) -> int:
     for cid, v in n["byCourse"].items():
         for d, src in sorted(v["cancels"].items()):
             print(f"{names.get(cid, cid)}  {d} 휴강  ← '{src['reason']}' ({src['posted']})")
+        for st in v.get("ends") or []:
+            what = "종강 취소" if st["cancel"] else ", ".join(
+                (c["date"] or f"{c['week']}주차") + (" 부터 없음" if c["inclusive"] else " 까지") for c in st["candidates"])
+            print(f"{names.get(cid, cid)}  종강 {what}  ← '{st['reason']}' ({st['posted']})")
         for h in v["hints"]:
             print(f"{names.get(cid, cid)}  ? '{h['reason']}' — {h['why']}")
+    return 0
+
+
+def cmd_end(a) -> int:
+    body = {"earlyEnd": None if a.value == "auto" else {"ignore": True} if a.value == "ignore" else {"date": a.value}}
+    with store.connect() as con:
+        sid = a.semester or service.current_semester(con, AC.load(), datetime.now().date())
+        _, courses = service.build_semester(con, sid, datetime.now())
+        hit = [c for c in courses if a.course in (c["id"], c["short"]) or a.course in c["short"]]
+        if len(hit) != 1:
+            print("과목을 하나로 정해 주세요: " + ", ".join(c["short"] for c in hit) if hit else "그런 과목이 없습니다")
+            return 1
+        res = service.patch_course(con, hit[0]["id"], body, semester=sid)
+    e, s = res["course"]["earlyEnd"], res["course"]["summary"]
+    print(f"{res['course']['short']}: 종강 {e['lastDay'] or '없음'} ({e['status'] or '—'}) · {s['basis']}")
+    return 0
+
+
+def cmd_default_present(a) -> int:
+    with store.connect() as con:
+        if a.value == "run":
+            r = service.fill_default_present(con, trigger="cli")["run"]
+            print(f"{r['at']} 까지 끝난 수업 중 입력 없는 {r['filled']}회를 출석으로 적었습니다 ({r['semester']})")
+            return 0
+        r = service.set_default_present(con, a.value == "on", revert=a.revert)
+    print(f"기본값 출석 {'켜짐' if r['defaultPresent']['enabled'] else '꺼짐'} — 채움 {r['filled']}회 · 되돌림 {r['reverted']}회")
     return 0
 
 
@@ -201,6 +247,15 @@ def main(argv: Optional[list[str]] = None) -> int:
     p.add_argument("--date", required=True)
     p.add_argument("--semester")
     p.set_defaults(fn=cmd_campus_context)
+    p = sub.add_parser("end")
+    p.add_argument("course")
+    p.add_argument("value", help="마지막 수업 날 YYYY-MM-DD · ignore · auto")
+    p.add_argument("--semester")
+    p.set_defaults(fn=cmd_end)
+    p = sub.add_parser("default-present")
+    p.add_argument("value", choices=["on", "off", "run"])
+    p.add_argument("--revert", action="store_true", help="이 학기에 기본값으로 적은 출석을 미입력으로 되돌린다")
+    p.set_defaults(fn=cmd_default_present)
     sub.add_parser("clear").set_defaults(fn=cmd_clear)
     a = ap.parse_args(argv)
     try:

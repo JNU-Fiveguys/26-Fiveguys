@@ -12,7 +12,7 @@ import { useTimetableImport } from "@/lib/useAttendance";
 import {
   LATE_OPTIONS,
   LIMIT_OPTIONS,
-  maxPeriod,
+  periodOptions,
   meetingText,
   periodTime,
   ratioLabel,
@@ -262,8 +262,8 @@ function MeetingEditor({ course: c, att, periods, onDone }: { course: AttCourse;
       )}
       <ul className="space-y-2">
         {rows.map((r, i) => {
-          const max = maxPeriod(periods, r.weekday);
-          const opts = Array.from({ length: max }, (_, k) => k + 1);
+          const opts = periodOptions(periods, r.weekday); // 월수금·토는 0교시부터, 화목은 1~10교시
+          const max = opts[opts.length - 1];
           const t0 = periodTime(periods, r.weekday, r.from);
           const t1 = periodTime(periods, r.weekday, Math.max(r.from, r.to));
           return (
@@ -275,7 +275,7 @@ function MeetingEditor({ course: c, att, periods, onDone }: { course: AttCourse;
                   </option>
                 ))}
               </select>
-              <select className="field field-sm w-[80px]" value={Math.min(r.from, max)} onChange={(e) => set(i, { from: Number(e.target.value), to: Math.max(Number(e.target.value), r.to) })} aria-label="시작 교시">
+              <select className="field field-sm w-[80px]" value={Math.max(opts[0], Math.min(r.from, max))} onChange={(e) => set(i, { from: Number(e.target.value), to: Math.max(Number(e.target.value), r.to) })} aria-label="시작 교시">
                 {opts.map((p) => (
                   <option key={p} value={p}>
                     {p}교시
@@ -283,7 +283,7 @@ function MeetingEditor({ course: c, att, periods, onDone }: { course: AttCourse;
                 ))}
               </select>
               ~
-              <select className="field field-sm w-[80px]" value={Math.min(Math.max(r.from, r.to), max)} onChange={(e) => set(i, { to: Number(e.target.value) })} aria-label="끝 교시">
+              <select className="field field-sm w-[80px]" value={Math.max(opts[0], Math.min(Math.max(r.from, r.to), max))} onChange={(e) => set(i, { to: Number(e.target.value) })} aria-label="끝 교시">
                 {opts.filter((p) => p >= r.from).map((p) => (
                   <option key={p} value={p}>
                     {p}교시
@@ -508,6 +508,10 @@ function SemesterPanel({ data, att }: { data: AttendanceOverview; att: Attendanc
       <p className="hint mt-3">
         과목 공지의 휴강도 자동으로 켭니다 — e클래스 동기화 때 받은 &lsquo;공지&rsquo; 게시판 글에서 &lsquo;휴강&rsquo;과 날짜(9월 17일 · 9/16 · 오늘 · 다음 주 화요일)를 찾아
         그 과목의 그날 회차를 휴강으로 둡니다. 틀렸으면 회차 목록에서 &lsquo;휴강&rsquo;을 다시 눌러 풀면 됩니다.
+      </p>
+      <p className="hint mt-1">
+        학사일정보다 일찍 끝나는 과목도 챙깁니다 — 공지에 &lsquo;12월 9일 수업을 끝으로 종강&rsquo; · &lsquo;마지막 수업은 12/9&rsquo; 같은 말이 있으면 그 뒤 회차를 모두 휴강으로 둡니다.
+        공지가 없으면 과목을 펼쳐 &lsquo;종강일 지정&rsquo;으로 마지막 수업 날을 넣으세요.
       </p>
       <p className="hint mt-1">※ 시험주처럼 수업이 없는 주는 자동으로 빼지 않습니다 — 회차 목록에서 &lsquo;휴강&rsquo;을 누르세요.</p>
     </Section>

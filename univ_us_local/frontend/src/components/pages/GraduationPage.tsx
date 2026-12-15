@@ -26,6 +26,7 @@ import { Donut, ProgressBar } from "@/components/ui/Progress";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { closeQuery, navigateQuery, useQueryParam, useQueryValue } from "@/lib/useQueryState";
+import { useAppData } from "@/components/app/AppData";
 import { useGradImport, useGraduation } from "@/lib/useGraduation";
 import { useProfile } from "@/lib/useProfile";
 import { api } from "@/lib/api";
@@ -121,6 +122,20 @@ export default function GraduationPage() {
                 </option>
               ))}
             </select>
+            {rs.variants.length > 1 && (
+              <>
+                <label className="sr-only" htmlFor="variant">
+                  과정
+                </label>
+                <select id="variant" className="field field-sm w-auto" value={rs.variant} onChange={(e) => void g.setVariant(e.target.value)}>
+                  {rs.variants.map((v) => (
+                    <option key={v.key} value={v.key}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
             <Link href="/settings/requirements" className="btn btn-sm">
               기준 보기
             </Link>
@@ -157,6 +172,18 @@ export default function GraduationPage() {
             {w}
           </Banner>
         ))}
+        {rs.edited && rs.baseChanged && rs.base && (
+          <Banner
+            tone="info"
+            action={
+              <Link href="/settings/requirements" className="btn btn-sm">
+                기준 보기
+              </Link>
+            }
+          >
+            이 학과·입학년도의 공식 기준({rs.base.label})이 새로 들어왔습니다 — 지금은 예전에 저장한 내 수정본으로 계산 중입니다. 기준 보기에서 &lsquo;기본값으로 되돌리기&rsquo;를 누르면 공식 기준을 씁니다
+          </Banner>
+        )}
         <CurriculumBanner d={d} reload={g.reload} />
         {imp.running && <SyncBanner state="running">학사정보시스템에서 이수 내역을 가져오는 중입니다 — 1분쯤 걸립니다</SyncBanner>}
         <ImportProblemBanner imp={imp} />
@@ -256,9 +283,14 @@ function ImportProblemBanner({ imp }: { imp: ReturnType<typeof useGradImport> })
 /** 과목 목록(교육과정)을 아직 받지 않았으면 — 전공필수 '남은 과목'을 알 수 없다 */
 function CurriculumBanner({ d, reload }: { d: GraduationStatus; reload: () => Promise<void> }) {
   const toast = useToast();
+  const { status: appStatus } = useAppData();
   const [running, setRunning] = useState(false);
   const missing = d.ruleset.curriculum?.missing ?? [];
+  const auto = !!appStatus?.graduation?.curriculum?.running; // 프로필이 바뀌면 뒤에서 저절로 받는다
+  // 다 받으면 /api/status 의 graduation.updatedAt 이 올라가 화면이 다시 계산해 받는다 (useGraduation)
   if (!missing.length || d.ruleset.level === "none") return null;
+  if (auto && !running)
+    return <SyncBanner state="running">{d.ruleset.curriculum?.year}학년도 교육과정(과목 목록)을 받는 중입니다 — 끝나면 남은 과목을 이름으로 알려 드립니다</SyncBanner>;
   const start = async () => {
     setRunning(true);
     try {
@@ -321,7 +353,7 @@ function SummaryCard({ d, tone }: { d: GraduationStatus; tone: "ok" | "accent" |
   const t = d.total;
   const g = d.gpa;
   const pct = t.required ? Math.round((t.earned / t.required) * 100) : null;
-  const reasons = [...d.reasons.doubts, ...d.reasons.shorts, ...d.reasons.unknowns];
+  const reasons = [...d.reasons.doubts, ...d.reasons.shorts, ...d.reasons.unknowns, ...d.reasons.notes];
   return (
     <Section>
       <div className="flex flex-col items-center gap-6 md:flex-row">
@@ -338,6 +370,12 @@ function SummaryCard({ d, tone }: { d: GraduationStatus; tone: "ok" | "accent" |
           {t.short !== null && t.short > 0 && t.areaShort > 0 && t.short !== t.areaShort && (
             <p className="mt-1 text-[12px] text-faint">
               총 학점 기준 {num(t.short)}학점 · 영역 기준 {num(t.areaShort)}학점 — 더 큰 쪽을 들어야 합니다
+            </p>
+          )}
+          {t.geCap !== null && (
+            <p className={`mt-1 text-[12px] ${t.geOver > 0 ? "text-warn-text" : "text-faint"}`}>
+              교양 {num(t.geEarned)}학점 · 인정 상한 {num(t.geCap)}학점
+              {t.geOver > 0 && ` — 넘은 ${num(t.geOver)}학점은 졸업학점에 넣지 않았습니다`}
             </p>
           )}
           <p className="mt-1 text-[14px]">
@@ -384,6 +422,11 @@ function SummaryCard({ d, tone }: { d: GraduationStatus; tone: "ok" | "accent" |
                 ? {r}
               </li>
             ))}
+            {d.reasons.notes.map((r) => (
+              <li key={`n${r}`} className="text-faint">
+                · {r}
+              </li>
+            ))}
           </ul>
         </details>
       )}
@@ -396,7 +439,8 @@ function AreaList({ areas }: { areas: GradArea[] }) {
     <Section title="영역별">
       <ul className="divide-y divide-border">
         {areas.map((a) => {
-          const free = a.required === 0;
+          const free = a.required === 0; // 최소 기준이 없는 영역 — 일반선택(나머지 학점), 전공필수가 없는 학과의 전공필수 …
+          const rest = a.group === "free" || a.key === "free";
           return (
             <li key={a.key}>
               <button
@@ -409,14 +453,21 @@ function AreaList({ areas }: { areas: GradArea[] }) {
                 <span className="num text-right text-[14px]">{free ? `${num(a.earned)}학점` : `${num(a.earned)}/${num(a.required)}`}</span>
                 <span className="hidden text-[13px] md:block">
                   {free ? (
-                    <span className="text-muted">나머지 학점</span>
+                    <span className="text-muted">{rest ? "나머지 학점" : "최소 기준 없음"}</span>
                   ) : a.ok ? (
                     <StatusBadge tone="ok">충족</StatusBadge>
-                  ) : (
+                  ) : a.short > 0 ? (
                     <span className="text-accent-text">
-                      {a.short > 0 && `부족 ${num(a.short)}`}
-                      {a.missingCourses.length > 0 && `${a.short > 0 ? " · " : ""}남은 과목 ${a.missingCourses.length}`}
+                      부족 {num(a.short)}
+                      {a.missingCourses.length > 0 && !a.listExceeds && !a.coursesApprox && ` · 남은 과목 ${a.missingCourses.length}`}
                     </span>
+                  ) : (
+                    <span className="text-warn-text">학점은 채움 · 확인할 과목 {a.missingCourses.length}</span>
+                  )}
+                  {a.derived && (
+                    <Chip square className="ml-1">
+                      전공 초과분으로 채움
+                    </Chip>
                   )}
                   {a.listUnknown && (
                     <Chip square className="ml-1">
@@ -445,10 +496,15 @@ function AreaDetail({ a, areas }: { a: GradArea; areas: GradArea[] }) {
         {a.required > 0 && <span className="text-muted"> / 기준 {num(a.required)}학점</span>}
         {a.short > 0 && <span className="ml-2 text-accent-text">부족 {num(a.short)}</span>}
       </p>
-      {(a.outflow > 0 || from.length > 0) && (
+      {a.derived && (
+        <p className="rounded-lg bg-primary-soft px-3 py-2 text-[13px]">
+          이 영역의 교과목은 따로 없습니다 — 앞 영역의 기준을 넘긴 전공 학점이 여기에 쌓입니다. 단일전공만 필요하고, 복수전공·부전공을 이수하면 필요 없습니다.
+        </p>
+      )}
+      {(a.outflow > 0 || a.inflow > 0) && (
         <p className="rounded-lg bg-surface-2 px-3 py-2 text-[13px] text-muted">
-          {a.outflow > 0 && `기준을 넘은 ${num(a.outflow)}학점은 ${label(a.overflowTo)}으로 인정했습니다. `}
-          {from.map((x) => `${x.label}에서 넘어온 ${num(x.outflow)}학점을 더했습니다. `)}
+          {a.inflow > 0 && `${from.map((x) => x.label).join("·") || "앞 영역"}에서 기준을 넘겨 넘어온 ${num(a.inflow)}학점을 더했습니다. `}
+          {a.outflow > 0 && `여기서도 기준을 넘은 ${num(a.outflow)}학점은 ${label(a.overflowTo)}(으)로 넘겼습니다.`}
         </p>
       )}
       <div>
@@ -471,9 +527,15 @@ function AreaDetail({ a, areas }: { a: GradArea; areas: GradArea[] }) {
       {a.requiredCourses.length > 0 && (
         <div>
           <p className="label">
-            반드시 들을 과목 — 남은 {a.missingCourses.length} / {a.requiredCourses.length}
+            {a.listExceeds ? "이 구분의 과목 (목록 학점이 기준보다 많아 그중 골라 듣습니다)" : `반드시 들을 과목 — 남은 ${a.missingCourses.length} / ${a.requiredCourses.length}`}
             {a.coursesSource === "curriculum" && <span className="ml-1 font-normal text-faint">(교육과정검색)</span>}
           </p>
+          {a.coursesApprox && (
+            <p className="mb-2 text-[12px] text-warn-text">내 입학년도의 교육과정이 교육과정검색에 없어 가장 가까운 해의 목록을 보여 줍니다 — 참고만 하세요.</p>
+          )}
+          {!a.listExceeds && a.short === 0 && a.missingCourses.length > 0 && (
+            <p className="mb-2 text-[12px] text-warn-text">학점은 채웠는데 목록의 과목이 안 보입니다 — 대체 과목으로 이수했는지 학과에 확인하세요.</p>
+          )}
           <ul className="grid gap-1 sm:grid-cols-2">
             {a.requiredCourses.map((c) => (
               <li key={c.code ?? c.name} className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-[13px] ${c.done ? "text-muted" : "bg-accent-soft/60 font-semibold"}`}>
@@ -495,7 +557,15 @@ function AreaDetail({ a, areas }: { a: GradArea; areas: GradArea[] }) {
 
 function CheckList({ d }: { d: GraduationStatus }) {
   return (
-    <Section title="교양 영역 조건" action={<span className="text-[12px] text-faint">대학 공통 · 교양영역 칸으로 셉니다</span>}>
+    <Section
+      title="교양 영역 조건"
+      action={
+        <span className="text-[12px] text-faint">
+          대학 공통 · 교양영역 칸으로 셉니다
+          {d.ruleset.series && ` · ${d.ruleset.series === "science" ? "이공계열" : d.ruleset.series === "arts" ? "예체능계열" : "인문사회계열"}`}
+        </span>
+      }
+    >
       <ul className="divide-y divide-border">
         {d.checks.map((c) => (
           <li key={c.key} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
@@ -516,7 +586,11 @@ function CheckList({ d }: { d: GraduationStatus }) {
             </span>
             {c.state === "unknown" && (
               <p className="w-full text-[12px] text-faint">
-                {c.approximate ? "이 영역 과목을 넉넉히 세었습니다 — 인정 과목인지 학과에 확인하세요" : "교양영역 정보가 없어 모자란지 알 수 없습니다 — 이수 내역을 다시 가져오세요"}
+                {c.short > 0 && c.seriesUnknown && c.known
+                  ? "계열에 따라 필요한 조건입니다(인문사회·예체능: 자연과기술 / 이공: 인간과사회·기초과학) — 내 계열에 해당하는지 확인하세요"
+                  : c.approximate && c.short === 0
+                    ? "이 영역 과목을 넉넉히 세었습니다 — 인정 과목인지 학과에 확인하세요"
+                    : "교양영역 정보가 없어 모자란지 알 수 없습니다 — 이수 내역을 다시 가져오세요"}
               </p>
             )}
           </li>
@@ -629,6 +703,9 @@ function Basis({ d }: { d: GraduationStatus }) {
 
 /* ------------------------------------------------------------------ 이수 과목 탭 */
 
+/** 자동으로 빠진 과목 중 사용자가 '넣기'로 살릴 수 있는 것 — F 같은 취득 실패·포기는 살릴 수 없다 */
+const canKeep = (c: GradCourseRow) => /^(재수강|같은 과목|성적이 아직)/.test(c.excludedReason ?? "");
+
 function CourseTable({ d, g, imp, track }: { d: GraduationStatus; g: G; imp: ReturnType<typeof useGradImport>; track: Track }) {
   const toast = useToast();
   const [filter, setFilter] = useQueryParam("filter", "all", FILTERS);
@@ -738,7 +815,7 @@ function CourseTable({ d, g, imp, track }: { d: GraduationStatus; g: G; imp: Ret
                             onChange={(e) => void changeArea(c, e.target.value)}
                           >
                             <option value="">{c.areaSetBy === "map" ? `구분대로 · ${areaLabel(c.area)}` : c.areaSetBy === "user" ? "구분대로" : "미분류"}</option>
-                            {d.ruleset.areas.map((a) => (
+                            {d.ruleset.areas.filter((a) => !a.derived).map((a) => (
                               <option key={a.key} value={a.key}>
                                 {a.label}
                               </option>
@@ -758,18 +835,29 @@ function CourseTable({ d, g, imp, track }: { d: GraduationStatus; g: G; imp: Ret
                           >
                             <Trash2 aria-hidden />
                           </button>
-                        ) : (
-                          (!c.excluded || c.excludedByUser) && (
+                        ) : c.excluded && !c.excludedByUser ? (
+                          // 자동으로 빠진 과목 — 재수강·같은 과목 두 번·성적 없음은 '넣기'로 살릴 수 있다 (같은 번호로 반복 이수가 인정되는 과목 등)
+                          canKeep(c) && (
                             <button
                               type="button"
                               className="btn btn-ghost btn-sm"
-                              title={c.excludedByUser ? "다시 계산에 넣기" : "계산에서 빼기 — 원본은 학사시스템이라 지우지 않습니다"}
-                              onClick={() => void g.patchCourse(c.id, { excluded: !c.excludedByUser })}
+                              title="이 과목도 학점으로 인정되면 계산에 넣습니다 (같은 번호로 반복 이수하는 과목 · 성적이 늦게 뜬 과목)"
+                              onClick={() => void g.patchCourse(c.id, { keep: true })}
                             >
-                              {c.excludedByUser ? <Undo2 aria-hidden /> : <CircleX aria-hidden />}
-                              {c.excludedByUser ? "넣기" : "빼기"}
+                              <Undo2 aria-hidden />
+                              넣기
                             </button>
                           )
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm"
+                            title={c.excludedByUser ? "다시 계산에 넣기" : c.keepByUser ? "'넣기'를 풀고 자동 판단으로 되돌리기" : "계산에서 빼기 — 원본은 학사시스템이라 지우지 않습니다"}
+                            onClick={() => void g.patchCourse(c.id, c.excludedByUser ? { excluded: false } : c.keepByUser ? { keep: false } : { excluded: true })}
+                          >
+                            {c.excludedByUser || c.keepByUser ? <Undo2 aria-hidden /> : <CircleX aria-hidden />}
+                            {c.excludedByUser ? "넣기" : c.keepByUser ? "되돌리기" : "빼기"}
+                          </button>
                         )}
                       </td>
                     </tr>
@@ -786,7 +874,8 @@ function CourseTable({ d, g, imp, track }: { d: GraduationStatus; g: G; imp: Ret
         )}
       </div>
       <p className="mt-3 text-[12px] text-faint">
-        F·NP·W 와 포기 과목은 자동으로 빠지고, 재수강 과목은 성적이 가장 높은 1건만 셉니다. {TRACK_LABEL[track]} 기준으로 분류했습니다.
+        F·NP·W 와 포기 과목은 자동으로 빠집니다. 같은 과목을 다시 들었으면 마지막 수강분만 셉니다(교학규정 — 재수강하면 원래 학점은 무효). 같은 번호로 반복 이수가
+        인정되는 과목은 &lsquo;넣기&rsquo;로 살리세요. {TRACK_LABEL[track]} 기준으로 분류했습니다.
       </p>
     </div>
   );
@@ -880,7 +969,7 @@ function AddCourseModal({ open, d, onAdd }: { open: boolean; d: GraduationStatus
               영역
             </label>
             <select id="ca" className="field" value={f.area} onChange={(e) => set("area", e.target.value)}>
-              {d.ruleset.areas.map((a) => (
+              {d.ruleset.areas.filter((a) => !a.derived).map((a) => (
                 <option key={a.key} value={a.key}>
                   {a.label}
                 </option>
@@ -981,7 +1070,9 @@ function WhatIf({ d, track }: { d: GraduationStatus; track: Track }) {
       <div className="space-y-4">
         <Section title="가정을 넣어 보세요" action={<span className="text-[12px] text-faint">과목을 추천하지는 않습니다</span>}>
           <ul className="space-y-3">
-            {d.areas.map((ar) => (
+            {d.areas
+              .filter((ar) => !ar.derived) // 전공심화처럼 직접 듣는 과목이 없는 영역은 앞 영역(전공선택)에 넣은 학점이 넘어와 찬다
+              .map((ar) => (
               <li key={ar.key} className="flex items-center gap-3">
                 <span className="w-20 text-[14px] font-semibold">{ar.label}</span>
                 <span className="text-[14px] text-muted">+</span>
@@ -1003,6 +1094,11 @@ function WhatIf({ d, track }: { d: GraduationStatus; track: Track }) {
               </li>
             ))}
           </ul>
+          {d.areas.some((ar) => ar.derived) && (
+            <p className="mt-3 text-[12px] text-faint">
+              {d.areas.filter((ar) => ar.derived).map((ar) => ar.label).join("·")}은(는) 전공선택에 넣은 학점 중 기준을 넘긴 만큼 채워집니다.
+            </p>
+          )}
           {missing.length > 0 && (
             <div className="mt-4 border-t border-border pt-3">
               <p className="label">남은 과목을 들으면</p>

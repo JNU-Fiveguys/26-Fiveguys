@@ -122,3 +122,34 @@ def test_lookup_statuses():
     # 같은 이름은 한 번만 검색, 괄호 이름은 0건일 때만 괄호 앞으로 다시
     assert fake.calls.count("운영체제") == 1
     assert fake.calls[-2:] == ["산학협력프로젝트(캡스톤디자인)", "산학협력프로젝트"]
+
+
+def test_zero_period_and_blank_times():
+    """2026-11-27 G7 전 학과 점검 — 학부시간표 3,502개 분반 중 55개가 0교시('토0토1' · '월0월11'), 1개가 '****'."""
+    ms = T.parse_times("토0토1", ["예-101", "예-101"])
+    assert ms == [{"weekday": 5, "periods": [0, 1], "room": "예-101"}]
+    pm = sessions.default_period_map()
+    assert sessions.period_span(5, [0, 1], pm) == ("08:00", "09:50")        # 0교시는 1교시 앞 한 시간 (문서에 없는 값)
+    assert sessions.period_span(1, [0], pm) == ("08:00", "08:50")           # 화·목 표에 없으면 월수금 표로
+    assert T.normalize_meetings(ms)[0]["periods"] == [0, 1]                 # 저장 검사도 통과
+    assert T.parse_times("월0수0")[1]["periods"] == [0]
+    assert T.parse_times("****") == [] and T.parse_times(" - ") == []
+    with pytest.raises(T.ParseError):
+        T.parse_times("월16")
+
+
+def test_search_names_strip_class_type_tail():
+    """시간표 교과목명에는 수업 형태 꼬리가 붙는다('… 영어 30%' · '… 혼합수업(대면+실시간)') — 검색창은 꼬리 없는 이름만 찾는다."""
+    assert T.search_names("유기화학2 혼합수업(대면+실시간)") == ["유기화학2 혼합수업(대면+실시간)", "유기화학2", "유기화학2 혼합수업"]
+    assert T.search_names("소프트웨어공학론 영어 30%")[1] == "소프트웨어공학론"
+    assert T.search_names("인공지능기초 군 복무 원격수업")[1] == "인공지능기초"
+    assert T.search_names("정보문화사 콘텐츠 활용수업")[1] == "정보문화사"
+
+
+def test_lookup_zero_period_found_and_stars_no_time():
+    fake = FakeSearch({"관현악전공실기2": [_row("MSC1098", "1", "토0토1")], "IoT시스템설계2": [_row("SIT0018", "2", "****")]})
+    res = {r["courseId"]: r for r in T.lookup([
+        {"id": "m", "short": "관현악전공실기2", "code": "MSC1098", "section": "1"},
+        {"id": "s", "short": "IoT시스템설계2", "code": "SIT0018", "section": "2"}], 2026, "2", search=fake)}
+    assert res["m"]["status"] == "found" and res["m"]["message"] == "토 0·1교시"
+    assert res["s"]["status"] == "no_time"

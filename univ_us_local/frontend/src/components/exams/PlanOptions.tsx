@@ -11,6 +11,8 @@ import { hm, type Difficulty, type ExamDetail, type PlanOptionsInput, type PlanP
 // → ③ 하루 몇 시간(총 시간을 학습일에 자유롭게 나눈다, TimeAllocator). 예전에는 학습일 수로 똑같이 나누기만 했다.
 // 분량은 쪽수로만 받는다(시간(분) 단위는 뺐다). F4 자료에서 쪽수를 자동으로 채우고(F5-R10), 없으면 직접 넣는다(F5-R11).
 // 계산은 서버가 한다 — 옵션을 바꾸면 미리보기를 조용히 다시 받아 총 시간·날마다의 분량이 바로 따라온다.
+// 2026-11-28(F5-R16): 기말고사의 범위는 **그 과목의 중간고사 날짜부터 e클래스에 올라온 자료**다 — '범위 주차' 칩도
+// 그 자료의 주차만 나온다. 전 범위 시험이면 '중간고사 범위도 포함'을 켠다(시험에 저장된다 — 카드·자료 체크도 같이 바뀐다).
 
 const ROW = "grid grid-cols-[92px_1fr] items-start gap-3";
 const WD = ["일", "월", "화", "수", "목", "금", "토"];
@@ -21,8 +23,10 @@ export function PlanOptions({
   preview,
   difficulties,
   calculating,
+  busy,
   onChange,
   onCalc,
+  onIncludeMidterm,
 }: {
   detail: ExamDetail;
   value: PlanOptionsInput;
@@ -31,12 +35,20 @@ export function PlanOptions({
   /** 고를 수 있는 값은 서버가 준다 (/api/exams 의 difficulties) */
   difficulties: { key: Difficulty; label: string; pageMinutes: number }[];
   calculating: boolean;
+  busy?: boolean;
   onChange: (patch: PlanOptionsInput) => void;
   onCalc: () => void;
+  /** 기말고사 — 중간고사 범위도 넣을지 (전 범위 시험). 시험에 저장한다 */
+  onIncludeMidterm?: (include: boolean) => void;
 }) {
   const [draft, setDraft] = useState<string | null>(null); // 학습일 칸에 치는 중인 글자 (null = 치고 있지 않음)
-  const weeks = detail.scopeChoices.weeks;
   const picked = new Set(value.scopeWeeks ?? []);
+  // 칩 = 이 시험의 기본 범위 안에 올라온 자료의 주차(기말고사면 중간고사 뒤 자료의 주차) + 이미 골라 둔 주차(끌 수 있게)
+  const weeks = [...new Set([...detail.scopeChoices.weeks, ...picked])].sort((a, b) => a - b);
+  // 기말고사 범위가 갈리는 날 — 중간고사가 없는 과목·옛 서버면 없다
+  const boundary = detail.scope.boundary ?? null;
+  const widened = !!detail.scope.includeMidterm;
+  const cut = detail.scope.cutFiles ?? 0;
   const scope = preview?.scope ?? null;
   const autoPages = scope ? scope.pages : (detail.scope.pages ?? 0);
   const noMaterials = !autoPages && !value.totalPages;
@@ -61,25 +73,50 @@ export function PlanOptions({
       <Part n={1} title="얼마나 공부할까">
         {noMaterials && <Banner tone="info">범위 안 강의자료의 쪽수를 찾지 못했습니다 — 쪽수를 직접 넣으면 계획을 만들 수 있습니다.</Banner>}
         <div className="space-y-2.5">
-          {weeks.length > 0 && (
+          {(weeks.length > 0 || boundary) && (
             <div className={ROW}>
               <span className="pt-1.5 font-semibold text-muted">범위 주차</span>
-              <span className="flex flex-wrap gap-1.5">
-                {weeks.map((w) => (
-                  <button
-                    key={w}
-                    type="button"
-                    aria-pressed={picked.has(w)}
-                    onClick={() => toggleWeek(w)}
-                    className={`chip ${picked.has(w) ? "bg-primary text-on-primary" : "bg-surface-3 text-muted"}`}
-                  >
-                    {w}주
-                  </button>
-                ))}
-                {picked.size > 0 && (
-                  <button type="button" className="chip border border-dashed border-border-strong text-muted" onClick={() => onChange({ scopeWeeks: [], totalPages: 0 })}>
-                    전체
-                  </button>
+              <span className="min-w-0 space-y-1.5">
+                {weeks.length > 0 && (
+                  <span className="flex flex-wrap gap-1.5">
+                    {weeks.map((w) => (
+                      <button
+                        key={w}
+                        type="button"
+                        aria-pressed={picked.has(w)}
+                        onClick={() => toggleWeek(w)}
+                        className={`chip ${picked.has(w) ? "bg-primary text-on-primary" : "bg-surface-3 text-muted"}`}
+                      >
+                        {w}주
+                      </button>
+                    ))}
+                    {picked.size > 0 && (
+                      <button type="button" className="chip border border-dashed border-border-strong text-muted" onClick={() => onChange({ scopeWeeks: [], totalPages: 0 })}>
+                        전체
+                      </button>
+                    )}
+                  </span>
+                )}
+                {/* 기말고사 — 왜 이 주차만 나오는지 말하고, 전 범위 시험이면 한 번에 넓힌다 (F5-R16) */}
+                {boundary && (
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted">
+                    <span>
+                      {widened
+                        ? "중간고사 범위까지 전부 셉니다."
+                        : `${boundary.label}부터 e클래스에 올라온 자료만 셉니다${cut ? ` (그 전 자료 ${cut}개 제외)` : ""}.`}
+                    </span>
+                    {onIncludeMidterm && (
+                      <button
+                        type="button"
+                        className="chip border border-dashed border-border-strong text-muted"
+                        aria-pressed={widened}
+                        disabled={busy}
+                        onClick={() => onIncludeMidterm(!widened)}
+                      >
+                        {widened ? "중간고사 이후만" : "중간고사 범위도 포함"}
+                      </button>
+                    )}
+                  </span>
                 )}
               </span>
             </div>

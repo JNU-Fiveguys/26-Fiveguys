@@ -12,6 +12,7 @@ import type { MaterialsStatus } from "./materials";
 import type { ScholarshipStatus } from "./scholarships";
 import type { ActivityStatus } from "./activities";
 import type { BriefingStatus } from "./briefing";
+import type { ChatStatus } from "./chat";
 
 export type { ClassProps } from "./attendance";
 export type { StudyProps } from "./placement";
@@ -180,12 +181,14 @@ export interface Status {
   scholarship?: ScholarshipStatus; // F11 — 해당 · 확인 필요 · 마감 임박 · 수집 상태 · updatedAt
   activity?: ActivityStatus; // F12 — 내 관심사 · 관련 있음 · 담은 것 · 마감 임박 · 수집 상태 · updatedAt
   briefing?: BriefingStatus; // C4 — 오늘 브리핑 상태(ready·before·pending·off) · 한 줄 · 건수 · updatedAt
+  chat?: ChatStatus; // F9 — 대화(분석 서비스) 사용 가능 · LLM 설정 여부 · 오류
 }
 
 /* ---------------------------------------------------------------- F1 학사 원천·수집 */
 
-/** needs_profile = 프로필에 소속이 없어 대기 · not_found = 소속 홈페이지를 학교 목록에서 못 찾음 (③·④) */
-export type SourceState = "ok" | "failed" | "format_changed" | "never" | "needs_profile" | "not_found";
+/** needs_profile = 프로필에 소속이 없어 대기 · not_found = 소속 홈페이지를 학교 목록에서 못 찾음 (③·④)
+ *  same_as_dept = ③ 단과대학 홈페이지가 곧 ④ 학부 홈페이지(또는 단과대학에 속하지 않는 학부) — ④ 가 읽어 ③ 은 건너뜀 */
+export type SourceState = "ok" | "failed" | "format_changed" | "never" | "needs_profile" | "not_found" | "same_as_dept";
 
 /** F1 수집 실행 상태. exit_code: 0 성공 · 1 일부 원천 실패 · 3 다른 실행이 진행 중 · 4 전부 실패 */
 export interface AcademicSync {
@@ -234,8 +237,9 @@ export interface AcademicSourceState {
   scope: "college" | "dept" | null;
   /** 프로필의 소속 이름 (예: 인공지능학부) */
   target: string | null;
-  /** ok = 홈페이지를 찾음 · needs_profile = 프로필에 소속 없음 · not_found = 학교 목록에 없음 */
-  resolve: "ok" | "needs_profile" | "not_found" | null;
+  /** ok = 홈페이지를 찾음 · needs_profile = 프로필에 소속 없음 · not_found = 학교 목록에 없음
+   *  same_as_dept = (③ 만) 단과대학 공지가 따로 없다 — '내 학부 공지'가 같은 게시판을 읽는다 */
+  resolve: "ok" | "needs_profile" | "not_found" | "same_as_dept" | null;
   /** 마지막으로 받은 뒤 소속·지정 주소가 바뀜 → 다음 수집에서 새 게시판을 읽는다 */
   stale: boolean;
 }

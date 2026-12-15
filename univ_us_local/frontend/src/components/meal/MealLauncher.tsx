@@ -13,6 +13,8 @@ const DEFAULT_SIZE = 112;
 const MIN_SIZE = 72;
 const MAX_SIZE = 160;
 const MASCOT_IMAGE = "/images/jeonryong-spoon-fork-3d.png";
+// 아래쪽에 입력창이 붙는 대화 화면 — 학사 대화(/chat)와 캠퍼스 대화(/campus/chat). 버튼을 입력창 위로 올린다.
+const CHAT_PAGES = new Set(["/chat", "/chat/", "/campus/chat", "/campus/chat/"]);
 
 // CA1의 화면과 상태를 그대로 보존한다. 앱의 학사 페이지에는 버튼만 추가한다.
 export default function MealLauncher() {
@@ -65,7 +67,7 @@ export default function MealLauncher() {
       <button
         ref={launcher}
         type="button"
-        className={`${styles.launcher} ${pathname === "/chat" || pathname === "/chat/" ? styles.aboveComposer : ""}`}
+        className={`${styles.launcher} ${CHAT_PAGES.has(pathname) ? styles.aboveComposer : ""}`}
         style={{ opacity, width: size, height: size }}
         onClick={open}
         aria-label="전룡이 식당 추천 열기"

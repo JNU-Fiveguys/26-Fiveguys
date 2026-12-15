@@ -67,12 +67,19 @@ def type_of(mod: str, raw: str, source: str) -> str:
     return "일정"
 
 
+NOT_DONE_WORDS = ("안함", "미제출", "미시청", "없음", "하지않", "않음", "임시", "초안", "재제출", "재개",
+                  "notsubmitted", "noattempt", "nothing", "draft", "reopened", "未提出", "未提交", "下書き", "草稿", "再開")
+DONE_WORDS = ("완료", "제출됨", "submitted", "提出済", "已提交", "完了")
+
+
 def is_submitted(status: str) -> bool:
-    """e클래스 '제출 여부' 문구 → 제출했는가. '제출 완료'·'제출됨'·'시청 완료'(동영상) 는 참, '제출 안 함'·'미제출'·'미시청'·'없음' 은 거짓."""
-    s = (status or "").replace(" ", "")
-    if not s or any(w in s for w in ("안함", "미제출", "미시청", "없음", "하지않", "않음")):
+    """상태 글자 → 끝났는가 — **수집기가 done 을 적지 않은 예전 JSON 에만** 쓴다(지금 수집기는 Moodle 상태 클래스로 done 을 정한다).
+    '제출 완료'·'채점 완료'·'시청 완료'·'Submitted for grading'·'提出済み'·'已提交' 은 참,
+    '제출 안 함'·'미제출'·'미시청'·'임시 저장 (미제출)'·'재제출 요청'·'No attempt'·'Draft (not submitted)' 는 거짓."""
+    s = (status or "").replace(" ", "").lower()
+    if not s or any(w in s for w in NOT_DONE_WORDS):
         return False
-    return "완료" in s or "제출됨" in s
+    return any(w in s for w in DONE_WORDS)
 
 
 def norm_due(s: str) -> str:
@@ -113,11 +120,15 @@ def incoming(now: datetime) -> tuple[dict[str, dict], dict]:
             "course_id": cid,
             "name": src.get("name", "") or a.get("name", ""), "url": url,
             "start": norm_due(start), "due": norm_due(due) or norm_due(a.get("due", "")),
-            "status": status or a.get("submitted", "") or "", "graded": a.get("graded", "") or "",
+            "status": status or a.get("label") or a.get("submitted", "") or "", "graded": a.get("graded", "") or "",
             "description": a.get("description", "") or src.get("description", "") or "",
             "attachments": json.dumps(a.get("attachments", []) or [], ensure_ascii=False),
         }
-        row["submitted"] = int(is_submitted(row["status"]))
+        # 끝났는가 = 수집기가 정한 done (과제: 제출 완료 · 채점됨 / 동영상: 시청 완료). 모르면(예전 JSON · 시청 확인 불가) 글자로
+        done = src.get("done")
+        if done is None:
+            done = a.get("done")
+        row["submitted"] = int(bool(done)) if done is not None else int(is_submitted(row["status"]))
         prev = out.get(iid)
         if prev is None or (prev["source"] == "calendar" and source != "calendar"):
             out[iid] = row
@@ -130,7 +141,7 @@ def incoming(now: datetime) -> tuple[dict[str, dict], dict]:
                 it.get("status", ""))
     for a in assigns:                       # 마감이 없는 과제도 목록에는 둔다 (8절 — 캘린더에는 안 올린다)
         if isinstance(a, dict) and item_id({"url": a.get("url"), "cmid": a.get("cmid")}) not in out:
-            put(a, "assign", "과제", "", a.get("due", ""), a.get("submitted", ""))
+            put(a, "assign", "과제", "", a.get("due", ""), a.get("label") or a.get("submitted", ""))
     cal_count = sum(1 for it in items if isinstance(it, dict) and (it.get("source") or "calendar") == "calendar")
     return out, {"stamp": stamp, "courseIds": set(course_ids.values()), "calendarCount": cal_count}
 

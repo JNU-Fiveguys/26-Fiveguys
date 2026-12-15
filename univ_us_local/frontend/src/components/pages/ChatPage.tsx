@@ -2,264 +2,318 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, FileText, KeyRound, MessageCircle, Send, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowRight, CalendarCheck, Download, MessageCircle, Send, Trash2, TriangleAlert } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { Banner } from "@/components/ui/Feedback";
 import { Chip } from "@/components/ui/Chip";
+import { ProgressBar } from "@/components/ui/Progress";
+import { useToast } from "@/components/ui/Toast";
+import { useAppData } from "@/components/app/AppData";
+import { DEFAULT_CATEGORIES } from "@/components/events/EventForm";
 import { useQueryValue } from "@/lib/useQueryState";
-import { assistantApi, type LinkCard, type LlmSettings, type MaterialCard, type Pending, type SourceCard } from "@/lib/assistant";
+import { api } from "@/lib/api";
+import { CHAT_EXAMPLES } from "@/lib/demo";
+import type { ChatLocalModel, ChatMsg, ChatPreview, ChatStatus, PreviewEdits } from "@/lib/chat";
+import type { CategoryInfo, CategoryKey } from "@/lib/types";
+import { addDays, fmtDateTime, fmtTime, parseLocal, toDateStr, toInputDateTime } from "@/lib/dates";
 
-// /chat — 내 데이터로 답하는 대화 (CA2 대화 엔진 + 이 PC 에 모아 둔 학사일정·과제·시험·출결·졸업 학점·강의자료 도구).
-// 모델 연결 전에는 공개 캠퍼스 자료를 검색한다. 강의자료 본문은 동의한 뒤에만 외부 AI 로 나간다. 알림 예약은 미리보기를 확인한다.
-// 대화 기록은 이 화면에만 있다.
+// /chat — 학사 대화(F9). 날짜 구분선이 있는 전체 내역 + 같은 입력창(14-5). 쓰기는 미리보기 카드를 확인해야만 실행된다(14-4).
+// 캠퍼스 대화(CA2)는 다른 화면이다 — /campus/chat (pages/CampusChatPage.tsx). 둘은 서로 링크하지 않고 대시보드에서 따로 연다.
+// 메시지는 서버(F9_Chat_agent)가 만들어 저장한다 — 화면은 받은 것을 붙인다. 다만 보낸 말은 답을 기다리는 동안
+// 먼저 내 말풍선으로 그려 두고(그 아래 '답을 만드는 중'), 서버가 저장한 메시지가 오면 그 자리에서 바꿔 끼운다(14-7).
+// 답은 이 PC 안에서 도는 내장 모델이 만든다. 모델 파일은 처음 한 번, 사용자가 눌렀을 때만 내려받는다(ModelSetup).
 
-type Msg =
-  | { id: string; role: "user"; text: string }
-  | {
-      id: string;
-      role: "assistant";
-      text: string;
-      status?: string;
-      cards: SourceCard[];
-      materials: MaterialCard[];
-      links: LinkCard[];
-      consent?: { text: string; question: string };
-      notices: string[];
-      pending: (Pending & { state: "pending" | "confirmed" | "canceled" })[];
-      error?: string;
-      warn?: { text: string; question: string };
-    };
+const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-const CAMPUS_EXAMPLES = ["오늘 학식 메뉴는 어디서 봐?", "교내 서점은 어디야?", "풋살장 예약은 며칠 전부터 돼?"];
-const CONNECTED_EXAMPLES = [CAMPUS_EXAMPLES[0], "이번 주 마감 뭐 남았어?", "다음 시험 언제야?", "졸업까지 몇 학점 남았어?"];
-const TOOL_LABEL: Record<string, string> = {
-  search_campus_info: "자료를 찾는 중…",
-  create_reminder: "알림 미리보기를 만드는 중…",
-  get_schedule: "캘린더를 보는 중…",
-  get_assignments: "과제를 보는 중…",
-  get_exams: "시험 일정을 보는 중…",
-  get_attendance: "출결을 보는 중…",
-  get_graduation: "졸업요건을 보는 중…",
-  list_materials: "강의자료 목록을 보는 중…",
-  search_materials: "강의자료를 훑는 중…",
-};
+/** 화면에 그리는 메시지 — k 는 화면 key. 먼저 그린 내 말풍선을 서버 메시지로 바꿔 끼워도 key 가 그대로라 다시 나타나지 않는다 */
+type Row = ChatMsg & { k?: string };
+
+/** 서버가 돌려준 메시지 — 같은 id 는 바꿔 끼우고(화면 key 는 그대로), 새 것은 뒤에 붙인다 */
+function merge(xs: Row[], incoming: ChatMsg[]): Row[] {
+  const byId = new Map(incoming.map((m) => [m.id, m]));
+  const have = new Set(xs.map((x) => x.id));
+  return [
+    ...xs.map((x) => {
+      const n = byId.get(x.id);
+      return n ? { ...n, k: x.k } : x;
+    }),
+    ...incoming.filter((m) => !have.has(m.id)),
+  ];
+}
+
+/** 409 중 서버 상태가 이미 바뀐 경우(만료·이미 처리) — 이력을 다시 받아 카드 상태를 맞춘다 */
+const isStale = (msg: string) => msg.includes("만료") || msg.includes("이미 처리");
+
+/** pending 이지만 expiresAt('YYYY-MM-DDTHH:MM:SS' 로컬)이 지났으면 서버를 기다리지 않고 만료로 그린다 */
+function shownState(m: ChatPreview, now: number): ChatPreview["state"] {
+  if (m.state !== "pending" || !now || !m.expiresAt) return m.state;
+  const t = parseLocal(m.expiresAt).getTime();
+  return Number.isFinite(t) && t <= now ? "expired" : m.state;
+}
 
 export default function ChatPage() {
+  const toast = useToast();
+  const { status: appStatus, refresh } = useAppData();
+  const categories = appStatus?.categories ?? DEFAULT_CATEGORIES;
   const q = useQueryValue("q");
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useState<Row[]>([]);
+  const [chatStatus, setChatStatus] = useState<ChatStatus | null>(null);
+  const [local, setLocal] = useState<ChatLocalModel | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [settings, setSettings] = useState<LlmSettings | null>(null);
-  const [showSettings, setShowSettings] = useState(false);
-  const [settingsLoading, setSettingsLoading] = useState(true);
-  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [thinking, setThinking] = useState(false);
   const end = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const sentQ = useRef(false);
-  const history = useRef<{ role: "user" | "assistant"; content: string }[]>([]);
-  const request = useRef<AbortController | null>(null);
-  const pendingWarning = useRef<string | null>(null);
-  const mounted = useRef(false);
-  const awaitingWarning = msgs.some((m) => m.role === "assistant" && m.warn);
+  const busy = useRef(false);
+  const refocus = useRef(false);
+  const load = useRef<Promise<ChatStatus> | null>(null);
+  const [now, setNow] = useState(0);
 
-  const loadSettings = useCallback(async () => {
-    setSettingsLoading(true);
-    setSettingsError(null);
-    try {
-      setSettings(await assistantApi.settings());
-    } catch {
-      setSettingsError("AI 연결 설정을 불러오지 못했습니다. 다시 시도해 주세요.");
-    } finally {
-      setSettingsLoading(false);
-    }
-  }, []);
+  const ready = !!(chatStatus?.available && chatStatus.llmConfigured);
+  const locked = !ready || thinking;
 
   useEffect(() => {
-    mounted.current = true;
-    void loadSettings();
+    let alive = true;
+    const st = api.chatStatus().catch((): ChatStatus => ({ available: false, llmConfigured: false }));
+    const hist = api.chatMessages().catch((e) => {
+      toast(errText(e), { tone: "error" });
+      return { messages: [] as ChatMsg[] };
+    });
+    load.current = Promise.all([st, hist]).then(([s, h]) => {
+      if (alive) {
+        setChatStatus(s);
+        setLocal(s.local ?? null);
+        setMsgs((xs) => merge(h.messages, xs));
+        setLoaded(true);
+      }
+      return s;
+    });
     return () => {
-      mounted.current = false;
-      // StrictMode immediately reattaches effects. Abort only an actual unmount.
-      queueMicrotask(() => { if (!mounted.current) request.current?.abort(); });
+      alive = false;
     };
-  }, [loadSettings]);
+  }, [toast]);
 
-  const send = async (question: string, confirmPii = false) => {
-    if (request.current || (!confirmPii && pendingWarning.current) || !question.trim()) return;
-    const controller = new AbortController();
-    request.current = controller;
-    if (confirmPii) pendingWarning.current = null;
-    setBusy(true);
-    setText("");
-    const aid = `a${Date.now()}`;
-    setMsgs((m) => [
-      ...(confirmPii ? m.filter((x) => !(x.role === "assistant" && x.warn)) : [...m, { id: `u${Date.now()}`, role: "user" as const, text: question }]),
-      { id: aid, role: "assistant", text: "", cards: [], materials: [], links: [], notices: [], pending: [] },
-    ]);
-    const patch = (f: (a: Extract<Msg, { role: "assistant" }>) => Partial<Extract<Msg, { role: "assistant" }>>) => {
-      if (!controller.signal.aborted)
-        setMsgs((m) => m.map((x) => (x.id === aid && x.role === "assistant" ? { ...x, ...f(x) } : x)));
+  // 모델을 내려받는 동안 진행 상황을 1.5초마다 다시 받는다. 끝나면 상태를 새로 받아 입력창을 푼다.
+  const downloading = local?.state === "downloading";
+  useEffect(() => {
+    if (!downloading) return;
+    let alive = true;
+    const iv = window.setInterval(() => {
+      api
+        .chatModel()
+        .then((m) => {
+          if (!alive) return;
+          setLocal(m);
+          if (m.state !== "downloading")
+            return api.chatStatus().then((s) => {
+              if (alive) setChatStatus(s);
+            });
+        })
+        .catch(() => {});
+    }, 1500);
+    return () => {
+      alive = false;
+      window.clearInterval(iv);
     };
-    let answer = "";
-    let warned = false;
+  }, [downloading]);
+
+  const startDownload = async () => {
     try {
-      // A question awaiting privacy approval must never enter subsequent request history.
-      await assistantApi.chat([...history.current, { role: "user" as const, content: question }].slice(-12), confirmPii, (e) => {
-        if (controller.signal.aborted) return;
-        if (e.event === "delta") {
-          answer += e.data;
-          patch(() => ({ text: answer }));
-        } else if (e.event === "tool") patch(() => ({ status: TOOL_LABEL[e.data.name] ?? "처리 중…" }));
-        else if (e.event === "card" && e.data.type === "source") {
-          const card = e.data.data;
-          patch((a) => ({ cards: [...a.cards, card] }));
-        } else if (e.event === "card" && e.data.type === "material") {
-          const card = e.data.data;
-          patch((a) => ({ materials: [...a.materials, card] }));
-        } else if (e.event === "card" && e.data.type === "link") {
-          const link = e.data.data;
-          patch((a) => (a.links.some((l) => l.href === link.href) ? {} : { links: [...a.links, link] }));
-        } else if (e.event === "card" && e.data.type === "notice") {
-          const notice = e.data.data.text;
-          patch((a) => ({ notices: [...a.notices, notice] }));
-        } else if (e.event === "consent") patch(() => ({ consent: { text: e.data.text, question } }));
-        else if (e.event === "pending") patch((a) => ({ pending: [...a.pending, { ...e.data, state: "pending" as const }] }));
-        else if (e.event === "error") patch(() => ({ error: e.data }));
-        else if (e.event === "warn") {
-          warned = true;
-          pendingWarning.current = aid;
-          patch(() => ({ warn: { text: e.data.text, question } }));
-        }
-        else if (e.event === "mode") setSettings((s) => (s ? { ...s, configured: false } : s));
-      }, controller.signal);
-    } catch (err) {
-      patch(() => ({ error: err instanceof Error ? err.message : "답하지 못했습니다" }));
-    }
-    patch(() => ({ status: undefined }));
-    if (!controller.signal.aborted && !warned) {
-      history.current.push({ role: "user", content: question });
-      if (answer) history.current.push({ role: "assistant", content: answer });
-    }
-    if (request.current === controller) {
-      request.current = null;
-      setBusy(false);
+      setLocal(await api.chatModelDownload());
+    } catch (e) {
+      toast(errText(e), { tone: "error" });
     }
   };
 
-  useEffect(() => {
-    if (q && !sentQ.current) {
-      sentQ.current = true;
-      void send(q);
+  const stopDownload = async () => {
+    try {
+      setLocal(await api.chatModelCancel());
+    } catch (e) {
+      toast(errText(e), { tone: "error" });
     }
-  }, [q]);
+  };
+
+  // 미리보기 만료 판정용 시계 (15초)
+  useEffect(() => {
+    const tick = () => setNow(Date.now());
+    const t0 = window.setTimeout(tick, 0);
+    const iv = window.setInterval(tick, 15000);
+    return () => {
+      window.clearTimeout(t0);
+      window.clearInterval(iv);
+    };
+  }, []);
+
+  const send = useCallback(async (t: string) => {
+    if (busy.current) return;
+    busy.current = true;
+    setText("");
+    // 답을 기다리는 동안 보낸 말을 먼저 보여 준다 — 서버가 저장한 메시지(echo)가 오면 이 말풍선 자리에 바꿔 끼운다
+    const tempId = `local-u-${Date.now()}`;
+    setMsgs((m) => [...m, { id: tempId, k: tempId, role: "user", text: t, at: toInputDateTime(new Date()) }]);
+    setThinking(true);
+    try {
+      const res = await api.chat(t);
+      const echo = res.messages.find((x) => x.role === "user");
+      setMsgs((m) =>
+        merge(echo ? m.map((x) => (x.id === tempId ? { ...echo, k: tempId } : x)) : m.filter((x) => x.id !== tempId), res.messages),
+      );
+    } catch (e) {
+      // 보낸 말풍선은 그대로 둔다 — 서버는 모델이 실패해도 사용자 메시지를 남긴다(service.turn)
+      const msg = errText(e);
+      setMsgs((m) => [...m, { id: `local-${Date.now()}`, role: "system", text: msg, at: toInputDateTime(new Date()) }]);
+      toast(msg, { tone: "error" });
+    } finally {
+      busy.current = false;
+      refocus.current = true;
+      setThinking(false);
+    }
+  }, [toast]);
+
+  // ?q= (대시보드 대화 카드) — 이력·상태를 받은 뒤 한 번만 보낸다. 쓸 수 없으면 입력창에만 넣어 둔다.
+  useEffect(() => {
+    if (!q || sentQ.current || !load.current) return;
+    sentQ.current = true;
+    load.current.then((s) => {
+      if (s.available && s.llmConfigured) send(q);
+      else setText(q);
+    });
+  }, [q, send]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
-  }, [msgs]);
+  }, [msgs, thinking]);
 
-  const clearChat = () => {
-    request.current?.abort();
-    request.current = null;
-    pendingWarning.current = null;
-    history.current = [];
-    setMsgs([]);
-    setBusy(false);
+  // 보내는 동안 잠갔던 입력창으로 포커스를 돌려준다
+  useEffect(() => {
+    if (!thinking && refocus.current) {
+      refocus.current = false;
+      input.current?.focus();
+    }
+  }, [thinking]);
+
+  const clear = async () => {
+    try {
+      await api.chatClear();
+      setMsgs([]);
+    } catch (e) {
+      toast(errText(e), { tone: "error" });
+    }
+  };
+
+  const resync = () =>
+    api
+      .chatMessages()
+      .then((h) => setMsgs((m) => merge(m, h.messages)))
+      .catch(() => {});
+
+  const fail = (e: unknown) => {
+    const msg = errText(e);
+    toast(msg, { tone: "error" });
+    if (isStale(msg)) return resync();
+  };
+
+  const confirm = async (id: string, edits?: PreviewEdits) => {
+    let res: { messages: ChatMsg[] };
+    try {
+      res = await api.chatConfirm(id, edits);
+    } catch (e) {
+      await fail(e);
+      return;
+    }
+    setMsgs((m) => merge(m, res.messages));
+    const sys = res.messages.filter((x) => x.role === "system").map((x) => x.text);
+    toast(sys.join(" · ") || "처리했습니다", { tone: "success" });
+    // 캘린더 새로고침 실패는 등록 결과와 별개 — 오류 토스트를 띄우지 않는다
+    refresh().catch(() => {});
+  };
+
+  const cancel = async (id: string) => {
+    try {
+      const res = await api.chatCancel(id);
+      setMsgs((m) => merge(m, res.messages));
+    } catch (e) {
+      await fail(e);
+    }
   };
 
   return (
     <Page>
       <PageHeader
         icon={<MessageCircle />}
-        title="대화"
+        title="학사 대화"
+        subtitle="내 일정·과제·시험·출결·졸업 학점을 묻고 말로 일정을 등록합니다 · 이 PC 안에서 도는 모델이 답합니다"
         actions={
-          <>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
-              setShowSettings((v) => !v);
-              if (!settings && !settingsLoading) void loadSettings();
-            }} aria-expanded={showSettings}>
-              <KeyRound aria-hidden />
-              AI 연결 설정
-            </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={clearChat}>
-              <Trash2 aria-hidden />
-              대화 지우기
-            </button>
-          </>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={clear}>
+            <Trash2 aria-hidden />
+            대화 지우기
+          </button>
         }
       />
-      {settingsError && (
-        <Banner tone="warn" className="mb-4" action={
-          <button type="button" className="btn btn-sm" disabled={settingsLoading} onClick={() => void loadSettings()}>
-            다시 불러오기
-          </button>
-        }>
-          {settingsError}
-        </Banner>
+      {chatStatus && !ready && (
+        <div className="mb-4">
+          {local && local.state !== "off" ? (
+            <ModelSetup m={local} onDownload={startDownload} onStop={stopDownload} />
+          ) : (
+            <Banner tone="neutral">{chatStatus.error ?? "분석 서비스가 설정되지 않았습니다"}</Banner>
+          )}
+        </div>
       )}
-      {showSettings && settingsLoading && <p role="status" className="mb-4 text-[13px] text-muted">AI 연결 설정을 불러오는 중…</p>}
-      {settings && !settings.configured && (
-        <Banner tone="info" className="mb-4">
-          간단 모드에서는 전남대 캠퍼스 안내를 검색할 수 있습니다. 이어서 대화하려면 ‘AI 연결 설정’에서 모델을 연결하세요.
-        </Banner>
-      )}
-      {showSettings && settings && <SettingsPanel value={settings} onChange={setSettings} />}
       <div className="card flex min-h-[60vh] flex-col">
         <div className="flex-1 space-y-3 p-4 md:p-6" aria-live="polite">
-          {msgs.length === 0 && (
+          {loaded && msgs.length === 0 && (
             <div className="py-10 text-center">
-              <p className="mb-3 text-[14px] text-muted">
-                {settings?.configured ? "캠퍼스 생활이나 내 일정·과제·강의자료를 물어보세요." : "이용하려는 시설이나 서비스에 대해 물어보세요."}
-              </p>
+              <p className="mb-3 text-[14px] text-muted">이렇게 물어보세요</p>
               <div className="flex flex-wrap justify-center gap-2">
-                {(settings?.configured ? CONNECTED_EXAMPLES : CAMPUS_EXAMPLES).map((e) => (
-                  <button key={e} type="button" className="btn btn-sm" onClick={() => void send(e)}>
+                {CHAT_EXAMPLES.map((e) => (
+                  <button key={e} type="button" className="btn btn-sm" disabled={locked} onClick={() => send(e)}>
                     {e}
                   </button>
                 ))}
               </div>
             </div>
           )}
-          {msgs.map((m) => (
-            <Message
-              key={m.id}
-              m={m}
-              busy={busy}
-              onPending={(pid, state) =>
-                setMsgs((xs) =>
-                  xs.map((x) => (x.id === m.id && x.role === "assistant" ? { ...x, pending: x.pending.map((p) => (p.id === pid ? { ...p, state } : p)) } : x)),
-                )
-              }
-              onConsent={async (agree, question) => {
-                if (busy) return;
-                if (!agree) {
-                  setMsgs((xs) => xs.map((x) => (x.id === m.id && x.role === "assistant" ? { ...x, consent: undefined } : x)));
-                  return;
-                }
-                try {
-                  const result = await assistantApi.setConsent(true);
-                  setSettings((s) => s ? { ...s, materialsConsent: result.materials } : s);
-                  setMsgs((xs) => xs.map((x) => (x.id === m.id && x.role === "assistant" ? { ...x, consent: undefined } : x)));
-                  void send(question);
-                } catch (error) {
-                  setMsgs((xs) => xs.map((x) => (x.id === m.id && x.role === "assistant" ? { ...x, error: error instanceof Error ? error.message : "동의를 저장하지 못했습니다" } : x)));
-                }
-              }}
-              onWarn={(sendAnyway, question) => {
-                if (sendAnyway) void send(question, true);
-                else {
-                  if (busy) return;
-                  pendingWarning.current = null;
-                  setMsgs((xs) => xs.filter((x) => x.id !== m.id));
-                }
-              }}
-            />
-          ))}
-          <div ref={end} />
+          <AnimatePresence initial={false}>
+            {msgs.map((m, i) => {
+              const day = m.at.slice(0, 10);
+              const divider = i === 0 || msgs[i - 1].at.slice(0, 10) !== day;
+              return (
+                <motion.div key={m.k ?? m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+                  {divider && (
+                    <p className="my-4 flex items-center gap-3 text-[12px] font-semibold text-faint">
+                      <span className="h-px flex-1 bg-border" />
+                      {fmtDateTime(parseLocal(day), false)}
+                      <span className="h-px flex-1 bg-border" />
+                    </p>
+                  )}
+                  {m.role === "preview" ? (
+                    // state 가 바뀌면(확인·취소·만료) 서버가 준 최종값으로 다시 그린다
+                    (() => {
+                      const st = shownState(m, now);
+                      return <PreviewCard key={st} m={st === m.state ? m : { ...m, state: st }} categories={categories} onConfirm={confirm} onCancel={cancel} />;
+                    })()
+                  ) : (
+                    <Message m={m} />
+                  )}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+          {thinking && (
+            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+              <Thinking local={!!chatStatus?.local} />
+            </motion.div>
+          )}
+          {/* 아래 고정 입력창(sticky)에 마지막 말풍선이 가리지 않게 — 맨 끝으로 내릴 때 입력창 높이만큼 더 내린다 */}
+          <div ref={end} className="scroll-mb-24" />
         </div>
         <form
           className="sticky bottom-0 flex gap-2 rounded-b-xl border-t border-border bg-surface p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            void send(text.trim());
+            if (!locked && text.trim()) send(text.trim());
           }}
         >
           <label htmlFor="chat-in" className="sr-only">
@@ -267,20 +321,21 @@ export default function ChatPage() {
           </label>
           <textarea
             id="chat-in"
+            ref={input}
             rows={1}
             className="field min-h-[42px] flex-1 resize-none py-2.5"
-            placeholder={settings?.configured ? "예) 운영체제 5주차 강의자료에서 교착 상태 설명해 줘" : "예) 백도에서 노트북 쓸 수 있는 열람실은 어디야?"}
+            placeholder="다음 주 목요일 발표 리허설 저녁 8시"
             value={text}
-            disabled={awaitingWarning}
+            disabled={locked}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
                 e.preventDefault();
-                void send(text.trim());
+                if (!locked && text.trim()) send(text.trim());
               }
             }}
           />
-          <button type="submit" className="btn btn-primary btn-icon" aria-label="보내기" disabled={busy || awaitingWarning || !text.trim()}>
+          <button type="submit" className="btn btn-primary btn-icon" aria-label="보내기" disabled={locked || !text.trim()}>
             <Send aria-hidden />
           </button>
         </form>
@@ -289,301 +344,337 @@ export default function ChatPage() {
   );
 }
 
-function Message({
-  m,
-  busy,
-  onPending,
-  onConsent,
-  onWarn,
-}: {
-  m: Msg;
-  busy: boolean;
-  onPending: (id: string, state: "confirmed" | "canceled") => void;
-  onConsent: (agree: boolean, question: string) => void;
-  onWarn: (sendAnyway: boolean, question: string) => void;
-}) {
-  if (m.role === "user")
-    return <p className="ml-auto w-fit max-w-[80%] whitespace-pre-wrap rounded-2xl rounded-br-md bg-primary px-4 py-2 text-[14px] text-on-primary">{m.text}</p>;
-  const waiting = !m.text && !m.error && !m.warn;
-  return (
-    <div className="max-w-[85%] space-y-2">
-      {m.status && <p className="px-1 text-[12px] text-faint">{m.status}</p>}
-      {m.warn ? (
-        <div className="rounded-2xl border border-border bg-surface p-4 text-[14px]">
-          <p>{m.warn.text}</p>
-          <div className="mt-3 flex gap-2">
-            <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onWarn(false, m.warn!.question)}>
-              보내지 않기
-            </button>
-            <button type="button" className="btn btn-sm" disabled={busy} onClick={() => onWarn(true, m.warn!.question)}>
-              그래도 보내기
-            </button>
-          </div>
-        </div>
-      ) : (
-        <p className="w-fit whitespace-pre-wrap rounded-2xl rounded-bl-md bg-surface-3 px-4 py-3 text-[14px]">
-          {waiting ? "…" : m.text || "답하지 못했습니다"}
-        </p>
-      )}
-      {m.error && <p className="px-1 text-[13px] text-danger">{m.error}</p>}
-      {m.notices.map((n, i) => (
-        <p key={i} className="px-1 text-[13px] text-muted">
-          {n}
-        </p>
-      ))}
-      {m.cards.map((c, i) => (
-        <div key={i} className="rounded-xl border border-border bg-surface p-3 text-[13px]">
-          <p className="flex flex-wrap items-center gap-2 font-semibold">
-            {c.title} · {c.section}
-            {c.stale && <Chip tone="warn">정보가 바뀌었을 수 있어요</Chip>}
-          </p>
-          <p className="text-faint">
-            {c.dept || "담당 부서 미상"}{c.publisher && c.publisher !== c.dept && ` · 게시처 ${c.publisher}`} · 검증일 {c.verifiedAt || "없음"}
-          </p>
-          <p className="mt-1.5 whitespace-pre-wrap">{c.text}</p>
-          {/^https?:\/\//.test(c.sourceUrl) && (
-            <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block font-semibold text-primary hover:underline">
-              원문 열기
-            </a>
-          )}
-        </div>
-      ))}
-      {m.materials.map((c, i) => (
-        <a
-          key={i}
-          href={c.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block rounded-xl border border-border bg-surface p-3 text-[13px] hover:border-primary"
-        >
-          <span className="flex flex-wrap items-center gap-2 font-semibold">
-            <FileText className="size-4 text-faint" aria-hidden />
-            {c.title}
-            <Chip tone="primary">p.{c.page}</Chip>
+/** 2889513984 → "2.7GB" */
+const fmtGB = (n?: number | null) => (typeof n === "number" ? `${(n / 1024 ** 3).toFixed(1)}GB` : "");
+const DOWNLOAD_STEP: Record<string, string> = { server: "실행 파일 받는 중", model: "모델 파일 받는 중", verify: "받은 파일 확인 중" };
+
+/** 내장 모델 준비 — 아직 없으면 [모델 내려받기], 받는 중이면 진행 막대. 준비됐으면 아무것도 그리지 않는다 */
+function ModelSetup({ m, onDownload, onStop }: { m: ChatLocalModel; onDownload: () => Promise<void>; onStop: () => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const run = async (fn: () => Promise<void>) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await fn();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (m.state === "unsupported") return <Banner tone="neutral">{m.message ?? "이 PC 에서는 대화 모델을 쓸 수 없습니다"}</Banner>;
+
+  if (m.state === "downloading") {
+    const p = m.progress;
+    const pct = p && p.total > 0 ? Math.floor((p.done / p.total) * 100) : 0;
+    return (
+      <div className="card p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[14px]">
+          <span className="font-semibold">{DOWNLOAD_STEP[p?.what ?? ""] ?? "내려받는 중"}</span>
+          <span className="num text-muted">
+            {pct}%{p?.what === "model" ? ` · ${fmtGB(p.done)} / ${fmtGB(p.total)}` : ""}
           </span>
-          <span className="block text-faint">{c.course}</span>
-          <span className="mt-1.5 block whitespace-pre-wrap text-muted">{c.text}…</span>
-        </a>
-      ))}
-      {m.links.length > 0 && (
-        <p className="flex flex-wrap gap-3 px-1 text-[13px]">
-          {m.links.map((l) => (
-            <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-              {l.label}
-              <ArrowRight className="size-3.5" aria-hidden />
-            </Link>
-          ))}
-        </p>
-      )}
-      {m.consent && (
-        <div className="rounded-2xl border-2 border-primary bg-surface p-4 text-[14px]">
-          <p className="mb-1 font-bold">강의자료를 AI 로 보내도 될까요?</p>
-          <p>{m.consent.text}</p>
-          <p className="mt-1 text-[12px] text-faint">한 번 동의하면 다시 묻지 않습니다. ‘AI 연결 설정’에서 언제든 끌 수 있습니다.</p>
-          <div className="mt-3 flex justify-end gap-2">
-            <button type="button" className="btn btn-sm" disabled={busy} onClick={() => onConsent(false, m.consent!.question)}>
-              보내지 않기
-            </button>
-            <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => onConsent(true, m.consent!.question)}>
-              동의하고 다시 묻기
-            </button>
-          </div>
         </div>
-      )}
-      {m.pending.map((p) => {
-        const expired = p.state === "pending" && new Date(p.expiresAt) < new Date();
-        const done = p.state !== "pending" || expired;
-        return (
-          <div key={p.id} className={`rounded-2xl border-2 bg-surface p-4 text-[14px] ${done ? "border-border opacity-70" : "border-primary"}`}>
-            <p className="mb-1 flex items-center gap-2 font-bold">
-              이렇게 알릴까요?
-              {p.state === "confirmed" && <Chip tone="ok">확인함</Chip>}
-              {p.state === "canceled" && <Chip>취소함</Chip>}
-              {expired && <Chip>만료됨 — 다시 말씀해 주세요</Chip>}
-            </p>
-            <p>{p.preview}</p>
-            <p className="mt-1 text-[12px] text-faint">
-              {p.state === "confirmed" ? "프로토타입 — 실제 알림 발송은 아직 연결되지 않았습니다" : "확인하기 전에는 예약되지 않습니다"}
-            </p>
-            {!done && (
-              <div className="mt-3 flex justify-end gap-2">
-                <button type="button" className="btn btn-sm" onClick={() => onPending(p.id, "canceled")}>
-                  취소
-                </button>
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => onPending(p.id, "confirmed")}>
-                  확인
-                </button>
-              </div>
-            )}
-          </div>
-        );
-      })}
+        <ProgressBar value={p?.done ?? 0} max={p?.total ?? 0} label="대화 모델 내려받기" />
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[13px] text-muted">다른 화면으로 가도 계속 받습니다. 멈췄다가 다시 받으면 이어서 받습니다.</p>
+          <button type="button" className="btn btn-sm" disabled={busy} onClick={() => run(onStop)}>
+            멈춤
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (m.state !== "absent") return null;
+  return (
+    <Banner
+      tone="primary"
+      action={
+        <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(onDownload)}>
+          <Download aria-hidden />
+          모델 내려받기{m.model?.bytes ? ` (${fmtGB(m.model.bytes)})` : ""}
+        </button>
+      }
+    >
+      대화는 이 PC 안에서 도는 모델이 답합니다. 처음 한 번 모델 파일을 내려받아야 합니다.
+      {m.error && <span className="mt-1 block font-normal">{m.error}</span>}
+    </Banner>
+  );
+}
+
+/** 답을 기다리는 동안 — 상대 말풍선 자리에 점 세 개 · '답을 만드는 중' · 기다린 초. 내장 모델이면 CPU 로 계산해 오래 걸린다고 알린다 */
+function Thinking({ local }: { local: boolean }) {
+  const [sec, setSec] = useState(0);
+  useEffect(() => {
+    const t0 = Date.now();
+    const iv = window.setInterval(() => setSec(Math.floor((Date.now() - t0) / 1000)), 1000);
+    return () => window.clearInterval(iv);
+  }, []);
+  return (
+    <div role="status" className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-surface-3 px-4 py-3 text-[14px]">
+      <p className="flex items-center gap-2 font-semibold">
+        <span className="flex items-center gap-1" aria-hidden>
+          <span className="size-1.5 animate-bounce rounded-full bg-muted" />
+          <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:0.15s]" />
+          <span className="size-1.5 animate-bounce rounded-full bg-muted [animation-delay:0.3s]" />
+        </span>
+        답을 만드는 중
+        {/* 초는 1초마다 바뀌므로 화면 읽기 프로그램이 매번 읽지 않게 숨긴다 */}
+        {sec > 0 && (
+          <span className="num font-normal text-faint" aria-hidden>
+            {sec}초
+          </span>
+        )}
+      </p>
+      {local && <p className="mt-1 text-[13px] text-muted">이 PC 에서 계산해 수십 초 걸릴 수 있습니다</p>}
     </div>
   );
 }
 
-function SettingsPanel({ value, onChange }: { value: LlmSettings; onChange: (v: LlmSettings) => void }) {
-  const first = value.providers[0];
-  const [provider, setProvider] = useState(value.provider || first.key);
-  const [baseUrl, setBaseUrl] = useState(value.baseUrl || first.baseUrl);
-  const [model, setModel] = useState(value.model);
-  const [apiKey, setApiKey] = useState("");
-  const [models, setModels] = useState<string[]>([]);
-  const modelListVersion = useRef(0);
-  function resetModels() {
-    modelListVersion.current += 1;
-    setModels([]);
-    setNote(null);
-  }
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
-  const hint = value.providers.find((p) => p.key === provider)?.modelHint ?? "모델 이름";
+function Message({ m }: { m: Exclude<ChatMsg, ChatPreview> }) {
+  if (m.role === "user")
+    return <p className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-md bg-primary px-4 py-2 text-[14px] text-on-primary">{m.text}</p>;
+  if (m.role === "system")
+    return (
+      <p className="flex items-center justify-center gap-1.5 text-[12px] text-faint">
+        <CalendarCheck className="size-3.5" aria-hidden />
+        {m.text}
+      </p>
+    );
+  return (
+    <div className="w-fit max-w-[85%] rounded-2xl rounded-bl-md bg-surface-3 px-4 py-3 text-[14px]">
+      <p className="font-semibold">{m.text}</p>
+      {m.list && m.list.length > 0 && (
+        <ul className="mt-2 space-y-1">
+          {m.list.map((x, i) => {
+            const row = (
+              <>
+                <span className="font-medium">{x.title}</span>
+                <span className="num text-muted">{x.when}</span>
+                <span className="text-faint">{x.sub}</span>
+              </>
+            );
+            return (
+              <li key={`${i}-${x.title}`}>
+                {x.href ? (
+                  <Link href={x.href} className="flex gap-3 rounded hover:underline">
+                    {row}
+                  </Link>
+                ) : (
+                  <span className="flex gap-3">{row}</span>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {m.link && (
+        <Link href={m.link.href} className="mt-2 inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+          {m.link.label}
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
+      )}
+    </div>
+  );
+}
 
-  const run = async (label: string, f: () => Promise<string>) => {
-    setNote({ text: label });
+const CATEGORY_KEYS: CategoryKey[] = ["personal", "study", "team", "etc"];
+const CARD_TITLE: Record<ChatPreview["kind"], string> = { create: "이렇게 등록할까요?", update: "이렇게 바꿀까요?", delete: "이 일정을 삭제할까요?" };
+const DONE_LABEL: Record<ChatPreview["kind"], string> = { create: "등록함", update: "바꿈", delete: "삭제함" };
+
+/** 읽기 전용 일시 — 종일은 end(exclusive) 하루 전까지, 시각은 같은 날이면 끝 시각만 */
+function fmtWhen(start: string, end: string, allDay: boolean): string {
+  const s = parseLocal(start);
+  if (allDay) {
+    const last = end ? addDays(parseLocal(end), -1) : s;
+    return last > s ? `${fmtDateTime(s, false)} ~ ${fmtDateTime(last, false)}` : fmtDateTime(s, false);
+  }
+  if (!end) return fmtDateTime(s);
+  const e = parseLocal(end);
+  return start.slice(0, 10) === end.slice(0, 10) ? `${fmtDateTime(s)}~${fmtTime(e)}` : `${fmtDateTime(s)} ~ ${fmtDateTime(e)}`;
+}
+
+/** 'YYYY-MM-DD' ± n일 */
+const shiftDate = (d: string, n: number) => toDateStr(addDays(parseLocal(d), n));
+
+/** 시각 일정의 끝 — 시작 날짜 + 고른 시각. 시작 시각 이하이면 다음 날로 넘긴다(자정 넘김) */
+function endAt(start: string, time: string): string {
+  const day = start.slice(0, 10);
+  return time <= start.slice(11, 16) ? `${shiftDate(day, 1)}T${time}` : `${day}T${time}`;
+}
+
+/** 미리보기 카드 — 확인 전에는 아무것도 바뀌지 않는다. 고친 값은 확인할 때 서버로 같이 보낸다 */
+function PreviewCard({
+  m,
+  categories,
+  onConfirm,
+  onCancel,
+}: {
+  m: ChatPreview;
+  categories: Record<CategoryKey, CategoryInfo>;
+  onConfirm: (id: string, edits?: PreviewEdits) => Promise<void>;
+  onCancel: (id: string) => Promise<void>;
+}) {
+  const [title, setTitle] = useState(m.title);
+  const [start, setStart] = useState(m.start);
+  // 종일이면 화면에는 끝 날짜를 포함(inclusive)으로 — 서버 값(exclusive) 하루 전, 시작보다 앞서면 시작으로
+  const [end, setEnd] = useState(() => {
+    if (!m.allDay) return m.end;
+    const last = m.end ? shiftDate(m.end, -1) : m.start;
+    return last < m.start ? m.start : last;
+  });
+  const [category, setCategory] = useState<CategoryKey>(m.category);
+  const [saving, setSaving] = useState(false);
+  const allDay = m.allDay;
+  const done = m.state !== "pending";
+  const off = done || saving;
+  const isDelete = m.kind === "delete";
+  const labelOf = (k: string) => categories[k as CategoryKey]?.label ?? k;
+
+  const run = async (fn: () => Promise<void>) => {
+    if (saving) return;
+    setSaving(true);
     try {
-      setNote({ text: await f() });
-    } catch (e) {
-      setNote({ text: e instanceof Error ? e.message : "실패했습니다", bad: true });
+      await fn();
+    } finally {
+      setSaving(false);
     }
   };
 
   return (
-    <section className="card mb-4 p-4 md:p-6" aria-label="AI 연결 설정">
-      <h2 className="text-[15px] font-bold">AI 연결 설정</h2>
-      <p className="mt-1 text-[13px] text-muted">
-        내 API 키는 이 PC 의 암호 저장소에만 저장됩니다. 질문 문장은 고른 AI 회사로 전송됩니다(‘내 PC’ 를 고르면 밖으로 나가지 않습니다).
+    <div className={`w-full max-w-[460px] rounded-2xl border-2 bg-surface p-4 ${done ? "border-border opacity-70" : "border-primary"}`}>
+      <p className="mb-3 flex flex-wrap items-center gap-2 text-[14px] font-bold">
+        {CARD_TITLE[m.kind]}
+        {m.state === "confirmed" && <Chip tone="ok">{DONE_LABEL[m.kind]}</Chip>}
+        {m.state === "canceled" && <Chip>취소함</Chip>}
+        {m.state === "expired" && <Chip tone="warn">만료됨 — 다시 말씀해 주세요</Chip>}
       </p>
-      <div className="mt-3 grid gap-3 md:grid-cols-2">
-        <label className="text-[13px] text-muted">
-          제공자
-          <select
-            className="field mt-1"
-            value={provider}
-            onChange={(e) => {
-              const p = value.providers.find((x) => x.key === e.target.value);
-              setProvider(e.target.value);
-              setBaseUrl(p?.baseUrl ?? "");
-              setModel("");
-              resetModels();
-            }}
-          >
-            {value.providers.map((p) => (
-              <option key={p.key} value={p.key}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="text-[13px] text-muted">
-          주소
-          <input className="field mt-1" value={baseUrl} onChange={(e) => { setBaseUrl(e.target.value); resetModels(); }} placeholder="https://…/v1" autoComplete="off" />
-        </label>
-        <label className="text-[13px] text-muted">
-          API 키 {value.source === "settings" && value.keyHint ? `(저장됨 ${value.keyHint})` : value.source === "env" ? "(.env 의 키 사용 중)" : ""}
-          <input
-            className="field mt-1"
-            type="password"
-            value={apiKey}
-            onChange={(e) => { setApiKey(e.target.value); resetModels(); }}
-            placeholder="새 키를 넣을 때만 입력"
-            autoComplete="off"
-          />
-        </label>
-        <label className="text-[13px] text-muted">
-          모델
-          <input className="field mt-1" value={model} onChange={(e) => setModel(e.target.value)} placeholder={hint} autoComplete="off" />
-        </label>
-        {models.length > 0 && <label className="text-[13px] text-muted">
-          불러온 모델에서 선택
-          <select className="field mt-1" value={models.includes(model) ? model : ""} onChange={(e) => setModel(e.target.value)}>
-            <option value="" disabled>모델을 선택하세요</option>
-            {models.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </label>}
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={async () => {
-            const version = ++modelListVersion.current;
-            setNote({text: "모델 목록을 불러오는 중…"});
-            try {
-              const r = await assistantApi.models(baseUrl, apiKey);
-              if (version !== modelListVersion.current) return;
-              setModels(r.models);
-              setNote({text: r.models.length ? `모델 ${r.models.length}개를 찾았습니다.` : "모델 목록이 비어 있어요. 모델 이름을 직접 입력할 수 있어요."});
-            } catch (e) {
-              if (version === modelListVersion.current) setNote({text: e instanceof Error ? e.message : "목록을 읽지 못했어요.", bad: true});
-            }
-          }}
-        >
-          모델 목록 불러오기
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
-          onClick={() =>
-            run("저장하는 중…", async () => {
-              onChange(await assistantApi.save({ provider, baseUrl, model, apiKey: apiKey || null }));
-              setApiKey("");
-              return "저장했습니다. ‘연결 시험’으로 확인해 보세요.";
-            })
-          }
-        >
-          저장
-        </button>
-        <button
-          type="button"
-          className="btn btn-sm"
-          onClick={() =>
-            run("연결을 시험하는 중…", async () => {
-              const r = await assistantApi.test();
-              if (!r.ok) throw new Error(`연결 실패: ${r.error}`);
-              return r.tools ? "연결됐습니다. 도구 호출도 됩니다." : "연결됐습니다. 다만 이 모델은 도구 호출을 하지 않아 답이 부정확할 수 있습니다.";
-            })
-          }
-        >
-          연결 시험
-        </button>
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm"
-          onClick={() =>
-            run("지우는 중…", async () => {
-              onChange(await assistantApi.clear());
-              resetModels();
-              setModel("");
-              return "설정과 키를 지웠습니다.";
-            })
-          }
-        >
-          지우기
-        </button>
-      </div>
-      <label className="mt-4 flex items-start gap-2 text-[13px]">
-        <input
-          type="checkbox"
-          className="mt-0.5"
-          checked={value.materialsConsent}
-          onChange={(e) =>
-            run("바꾸는 중…", async () => {
-              const r = await assistantApi.setConsent(e.target.checked);
-              onChange({ ...value, materialsConsent: r.materials });
-              return r.materials ? "강의자료 전송에 동의했습니다." : "강의자료를 AI 로 보내지 않습니다.";
-            })
-          }
-        />
-        <span>
-          강의자료 본문을 AI 로 보내는 데 동의합니다
-          <span className="block text-faint">파일은 이 PC 에 남고, 질문과 관련된 쪽의 글자 일부만 전송됩니다. ‘내 PC’ 모델이면 동의 없이도 밖으로 나가지 않습니다.</span>
-        </span>
-      </label>
-      {note && (
-        <p role="status" className={`mt-3 text-[13px] ${note.bad ? "text-danger" : "text-muted"}`}>
-          {note.text}
+      {m.kind === "update" && m.before && (
+        <p className="mb-3 text-[13px] text-muted">
+          <span className="text-faint">바꾸기 전 </span>
+          <span className="line-through">
+            {m.before.title} · {fmtWhen(m.before.start, m.before.end, m.before.allDay)} · {labelOf(m.before.category)}
+          </span>
         </p>
       )}
-    </section>
+      {isDelete ? (
+        <dl className="grid grid-cols-[48px_1fr] gap-x-3 gap-y-2 text-[14px]">
+          <dt className="text-muted">제목</dt>
+          <dd className="font-medium">{m.title}</dd>
+          <dt className="text-muted">일시</dt>
+          <dd className="num">{fmtWhen(m.start, m.end, m.allDay)}</dd>
+          <dt className="text-muted">분류</dt>
+          <dd>{m.categoryLabel || labelOf(m.category)}</dd>
+        </dl>
+      ) : (
+        <dl className="grid grid-cols-[48px_1fr] gap-x-3 gap-y-2 text-[14px]">
+          <dt className="text-muted">제목</dt>
+          <dd>
+            <input className="field field-sm" value={title} onChange={(e) => setTitle(e.target.value)} disabled={off} aria-label="제목" />
+          </dd>
+          <dt className="text-muted">일시</dt>
+          <dd className="flex flex-wrap gap-1">
+            {allDay ? (
+              <>
+                <input
+                  type="date"
+                  className="field field-sm w-auto"
+                  value={start}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setStart(v);
+                    if (v) setEnd((x) => (x < v ? v : x));
+                  }}
+                  disabled={off}
+                  aria-label="시작"
+                />
+                <input
+                  type="date"
+                  className="field field-sm w-auto"
+                  value={end}
+                  min={start}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    if (v) setEnd(v < start ? start : v);
+                  }}
+                  disabled={off}
+                  aria-label="끝 (포함)"
+                />
+              </>
+            ) : (
+              <>
+                <input
+                  type="datetime-local"
+                  className="field field-sm w-auto"
+                  value={start}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setStart(v);
+                    // 끝은 시각만 고치므로 날짜는 시작 날짜를 따른다 (시작 시각 이하이면 다음 날)
+                    if (v) setEnd((x) => endAt(v, x.slice(11, 16)));
+                  }}
+                  disabled={off}
+                  aria-label="시작"
+                />
+                <span className="flex flex-col">
+                  <input
+                    type="time"
+                    className="field field-sm w-auto"
+                    value={end.slice(11, 16)}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v) setEnd(endAt(start, v));
+                    }}
+                    disabled={off}
+                    aria-label="끝"
+                    aria-describedby={end.slice(0, 10) !== start.slice(0, 10) ? `${m.id}-end-day` : undefined}
+                  />
+                  {end.slice(0, 10) !== start.slice(0, 10) && (
+                    <span id={`${m.id}-end-day`} className="mt-0.5 text-[12px] text-faint">
+                      끝 {fmtDateTime(parseLocal(end), false)}
+                    </span>
+                  )}
+                </span>
+              </>
+            )}
+          </dd>
+          <dt className="text-muted">분류</dt>
+          <dd>
+            <select className="field field-sm w-auto" value={category} onChange={(e) => setCategory(e.target.value as CategoryKey)} disabled={off} aria-label="분류">
+              {CATEGORY_KEYS.map((k) => (
+                <option key={k} value={k}>
+                  {labelOf(k)}
+                </option>
+              ))}
+            </select>
+          </dd>
+        </dl>
+      )}
+      {m.conflict && !done && (
+        <Banner tone="warn" className="mt-3" icon={<TriangleAlert aria-hidden />}>
+          {m.conflict}
+        </Banner>
+      )}
+      {m.warning && !done && (
+        <Banner tone="warn" className="mt-3" icon={<TriangleAlert aria-hidden />}>
+          {m.warning}
+        </Banner>
+      )}
+      {!done && (
+        <div className="mt-3 flex justify-end gap-2">
+          <button type="button" className="btn btn-sm" disabled={saving} onClick={() => run(() => onCancel(m.id))}>
+            취소
+          </button>
+          <button
+            type="button"
+            className={`btn btn-sm ${isDelete ? "btn-danger" : "btn-primary"}`}
+            disabled={saving || (!isDelete && !title.trim())}
+            onClick={() => run(() => onConfirm(m.id, isDelete ? undefined : { title: title.trim(), start, end: allDay ? shiftDate(end, 1) : end, allDay, category }))}
+          >
+            {isDelete ? "삭제" : "확인"}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

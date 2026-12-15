@@ -12,6 +12,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402
 
+from student import config as _C  # noqa: E402
+
+REAL_STATUS = _C.BUNDLED_STATUS                 # 저장소의 점검 결과 — 실제 파일을 보는 test_master_data.py 만 쓴다
+_C.BUNDLED_STATUS = _TMP / "status.json"        # 그 밖의 테스트는 점검 결과 없이(모든 줄이 보인다) 또는 status 로 써 넣은 것으로
+
 MASTER = {
     "updatedAt": "2026-09-28T00:00:00", "year": 2026,
     "colleges": [
@@ -27,13 +32,40 @@ MASTER = {
 }
 
 
+def _forget() -> None:
+    """읽어 둔 것을 버린다 — 테스트는 같은 파일을 한순간에 여러 번 고쳐 써서 '고친 시각'만으로는 바뀐 줄 모를 수 있다."""
+    from student import master
+    master._cache.update(mtime=None, entries=None, key=None)
+    master._status.update(sig=None)
+
+
+def write_master(doc: dict) -> None:
+    from student import config as C
+    C.LOCAL_MASTER.parent.mkdir(parents=True, exist_ok=True)
+    C.LOCAL_MASTER.write_text(json.dumps(doc, ensure_ascii=False), encoding="utf-8")
+    _forget()
+
+
 @pytest.fixture()
 def db():
     from student import config as C, store
-    C.LOCAL_MASTER.parent.mkdir(parents=True, exist_ok=True)
-    C.LOCAL_MASTER.write_text(json.dumps(MASTER, ensure_ascii=False), encoding="utf-8")
+    write_master(MASTER)
     for p in C.DB_PATH.parent.glob("profile.db*"):
         p.unlink()
     store._initialized.clear()
     with store.connect() as con:
         yield con
+
+
+@pytest.fixture()
+def set_status(monkeypatch):
+    """점검 결과(master/status.json)를 써 넣는 함수 — 올해는 2026학년도로 고정한다. 테스트가 끝나면 지운다."""
+    from student import config as C
+    monkeypatch.setattr(C, "current_year", lambda: 2026)
+
+    def write(codes: dict, latest: int = 2026) -> None:
+        C.BUNDLED_STATUS.write_text(json.dumps({"builtAt": "2026-11-27", "latest": latest, "codes": codes}), encoding="utf-8")
+        _forget()
+    yield write
+    C.BUNDLED_STATUS.unlink(missing_ok=True)
+    _forget()

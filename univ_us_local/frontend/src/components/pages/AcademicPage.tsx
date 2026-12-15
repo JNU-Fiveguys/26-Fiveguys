@@ -472,13 +472,15 @@ function ReviewCard({ e, update }: { e: AcademicEvent; update: Update }) {
   const [end, setEnd] = useState(init.end);
   const [busy, setBusy] = useState(false);
   const src = e.sources[0];
-  const bad = !start || (!!end && end < start);
+  // 시작을 비우고 끝만 넣으면 마감만 있는 일정이다('~11.28.까지'). 둘 다 비었거나 끝이 시작보다 빠르면 등록할 수 없다
+  const bad = (!start && !end) || (!!start && !!end && end < start);
+  const deadlineOnly = !start && !!end;
 
   const approve = async () => {
     setBusy(true);
-    const saved = await update(e.id, { status: "approved", start, end: end || null });
+    const saved = await update(e.id, { status: "approved", start: start || undefined, end: end || null });
     setBusy(false);
-    if (saved) toast("등록했습니다 — 캘린더에 들어갔습니다", { tone: "success" });
+    if (saved) toast(deadlineOnly ? "마감 일정으로 등록했습니다 — 캘린더에 들어갔습니다" : "등록했습니다 — 캘린더에 들어갔습니다", { tone: "success" });
   };
 
   return (
@@ -499,6 +501,24 @@ function ReviewCard({ e, update }: { e: AcademicEvent; update: Update }) {
             <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-warn-text">
               <TriangleAlert className="size-3.5" aria-hidden />
               본문이 이미지라 날짜를 읽지 못했습니다 — 원문을 보고 입력하세요
+            </p>
+          )}
+          {!e.needsOcr && e.flags.includes("ocr") && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-warn-text">
+              <TriangleAlert className="size-3.5" aria-hidden />
+              이미지에서 글자를 읽어(OCR) 찾은 날짜입니다 — 원문과 맞는지 확인하세요
+            </p>
+          )}
+          {e.flags.includes("weekday_mismatch") && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-warn-text">
+              <TriangleAlert className="size-3.5" aria-hidden />
+              공지에 적힌 요일이 달력과 다릅니다 — 날짜나 요일 중 하나가 잘못 적힌 것 같습니다
+            </p>
+          )}
+          {e.flags.includes("year_fixed") && (
+            <p className="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-warn-text">
+              <TriangleAlert className="size-3.5" aria-hidden />
+              공지에 적힌 연도가 요일과 맞지 않아 요일에 맞는 해로 읽었습니다 — 확인하세요
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-end gap-3">
@@ -529,10 +549,12 @@ function ReviewCard({ e, update }: { e: AcademicEvent; update: Update }) {
               시각 있음
             </label>
           </div>
+          {deadlineOnly && <p className="mt-2 text-[13px] text-muted">시작이 비어 있어 <b>마감만 있는 일정</b>으로 등록됩니다 — 기간이면 시작을 넣으세요.</p>}
           {e.evidence[0] && <blockquote className="mt-3 border-l-2 border-primary pl-3 text-[14px] text-muted">&ldquo;{e.evidence[0].quote}&rdquo;</blockquote>}
           {src && (
             <p className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-faint">
               출처: {src.name}
+              {src.title && <span className="text-muted">· {src.title}</span>}
               {src.postedAt && <span className="num">· {src.postedAt}</span>}
               <a href={src.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                 원문 보기
@@ -553,7 +575,7 @@ function ReviewCard({ e, update }: { e: AcademicEvent; update: Update }) {
         >
           필요 없음
         </button>
-        <button type="button" className="btn btn-primary btn-sm" disabled={bad || busy} onClick={() => void approve()} title={bad ? "시작 날짜를 확인하세요" : undefined}>
+        <button type="button" className="btn btn-primary btn-sm" disabled={bad || busy} onClick={() => void approve()} title={bad ? "날짜를 확인하세요" : undefined}>
           <CalendarCheck aria-hidden />
           캘린더에 등록
         </button>

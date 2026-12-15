@@ -31,9 +31,35 @@ export interface ScopeMaterial {
   /** 서비스 밖에서 공부했다고 체크했다 (2026-10-06) */
   done?: boolean;
   doneAt?: string | null;
+  /** 시간 정보 (F4 와 같은 이름, 2026-11-28) — e클래스에 올라온 시각. 기말고사 범위를 자르는 기준이다. 옛 서버면 없다 */
+  timeAt?: string | null;
+  /** uploaded = e클래스에 올라온 시각 · added = 직접 추가한 시각 · collected = 받은 시각(올라온 시각을 모른다) */
+  timeBasis?: "uploaded" | "added" | "collected";
 }
 
-export interface ScopeMeasure {
+/** 기말고사 범위가 갈리는 날 — 그 과목의 중간고사 날짜 (없으면 학사일정의 중간고사 주간 첫날). 2026-11-28 */
+export interface ScopeBoundary {
+  date: string;
+  /** '중간고사(10/22)' · '중간고사 주간(10/19~10/23)' */
+  label: string;
+  basis: "exam" | "calendar";
+  examId: string | null;
+}
+
+/** 올라온 시각으로 자른 범위 (2026-11-28) — 기말고사는 중간고사 뒤에 올라온 자료만 센다. 옛 서버면 전부 없다 */
+export interface ScopeWindow {
+  /** 이 날짜부터 올라온 자료만 셌다 (기말고사 = 중간고사 날짜) */
+  since?: string | null;
+  sinceLabel?: string;
+  /** 올라온 시각 때문에 범위에서 빠진 자료 수 */
+  cutFiles?: number;
+  /** 기말고사에만 — 중간고사가 없는 과목이면 null */
+  boundary?: ScopeBoundary | null;
+  /** 사용자가 '중간고사 범위도 포함'을 켰다 (전 범위 시험) */
+  includeMidterm?: boolean;
+}
+
+export interface ScopeMeasure extends ScopeWindow {
   available: boolean;
   error: string | null;
   /** 아직 공부할 쪽수 = 범위 − 공부 완료 체크 (계획 분량의 기본값) */
@@ -48,11 +74,13 @@ export interface ScopeMeasure {
   noPagesTitles: string[];
   materials: ScopeMaterial[];
   weeks: number[];
-  /** all = 범위를 안 정해 e클래스 강의자료 전체 · weeks · ids */
-  basis?: "all" | "weeks" | "ids";
+  /** all = 범위를 안 정해 e클래스 강의자료 전체 · since = 중간고사 뒤 자료(기말) · until = 시험 전까지 자료 · weeks · ids */
+  basis?: ScopeBasis;
   label?: string;
   note: string;
 }
+
+export type ScopeBasis = "all" | "since" | "until" | "weeks" | "ids";
 
 /** 과목 카드의 공부 진도 그래프 (2026-10-06) — 범위 자료 중 체크한 것 + 계획에서 완료한 것 */
 export interface StudyProgress {
@@ -106,7 +134,7 @@ export interface Exam {
   ddayLabel: string;
   past: boolean;
   soon: boolean; // 7일 이내
-  scope: {
+  scope: ScopeWindow & {
     weeks: number[];
     materialIds: string[];
     note: string; // 공지·사용자가 말한 범위 문구
@@ -118,8 +146,8 @@ export interface Exam {
     scopePages?: number;
     donePages?: number;
     doneFiles?: number;
-    basis?: "all" | "weeks" | "ids";
-    label?: string; // 'e클래스 강의자료 전체' · '3~5주차'
+    basis?: ScopeBasis;
+    label?: string; // 'e클래스 강의자료 전체' · '중간고사(10/22) 이후 자료' · '3~5주차'
   };
   pages?: number;
   /** 공부 진도 그래프 (2026-10-06) — 옛 서버면 없다. 발표에는 없다 */
@@ -132,8 +160,11 @@ export interface Exam {
   sourceLabel: string;
   /** 임의 일정 — 학사일정 수업평가 기간 안에서 그 과목의 수업 요일로 잡아 둔 자리. 공지가 나오면 바뀌고, 직접 고칠 수 있다 */
   isAuto: boolean;
-  /** 임의 일정이면 어떻게 잡았는지 */
+  /** 임의 일정이면 어떻게 잡았는지 · 발표로 바꿔 잡았으면 그 까닭 */
   note: string;
+  /** 공지는 중간/기말고사라고 했지만 그 시험이 없다고 해 둔 과목이라 발표로 잡았다 (2026-11-28). 옛 서버면 없다 */
+  saidType?: "midterm" | "final" | null;
+  saidTypeLabel?: string;
   status: "confirmed" | "review";
   statusLabel: string;
   needsReview: boolean;
@@ -249,6 +280,8 @@ export interface ExamInput {
   scopeWeeks?: number[];
   scopeMaterialIds?: string[];
   scopeNote?: string;
+  /** 기말고사 범위에 중간고사 범위도 넣는다 (전 범위 시험) — 기본은 중간고사 뒤에 올라온 자료만. 2026-11-28 */
+  includeMidterm?: boolean;
 }
 
 export interface PlanWarning {
@@ -387,6 +420,21 @@ export interface CourseExamSetting {
   final: boolean;
   midtermExam: CourseExamRef | null;
   finalExam: CourseExamRef | null;
+  /** 끈 시험을 공지가 말해서 발표로 잡아 둔 날짜들 (2026-11-28). 옛 서버면 없다 */
+  midtermAsPresentation?: { id: string; date: string; title: string }[];
+  finalAsPresentation?: { id: string; date: string; title: string }[];
+}
+
+/** 과목 설정에 맞춰 시험 ↔ 발표로 옮긴 줄 (2026-11-28) */
+export interface MovedExam {
+  examId: string;
+  courseId: string;
+  course: string;
+  from: ExamType;
+  fromLabel: string;
+  to: ExamType;
+  date: string;
+  title: string;
 }
 
 export interface CourseExamRef {
@@ -460,6 +508,8 @@ export interface SyncNotices {
   /** 임의 일정 자리에 공지의 진짜 일정이 들어왔다 */
   confirmed?: { examId: string; course: string; type: ExamType; typeLabel: string; from: string; to: string; time: string; planned: boolean }[];
   hints: { courseId: string; course: string; noticeTitle: string; noticeUrl: string; postedAt: string; why: string }[];
+  /** 과목 설정(시험 없음)에 맞춰 발표로 옮기거나 되돌린 줄 */
+  moved?: MovedExam[];
   reviewCount?: number;
   syncedAt?: string;
   error?: string;
@@ -565,7 +615,13 @@ export function dayText(d: PlanDay): string {
   return `${head}${d.quiz ? ` + 문제 ${d.quiz}개` : ""}`;
 }
 
-/** 범위 한 줄 — '3·4·5주차' · 공지 문구 · 범위가 없으면 'e클래스 강의자료 전체' */
+/** 올라온 시각 → '10/27' (자료 줄 왼쪽). 모르면 '' */
+export function uploadedDay(at?: string | null): string {
+  const m = at?.match(/^\d{4}-(\d{2})-(\d{2})/);
+  return m ? `${Number(m[1])}/${Number(m[2])}` : "";
+}
+
+/** 범위 한 줄 — '3·4·5주차' · 공지 문구 · 범위가 없으면 'e클래스 강의자료 전체'(기말고사는 '중간고사(10/22) 이후 자료') */
 export function scopeText(e: Pick<Exam, "scope">): string {
   if (e.scope.weeks.length) return `${e.scope.weeks.join("·")}주차`;
   if (e.scope.materialIds.length) return `자료 ${e.scope.materialIds.length}개`;

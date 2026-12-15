@@ -3,15 +3,15 @@
     GET    /api/exams?semester=&sync=1              시험 목록 + 확인 필요 + 오늘 분량 (F5-S01·S02)
     POST   /api/exams                               시험 직접 추가 (F5-S03)
     POST   /api/exams/sync                          e클래스 공지에서 시험 다시 찾기 (F5-R01)
-    GET    /api/exams/today                         오늘 분량 + 가장 가까운 시험 (F10 브리핑 · F9 대화)
+    GET    /api/exams/today                         오늘 분량 + 가장 가까운 시험 (C4 브리핑 · F9 대화)
     GET    /api/exams/courses                       과목별 시험 유무 + 중간·기말 상태 + 학사일정 기간
-    PATCH  /api/exams/courses/{courseId}            {midterm?, final?} — 시험을 안 보는 과목은 끈다
+    PATCH  /api/exams/courses/{courseId}            {midterm?, final?} — 시험을 안 보는 과목은 끈다 (끈 시험의 공지 날짜 → 발표)
     GET    /api/study-calendar?start=&end=          공부 캘린더 — 날짜마다 과목·시간·분량 + 그날의 시험
     GET·PUT /api/exams/settings                     난이도 시간 설정 {difficulty: {easy, normal, hard}} (분/쪽)
     DELETE /api/study-plans/{id}/days/{date}        학습 블록 하나 지우기 (완료한 것도, 마지막이면 계획도)
     GET    /study-calendar                          공부 캘린더 화면 (F5_Test_agent/web/study_calendar.html)
     GET    /api/exams/{id}                          시험 하나 + 계획 옵션 기본값 + 범위 후보 (F5-S04)
-    PATCH  /api/exams/{id}                          승인·수정 (F5-S02)
+    PATCH  /api/exams/{id}                          승인·수정 (F5-S02) · {includeMidterm} 기말 범위에 중간 범위도 (F5-R16)
     DELETE /api/exams/{id}                          삭제
     GET    /api/exams/{id}/materials                범위 강의자료 + 공부 완료 체크 (2026-10-06)
     PATCH  /api/exams/{id}/materials                {ids, done} — 서비스 밖에서 공부한 자료 체크·해제 (과목 단위)
@@ -86,7 +86,7 @@ def calendar_events(start: Optional[str] = None, end: Optional[str] = None,
 
 
 def today_block(get_courses: Optional[CoursesGetter] = None) -> dict:
-    """'오늘 공부: 운영체제 15쪽 (38분)' — F10 아침 브리핑이 읽는다 (F5-R36)."""
+    """'오늘 공부: 운영체제 15쪽 (38분)' — C4 아침 브리핑이 읽는다 (F5-R36)."""
     with store.connect() as con:
         return service.today_block(con, None, service.course_map(get_courses))
 
@@ -207,10 +207,11 @@ def build_router(get_courses: Optional[CoursesGetter] = None,
 
     @r.patch("/api/exams/courses/{course_id}")
     def patch_exam_course(course_id: str, body: dict[str, Any] = Body(...)) -> dict:
-        """{midterm?: bool, final?: bool} — 끄면 임의 일정을 치우고, 켜면 바로 다시 잡는다."""
+        """{midterm?: bool, final?: bool} — 끄면 임의 일정을 치우고, 켜면 바로 다시 잡는다.
+        끈 시험을 공지가 말하고 있으면 그 날짜를 발표로 옮긴다(`moved`) — 다시 켜면 되돌린다 (F5-R07a)."""
         def run():
             with store.connect() as con:
-                return service.set_course_exams(con, course_id, body, get_courses)
+                return service.set_course_exams(con, course_id, body, get_courses, notify=notify)
         return _errors(run)
 
     @r.get("/api/exams/{exam_id}")

@@ -59,7 +59,7 @@ def fire_times(e: dict, at: tuple[int, int]) -> list[tuple[str, datetime, str]]:
         if code in ("d7", "d3", "d1"):
             n = int(code[1:])
             out.append((code, datetime.combine(s_day - timedelta(days=n), datetime.min.time()).replace(hour=hh, minute=mm),
-                        f"D-{n} · {e['title']}"))
+                        f"{'마감 ' if e.get('deadlineOnly') else ''}D-{n} · {e['title']}"))
         elif code == "end1":
             last = _last_day(e)
             if last > s_day:
@@ -70,7 +70,8 @@ def fire_times(e: dict, at: tuple[int, int]) -> list[tuple[str, datetime, str]]:
                             f"{when} · {e['title']}"))
         elif code == "m30" and not e["allDay"]:
             start = datetime.fromisoformat(e["start"])
-            out.append((code, start - timedelta(minutes=30), f"30분 후 시작 · {e['title']}"))
+            out.append((code, start - timedelta(minutes=30),
+                        f"30분 후 {'마감' if e.get('deadlineOnly') else '시작'} · {e['title']}"))
     return out
 
 
@@ -85,7 +86,7 @@ def _parse(ts: Optional[str]) -> Optional[datetime]:
 
 def _when_text(e: dict) -> str:
     s = e["start"]
-    t = f"{int(s[5:7])}/{int(s[8:10])}"
+    t = f"{'~ ' if e.get('deadlineOnly') else ''}{int(s[5:7])}/{int(s[8:10])}"
     if not e["allDay"]:
         t += f" {s[11:16]}"
     if e["end"]:
@@ -182,7 +183,7 @@ def mark_all_read(con: sqlite3.Connection) -> int:
 
 
 def upcoming(con: sqlite3.Connection, profile: Optional[dict], days: int = 3, today: Optional[date] = None) -> list[dict]:
-    """오늘부터 days 일 안에 시작하거나 끝나는 내 학사 일정 — F10 아침 브리핑이 쓴다 (F1-R35).
+    """오늘부터 days 일 안에 시작하거나 끝나는 내 학사 일정 — C4 아침 브리핑이 쓴다 (F1-R35).
     한 달짜리 기간의 한가운데처럼 '진행 중이지만 곧 끝나지 않는' 일정은 넣지 않는다."""
     today = today or date.today()
     until = today + timedelta(days=days)

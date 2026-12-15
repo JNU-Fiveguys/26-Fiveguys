@@ -100,7 +100,7 @@ def test_auto_cancels_and_makeups():
     mk_canceled = session("2026-12-11", kind="makeup", state="canceled", cancel="user")
     s = calc.summarize(ss + [mk, mk_canceled], now=NOW)
     assert (s["plannedCount"], s["canceledCount"], s["makeupCount"], s["totalCount"]) == (10, 2, 1, 9)
-    assert s["autoCanceled"] == {"academic": 1, "eclass": 1} and "자동" in s["basis"]
+    assert s["autoCanceled"] == {"academic": 1, "eclass": 1, "end": 0} and "자동" in s["basis"]
 
 
 def test_no_sessions_is_dash_and_zero_absence_is_safe():

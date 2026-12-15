@@ -8,6 +8,7 @@ _TMP = Path(tempfile.mkdtemp(prefix="f1test_"))
 os.environ["F1_DATA_DIR"] = str(_TMP / "data")
 os.environ["F1_STATE_DIR"] = str(_TMP / "state")
 os.environ["LLM_MAIN_API_KEY"] = ""           # 테스트에서 LLM 을 부르지 않는다
+os.environ["UNIVUS_OCR"] = "off"              # 진짜 OS OCR 을 띄우지 않는다 — OCR 흐름은 가짜 엔진을 넘겨 시험한다 (진짜는 C0 tests/test_ocr.py)
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import pytest  # noqa: E402

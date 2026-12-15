@@ -5,8 +5,8 @@
     python -m student dept <검색어>                 학과 마스터에서 찾기 (코드 확인용)
     python -m student set-dept <deptCode> [majorCode]
     python -m student import [--interactive]       학사정보시스템에서 가져오기 (C3_Login_agent 의 .venv 로 띄운다)
-    python -m student master-sync [--year 2026]    교육과정검색에서 학과 목록 다시 받기
-    python -m student export-notice                F11(notice_agent/data/profile.json)로 넘기기
+    python -m student master-sync [--year 2026]    교육과정검색에서 학과 목록 다시 받기 (--snapshot 이면 저장소의 스냅숏을 갱신 — 개발자용)
+    python -m student master-audit [--offline]     줄마다 '언제까지 신입생을 받은 곳인가' 실측 → master/status.json (개발자용, 한 시간 남짓)
     python -m student clear                        내 정보 전부 지우기
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import argparse
 import json
 import sys
 
-from . import jobs, master, master_crawl, notice_bridge, schema, service, store
+from . import jobs, master, master_crawl, schema, service, store
 
 
 def _value(raw: str):
@@ -41,7 +41,13 @@ def main(argv: list[str] | None = None) -> int:
     i.add_argument("--interactive", action="store_true")
     m = sub.add_parser("master-sync")
     m.add_argument("--year", type=int)
-    sub.add_parser("export-notice")
+    m.add_argument("--snapshot", action="store_true",
+                   help="내 데이터가 아니라 저장소의 스냅숏(master/departments.json)을 갱신한다 (개발자용 — 뒤이어 master-audit)")
+    au = sub.add_parser("master-audit")
+    au.add_argument("--offline", action="store_true", help="받아 둔 실측만으로 다시 판정 (학교에 접속하지 않는다)")
+    au.add_argument("--reclassify", action="store_true", help="결과 파일에 적힌 실측 원본으로 판정만 다시 (규칙·별표1 을 고친 뒤)")
+    au.add_argument("--cache", help="교육과정검색 실측을 쌓아 두는 파일 (기본 state/master-audit.json)")
+    au.add_argument("--out", help="결과 파일 (기본 master/status.json)")
     sub.add_parser("clear")
     a = ap.parse_args(argv)
 
@@ -71,9 +77,13 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if a.cmd == "dept":
             q = "".join(a.query.split())
+            label = {"gone": "목록에서 사라짐", "dup": "같은 이름의 옛 코드", "org": "학생 소속 아님", "closed": "예전 학과",
+                     "none": "모집 기록 없음"}
             for e in master.entries():
                 if q in "".join(e["path"].split()):
-                    print(f"  {e['deptCode']} {e['majorCode'] or '-':9} {e['path']}{' (폐지)' if e['retired'] else ''}")
+                    until = f"{e['until']}학년도까지 모집" if e["until"] else ""
+                    mark = " · ".join(x for x in (label.get(e["why"] or "", ""), until) if x)
+                    print(f"  {e['deptCode']} {e['majorCode'] or '-':9} {e['path']}{f' ({mark})' if mark else ''}")
             return 0
         if a.cmd == "set-dept":
             with store.connect() as con:
@@ -95,14 +105,24 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if a.cmd == "master-sync":
             new = master_crawl.crawl(a.year)
+            if a.snapshot:
+                merged = master.update_snapshot(new)
+                print(f"스냅숏 갱신 — 단과대 {len(merged['colleges'])}개 · {merged.get('updatedAt')} (이어서 python -m student master-audit)")
+                return 0
             old = master.load() if master.load().get("colleges") else None
             master.save_local(master.merge_retired(new, old))
             print(master.summary())
             return 0
-        if a.cmd == "export-notice":
-            with store.connect() as con:
-                p = service.get(con)["profile"]
-            print(f"저장: {notice_bridge.export(p)}")
+        if a.cmd == "master-audit":
+            from pathlib import Path
+
+            from . import master_audit
+            try:
+                master_audit.run(offline=a.offline, cache=Path(a.cache) if a.cache else None, out=Path(a.out) if a.out else None,
+                                 reclassify=a.reclassify)
+            except master_crawl.SourceError as e:        # 별표1 이 없다 · 확인하지 못한 코드가 남았다
+                print(e)
+                return 1
             return 0
         if a.cmd == "clear":
             with store.connect() as con:
