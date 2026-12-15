@@ -10,6 +10,8 @@ from meal.ranking import Filters, MealContext, rank
 from meal.routing import EstimateRouter
 from meal.survey import queue
 
+from tests.gate_survey import CHANGED, assert_availability_preserved
+
 FOLDER = DATA_DIR / "survey/remaining_27_2026-11-12"
 
 
@@ -24,14 +26,17 @@ def test_nine_more_ready_places_preserve_existing_ids_attrs_and_research(places)
     newly_ready = set()
     for old in baseline["places"]:
         current = places[old["id"]]
-        for field in ("id", "source", "sourceId", "availability", "research"):
+        for field in ("id", "source", "sourceId", "research"):
             assert current.get(field) == old.get(field)
+        assert_availability_preserved(current, old)
         assert all(current["attrs"][k] == v for k, v in old["attrs"].items())
-        if not recommendation_ready(old) and recommendation_ready(current):
+        if not recommendation_ready(old) and recommendation_ready(current) and old["id"] not in CHANGED:
             newly_ready.add(old["id"])
     assert newly_ready == {"p_0014", "p_0127", "p_0110", "p_0148", "p_0056", "p_0137", "p_0101", "p_0114", "p_0102"}
-    assert sum(recommendation_ready(p) for p in places.values()) == 80
-    assert queue()["counts"] == {"total": 18, "menus": 9, "hours": 13, "saved": 0}
+    # 80곳 − 사용자 제외 써브웨이 + 2026-12-14 쪽문 조사 23곳.
+    assert sum(recommendation_ready(p) for p in places.values()) == 102
+    # 쪽문 조사 미완 4곳 추가(우리할매떡볶이는 가격 미게시로 사용자 지정 제외).
+    assert queue()["counts"] == {"total": 22, "menus": 13, "hours": 13, "saved": 0}
 
 
 @pytest.mark.parametrize("pid,price", [("p_0148", 6000), ("p_0056", 23000), ("p_0137", 18900),

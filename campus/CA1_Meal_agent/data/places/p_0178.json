@@ -1,0 +1,383 @@
+{
+  "version": 1,
+  "id": "p_0178",
+  "source": "team",
+  "sourceId": "kakao:1181915760",
+  "name": "창평시장국밥 전대직영점",
+  "address": "전남광주통합특별시 북구 우치로 144 1층",
+  "category": "국밥·찌개",
+  "lat": 35.1801802906464,
+  "lng": 126.912392047008,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/1181915760",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "1181915760",
+    "observedName": "창평시장국밥 전대직영점",
+    "observedAddress": "전남광주통합특별시 북구 우치로 144 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1181915760",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "선지국밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "콩나물국밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "머리국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "찰순대국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "암뽕순대국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "살코기국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "모듬국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "새끼보국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "만두",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "찰순대",
+        "price": 13000,
+        "main": false
+      },
+      {
+        "name": "辛냄비찜",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "머리수육",
+        "price": 27000,
+        "main": false
+      },
+      {
+        "name": "모듬수육",
+        "price": 30000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (중)",
+        "price": 33000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (대)",
+        "price": 40000,
+        "main": false
+      },
+      {
+        "name": "막창전골 (중)",
+        "price": 35000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1181915760",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "24:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "선지국밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "콩나물국밥",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "머리국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "찰순대국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "암뽕순대국밥",
+        "price": 10000,
+        "main": true
+      },
+      {
+        "name": "살코기국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "모듬국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "새끼보국밥",
+        "price": 11000,
+        "main": true
+      },
+      {
+        "name": "만두",
+        "price": 7000,
+        "main": false
+      },
+      {
+        "name": "찰순대",
+        "price": 13000,
+        "main": false
+      },
+      {
+        "name": "辛냄비찜",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "머리수육",
+        "price": 27000,
+        "main": false
+      },
+      {
+        "name": "모듬수육",
+        "price": 30000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (중)",
+        "price": 33000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (대)",
+        "price": 40000,
+        "main": false
+      },
+      {
+        "name": "막창전골 (중)",
+        "price": 35000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "00:00",
+        "close": "24:00"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "창평시장국밥 전대직영점 전남광주통합특별시 북구 우치로 144 1층"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/1181915760",
+        "title": "창평시장국밥 전대직영점 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "선지국밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "콩나물국밥",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "머리국밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "찰순대국밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "암뽕순대국밥",
+            "price": 10000,
+            "main": true
+          },
+          {
+            "name": "살코기국밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "모듬국밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "새끼보국밥",
+            "price": 11000,
+            "main": true
+          },
+          {
+            "name": "만두",
+            "price": 7000,
+            "main": false
+          },
+          {
+            "name": "찰순대",
+            "price": 13000,
+            "main": false
+          },
+          {
+            "name": "辛냄비찜",
+            "price": 15000,
+            "main": false
+          },
+          {
+            "name": "머리수육",
+            "price": 27000,
+            "main": false
+          },
+          {
+            "name": "모듬수육",
+            "price": 30000,
+            "main": false
+          },
+          {
+            "name": "곱창전골 (중)",
+            "price": 33000,
+            "main": false
+          },
+          {
+            "name": "곱창전골 (대)",
+            "price": 40000,
+            "main": false
+          },
+          {
+            "name": "막창전골 (중)",
+            "price": 35000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ],
+            "open": "00:00",
+            "close": "24:00"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "카카오 표시 24시간 영업. 매장/배달 탭 구분 없이 한 목록만 표시됨.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 3.2분(221m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

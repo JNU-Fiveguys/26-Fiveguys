@@ -17,10 +17,10 @@
     "naverPlaceId": "37503670",
     "observedName": "도스마스 전남대2호점",
     "observedAddress": "전남광주 북구 우치로126번길 12",
-    "district": "후문",
+    "district": "공대쪽문",
     "addressVerified": true,
     "nearby": true,
-    "reason": "공개 네이버 지도에서 동일 주소의 전남대 후문 식당으로 확인"
+    "reason": "공개 네이버 지도에서 동일 주소의 전남대 공대쪽문 식당으로 확인"
   },
   "menuObservation": {
     "sourceUrl": "https://pcmap.place.naver.com/restaurant/37503670/menu?entry=bmp&fromPanelNum=2&timestamp=202611112353&locale=ko&svcName=map_pcv5&searchText=%EB%8F%84%EC%8A%A4%EB%A7%88%EC%8A%A4%20%EC%A0%84%EB%82%A8%EB%8C%802%ED%98%B8%EC%A0%90",

@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "id": "p_0172",
+  "source": "team",
+  "sourceId": "kakao:21999861",
+  "name": "김동현의용곱창",
+  "address": "전남광주통합특별시 북구 우치로110번길 31",
+  "category": "고기",
+  "lat": 35.1775585640707,
+  "lng": 126.914096463104,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/21999861",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "21999861",
+    "observedName": "김동현의용곱창",
+    "observedAddress": "전남광주통합특별시 북구 우치로110번길 31",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/21999861",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "용곱창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "대창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "막창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "곱창전골 (중)",
+        "price": 32000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (대)",
+        "price": 42000,
+        "main": false
+      },
+      {
+        "name": "용모듬 (중)",
+        "price": 38000,
+        "main": false
+      },
+      {
+        "name": "용모듬 (대)",
+        "price": 48000,
+        "main": false
+      },
+      {
+        "name": "모듬 中+곱창전골",
+        "price": 68000,
+        "main": false
+      },
+      {
+        "name": "모듬 大+곱창전골",
+        "price": 78000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/21999861",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "17:00",
+        "close": "23:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "용곱창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "대창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "막창 (200g)",
+        "price": 18000,
+        "main": true
+      },
+      {
+        "name": "곱창전골 (중)",
+        "price": 32000,
+        "main": false
+      },
+      {
+        "name": "곱창전골 (대)",
+        "price": 42000,
+        "main": false
+      },
+      {
+        "name": "용모듬 (중)",
+        "price": 38000,
+        "main": false
+      },
+      {
+        "name": "용모듬 (대)",
+        "price": 48000,
+        "main": false
+      },
+      {
+        "name": "모듬 中+곱창전골",
+        "price": 68000,
+        "main": false
+      },
+      {
+        "name": "모듬 大+곱창전골",
+        "price": 78000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "17:00",
+        "close": "23:00"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "김동현의용곱창 전남광주통합특별시 북구 우치로110번길 31"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/21999861",
+        "title": "김동현의용곱창 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "용곱창 (200g)",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "대창 (200g)",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "막창 (200g)",
+            "price": 18000,
+            "main": true
+          },
+          {
+            "name": "곱창전골 (중)",
+            "price": 32000,
+            "main": false
+          },
+          {
+            "name": "곱창전골 (대)",
+            "price": 42000,
+            "main": false
+          },
+          {
+            "name": "용모듬 (중)",
+            "price": 38000,
+            "main": false
+          },
+          {
+            "name": "용모듬 (대)",
+            "price": 48000,
+            "main": false
+          },
+          {
+            "name": "모듬 中+곱창전골",
+            "price": 68000,
+            "main": false
+          },
+          {
+            "name": "모듬 大+곱창전골",
+            "price": 78000,
+            "main": false
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "금",
+              "토",
+              "일"
+            ],
+            "open": "17:00",
+            "close": "23:00"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy",
+      "break",
+      "lastOrder"
+    ],
+    "notes": [
+      "매장 메뉴 9개 전체 기록. 같은 건물의 하루솥밥 용봉점·석구고기와 다른 업체.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 4.4분(308m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

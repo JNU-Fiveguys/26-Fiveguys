@@ -1,0 +1,1219 @@
+{
+  "version": 1,
+  "id": "p_0168",
+  "source": "team",
+  "sourceId": "kakao:13559966",
+  "name": "털보하우스",
+  "address": "전남광주통합특별시 북구 우치로126번길 7 1층",
+  "category": "한식",
+  "lat": 35.1787743106232,
+  "lng": 126.912580185796,
+  "sourceStatus": "active",
+  "availability": {
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/13559966",
+    "naverPlaceId": null,
+    "kakaoPlaceId": "13559966",
+    "observedName": "털보하우스",
+    "observedAddress": "전남광주통합특별시 북구 우치로126번길 7 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/13559966",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "양념삼겹살",
+        "price": 5500,
+        "main": false
+      },
+      {
+        "name": "참치볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "참치비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "새싹비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "불고기비빔밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "제육덮밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "치즈제육덮밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "불고기덮밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돌솥비빔밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "참치돌솥비빔밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "불고기돌솥비빔밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈돌솥비빔밥",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "국내산대패삼겹살",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "제육볶음",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "불고기백반",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "닭주물럭",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "불고기오므라이스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "베이컨햄오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "베이컨김치오므라이스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "소시지오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "포테이토오므라이스",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돈까스오므라이스",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "치즈오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "참치김치볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "야채볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "치킨볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "불고기볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "베이컨햄볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "베이컨김치볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "치즈참치볶음밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈김치볶음밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈치킨볶음밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "치즈불고기볶음밥",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "김치찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "참치김치찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "순두부찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "해물순두부찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "차돌순두부찌개",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "애호박된장찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "해물된장찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "차돌된장찌개",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "북어해장국",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "뚝배기불고기",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육개장",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김치전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "참치김치전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "순두부전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "계란탕",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "소고기미역국",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김밥",
+        "price": 3500,
+        "main": true
+      },
+      {
+        "name": "참치새싹김밥",
+        "price": 4500,
+        "main": true
+      },
+      {
+        "name": "참치김치김밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "치즈김밥",
+        "price": 4500,
+        "main": true
+      },
+      {
+        "name": "불고기김밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "라면",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "떡라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "만두라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "치즈라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "김치라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "짬뽕라면",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "떡만두국",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "냄비우동",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "김치냄비우동",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "해물냄비우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돈까스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "치킨까스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈돈까스",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "물냉면",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "비빔냉면",
+        "price": 7000,
+        "main": true
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/13559966",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "토",
+          "일"
+        ],
+        "open": "10:30",
+        "close": "21:00",
+        "break": {
+          "start": "15:30",
+          "end": "17:00"
+        },
+        "lastOrder": "20:40"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
+  },
+  "attrs": {
+    "status": "partial",
+    "menus": [
+      {
+        "name": "양념삼겹살",
+        "price": 5500,
+        "main": false
+      },
+      {
+        "name": "참치볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "참치비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "새싹비빔밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "불고기비빔밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "제육덮밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "치즈제육덮밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "불고기덮밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돌솥비빔밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "참치돌솥비빔밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "불고기돌솥비빔밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈돌솥비빔밥",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "국내산대패삼겹살",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "제육볶음",
+        "price": 12000,
+        "main": false
+      },
+      {
+        "name": "불고기백반",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "닭주물럭",
+        "price": 15000,
+        "main": false
+      },
+      {
+        "name": "불고기오므라이스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "베이컨햄오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "베이컨김치오므라이스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "소시지오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "포테이토오므라이스",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돈까스오므라이스",
+        "price": 9000,
+        "main": true
+      },
+      {
+        "name": "치즈오므라이스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "김치볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "참치김치볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "야채볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "치킨볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "불고기볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "베이컨햄볶음밥",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "베이컨김치볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "치즈참치볶음밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈김치볶음밥",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈치킨볶음밥",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "치즈불고기볶음밥",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "김치찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "참치김치찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "순두부찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "해물순두부찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "차돌순두부찌개",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "애호박된장찌개",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "해물된장찌개",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "차돌된장찌개",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "북어해장국",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "뚝배기불고기",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "육개장",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김치전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "참치김치전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "순두부전골",
+        "price": 16000,
+        "main": false
+      },
+      {
+        "name": "계란탕",
+        "price": 5000,
+        "main": false
+      },
+      {
+        "name": "소고기미역국",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "김밥",
+        "price": 3500,
+        "main": true
+      },
+      {
+        "name": "참치새싹김밥",
+        "price": 4500,
+        "main": true
+      },
+      {
+        "name": "참치김치김밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "치즈김밥",
+        "price": 4500,
+        "main": true
+      },
+      {
+        "name": "불고기김밥",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "라면",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "떡라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "만두라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "치즈라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "김치라면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "짬뽕라면",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "떡만두국",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "냄비우동",
+        "price": 5500,
+        "main": true
+      },
+      {
+        "name": "김치냄비우동",
+        "price": 6500,
+        "main": true
+      },
+      {
+        "name": "해물냄비우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "돈까스",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "치킨까스",
+        "price": 7500,
+        "main": true
+      },
+      {
+        "name": "치즈돈까스",
+        "price": 8500,
+        "main": true
+      },
+      {
+        "name": "물냉면",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "비빔냉면",
+        "price": 7000,
+        "main": true
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "토",
+          "일"
+        ],
+        "open": "10:30",
+        "close": "21:00",
+        "break": {
+          "start": "15:30",
+          "end": "17:00"
+        },
+        "lastOrder": "20:40"
+      }
+    ]
+  },
+  "research": {
+    "checkedAt": "2026-12-14",
+    "method": "web",
+    "identityStatus": "matched",
+    "queries": [
+      "털보하우스 전남광주통합특별시 북구 우치로126번길 7 1층"
+    ],
+    "sources": [
+      {
+        "id": "kakao-place",
+        "url": "https://place.map.kakao.com/13559966",
+        "title": "털보하우스 카카오맵",
+        "type": "directory",
+        "observedAt": "2026-12-14",
+        "addressMatch": true,
+        "note": "같은 주소의 지점 확인. 지도 등록 확인은 실시간 영업 중 보증이 아님"
+      }
+    ],
+    "facts": {
+      "menus": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "name": "양념삼겹살",
+            "price": 5500,
+            "main": false
+          },
+          {
+            "name": "참치볶음밥",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "비빔밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "참치비빔밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "새싹비빔밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "불고기비빔밥",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "제육덮밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "치즈제육덮밥",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "불고기덮밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "돌솥비빔밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "참치돌솥비빔밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "불고기돌솥비빔밥",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "치즈돌솥비빔밥",
+            "price": 8500,
+            "main": true
+          },
+          {
+            "name": "국내산대패삼겹살",
+            "price": 12000,
+            "main": false
+          },
+          {
+            "name": "제육볶음",
+            "price": 12000,
+            "main": false
+          },
+          {
+            "name": "불고기백반",
+            "price": 15000,
+            "main": false
+          },
+          {
+            "name": "닭주물럭",
+            "price": 15000,
+            "main": false
+          },
+          {
+            "name": "불고기오므라이스",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "베이컨햄오므라이스",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "베이컨김치오므라이스",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "소시지오므라이스",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "포테이토오므라이스",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "돈까스오므라이스",
+            "price": 9000,
+            "main": true
+          },
+          {
+            "name": "치즈오므라이스",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "김치볶음밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "참치김치볶음밥",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "야채볶음밥",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "치킨볶음밥",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "불고기볶음밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "베이컨햄볶음밥",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "베이컨김치볶음밥",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "치즈참치볶음밥",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "치즈김치볶음밥",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "치즈치킨볶음밥",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "치즈불고기볶음밥",
+            "price": 8500,
+            "main": true
+          },
+          {
+            "name": "김치찌개",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "참치김치찌개",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "순두부찌개",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "해물순두부찌개",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "차돌순두부찌개",
+            "price": 8500,
+            "main": true
+          },
+          {
+            "name": "애호박된장찌개",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "해물된장찌개",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "차돌된장찌개",
+            "price": 8500,
+            "main": true
+          },
+          {
+            "name": "북어해장국",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "뚝배기불고기",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "육개장",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "김치전골",
+            "price": 16000,
+            "main": false
+          },
+          {
+            "name": "참치김치전골",
+            "price": 16000,
+            "main": false
+          },
+          {
+            "name": "순두부전골",
+            "price": 16000,
+            "main": false
+          },
+          {
+            "name": "계란탕",
+            "price": 5000,
+            "main": false
+          },
+          {
+            "name": "소고기미역국",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "김밥",
+            "price": 3500,
+            "main": true
+          },
+          {
+            "name": "참치새싹김밥",
+            "price": 4500,
+            "main": true
+          },
+          {
+            "name": "참치김치김밥",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "치즈김밥",
+            "price": 4500,
+            "main": true
+          },
+          {
+            "name": "불고기김밥",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "라면",
+            "price": 4000,
+            "main": true
+          },
+          {
+            "name": "떡라면",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "만두라면",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "치즈라면",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "김치라면",
+            "price": 5000,
+            "main": true
+          },
+          {
+            "name": "짬뽕라면",
+            "price": 6000,
+            "main": true
+          },
+          {
+            "name": "떡만두국",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "냄비우동",
+            "price": 5500,
+            "main": true
+          },
+          {
+            "name": "김치냄비우동",
+            "price": 6500,
+            "main": true
+          },
+          {
+            "name": "해물냄비우동",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "돈까스",
+            "price": 8000,
+            "main": true
+          },
+          {
+            "name": "치킨까스",
+            "price": 7500,
+            "main": true
+          },
+          {
+            "name": "치즈돈까스",
+            "price": 8500,
+            "main": true
+          },
+          {
+            "name": "물냉면",
+            "price": 7000,
+            "main": true
+          },
+          {
+            "name": "비빔냉면",
+            "price": 7000,
+            "main": true
+          }
+        ]
+      },
+      "hours": {
+        "status": "confirmed",
+        "sourceIds": [
+          "kakao-place"
+        ],
+        "note": "카카오맵 매장 게시값을 확인했습니다.",
+        "value": [
+          {
+            "days": [
+              "월",
+              "화",
+              "수",
+              "목",
+              "토",
+              "일"
+            ],
+            "open": "10:30",
+            "close": "21:00",
+            "break": {
+              "start": "15:30",
+              "end": "17:00"
+            },
+            "lastOrder": "20:40"
+          }
+        ]
+      }
+    },
+    "unknownFields": [
+      "mealType",
+      "takeout",
+      "verifiedAt",
+      "verifiedBy"
+    ],
+    "notes": [
+      "카카오맵 표시: 착한가격업소. 매장 메뉴 71개 전체 기록(배달 탭 가격은 더 높아 사용하지 않음).",
+      "카카오 영업시간 원문: 금 휴무, 그 외 10:30~21:00, 브레이크 15:30~17:00, 라스트오더 20:40.",
+      "가장 가까운 확인 출입구: eng_side_boundary OSM 도보 약 1.1분(79m).",
+      "main은 1인 식사 예산용 조사자 분류이며 공유·고기 대용량·세트·사이드·음료는 false로 보수적으로 표시.",
+      "공개 카카오맵 화면 관찰이며 현장 검증이 아닙니다."
+    ]
+  }
+}

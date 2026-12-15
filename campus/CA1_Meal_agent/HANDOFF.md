@@ -1,7 +1,50 @@
-# CA1 공강 맞춤 식사 추천 — 작업 인계 (2026-11-12)
+# CA1 공강 맞춤 식사 추천 — 작업 인계 (2026-12-14)
 
 다른 도구·사람이 이어서 작업할 수 있게 지금까지의 결정과 상태를 정리한다.
-**아직 git 커밋·push 하지 않았다** (사용자가 push 하라고 할 때 올린다).
+쪽문 작업은 브랜치 `feat/ca1-eng-gate-kakao-places`에 올렸고 PR JNU-Fiveguys/26-Fiveguys#8에서 리뷰 중이다.
+
+## 최신 추가 — 공대쪽문 식당가 신설·인문대 쪽문 확정 (2026-12-14)
+
+- **현재 상태**
+  - 활성 124, 추천 준비 102, 설문 대기 22, 보관 185.
+  - 식당가는 5개로 늘었다: 정문·상대·후문·예대·공대쪽문(`DISTRICTS`, 스키마, survey.html 필터에 반영).
+- **출처**
+  - 네이버 지도(pcmap/map.naver.com)는 이 브라우저 환경에서 차단되어 카카오맵 모바일 장소 화면으로 조사했다.
+  - availability에 `provider="kakao"`와 `kakaoPlaceId`를 허용한다.
+  - 카카오 지점의 메뉴·시간은 같은 `place.map.kakao.com/<id>`일 때만 최신 매장값으로 쓴다(`meal/availability.py`).
+- **새 importer `meal/kakao_catalog.py`**
+  - 추가 전용이며, 명단 밖 식당을 제외하지 않는다.
+  - 네이버 listed 기록은 덮어쓰지 않는다.
+  - existingPlaceId는 도로명·건물번호가 같을 때만 다시 켠다.
+  - registry `data/kakao_place_ids.json`을 쓰고, 네이버·공공 registry의 reservedIds/nextId도 함께 올린다.
+  - 재실행하면 파일 변경이 0이다.
+  - `meal.naver_catalog`는 카카오 식당을 제외하지 않도록 고쳤다. 합본을 다시 적용해도 변경이 0이다.
+- **사용자 제외**
+  - `USER_EXCLUDED_NAVER_IDS`: 김밥샌드위치 2097663323, 써브웨이 1426527361(2026-12-14 "메뉴가 너무 많으니 제외" 요청).
+  - 도보 감사와 네이버 importer가 이 목록을 함께 쓴다.
+- **출입구**
+  - `eng_side_boundary`를 추가했다. 근거는 카카오 전대안경 주소 "전남대공대 쪽문앞"과 OSM 횡단보도 554463341×학교경계이다.
+  - `sangdae_boundary`를 confirmed로 바꿨다. 근거는 OSM node10289073132(entrance=yes)와 카카오 일반·스카이뷰 대조이다.
+- **식당 반영**
+  - 신규 24곳(p_0162~p_0185)을 추가했다.
+  - 재활성 4곳(p_0036, p_0077, p_0065, p_0032)은 기존 ID·research·attrs 키값을 보존했다.
+  - 구역 이동 4곳(p_0100, p_0120, p_0155, p_0092)은 후문에서 공대쪽문으로 옮겼고, all_candidates.json의 district도 수정했다.
+- **넣지 않은 곳**
+  - 중복으로 판단: 한끼덮밥=p_0006, 곰이네뷔페=p_0027.
+  - 공공 좌표가 없어 보류: 샤브향·애상마라탕·하늘성·멋쟁이화덕피자·마라미녀.
+  - 근거는 `data/survey/kakao_gates_2026-12-14/review.json`에 있다.
+- **추천 불가로 남은 곳**
+  - 쫑이부대찌개: 2인 이상만 주문 가능하다.
+  - BBQ·칠분통닭·900달러: 치킨·피자를 공유 메뉴로 보아 1인 대표 메뉴가 없다.
+- **테스트**
+  - 전체 pytest 793개가 통과했고, 데이터 오류는 0개다.
+  - 과거 스냅샷 비교 규칙은 `scripts/gate_changes.py`에 있다(테스트는 `tests/gate_survey.py`로 재노출). 이번에 의도적으로 바꾼 9곳만 review.json대로 바뀌었는지 검사하며, `scripts/apply_followup_survey.py`도 같은 규칙을 쓴다.
+- **PR#8 리뷰 반영 (2026-12-14)**
+  - 우리할매떡볶이(p_0077)는 카카오 가격 미게시로 현재 가격을 알 수 없어 사용자 요청으로 제외했다. `USER_EXCLUDED_KAKAO_IDS`(availability.py)에 있고, 카카오 importer·도보 감사가 함께 쓴다. review.json userExcluded에도 기록했다. 상세 화면 가격은 확인된 값을 그대로 보여 주며 별도 안내 문구는 넣지 않는다(후토후토 attrs 가격 포함, 사용자 결정).
+  - `selected_catalog.json`의 4곳 district도 공대쪽문으로 고쳤다. 두 네이버 명단·카카오 명단 재적용 모두 변경 0이다.
+  - 카카오 지점별 ID를 먼저 저장하고 공공·네이버 등록부에 예약을 동기화한다. 중단되면 같은 경로와 명단으로 다시 실행한다. 공공 등록부 옆의 `.place_ids.json.kakao-pending`은 동기화가 끝나면 자동으로 지워진다. 식당 파일은 예약된 ID로 복구한다(report `recovered`).
+  - `data/raw/osm_jnu.json`(git 제외)은 `scripts/fetch_osm_boundary.py`로 받는다. OSM API way105125653 기준이며, 받은 경계는 기존과 좌표186개가 같고 도보 감사 결과도 같았다. 참고용 roads는 Overpass로 받고, 실패하면 비운다.
+  - 코끼리손짜장·피자마루·쫑이부대찌개의 전체 매장 메뉴를 `menu_recheck.json`에 원문으로 남겼다. 등록 메뉴 67개가 모두 있으며, manifest 전체 메뉴의 원문 근거를 테스트로 검사한다.
 
 ## 최신 추가 — 남은27곳 재확인·공유 주메뉴 총액 적용 (2026-11-12)
 

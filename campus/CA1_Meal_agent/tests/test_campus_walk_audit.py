@@ -95,6 +95,22 @@ def test_user_excluded_gimbap_sandwich_is_excluded_even_at_one_minute():
     assert not report["places"][0]["eligible"]
 
 
+def test_user_excluded_subway_and_kakao_gate_rows():
+    report, _ = run(p=place(naverPlaceId="1426527361"), route=WalkRoute(35, 1, "osm"))
+    assert report["places"][0]["status"] == "user_excluded"
+    kakao = {k: v for k, v in place(district="공대쪽문", kakaoPlaceId="13559966").items() if k != "naverPlaceId"}
+    report, _ = run(p=kakao, gates=[entrance(district="공대쪽문")], route=WalkRoute(79, 1.1, "osm"))
+    row = report["places"][0]
+    assert row["eligible"] and row["kakaoPlaceId"] == "13559966" and "naverPlaceId" not in row
+
+
+def test_manifest_rows_need_exactly_one_place_id(tmp_path):
+    both = tmp_path / "both_manifest.json"
+    both.write_text(json.dumps({"version": 1, "places": [place(kakaoPlaceId="1")]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="Naver/Kakao"):
+        read_manifests([both])
+
+
 def test_input_place_and_entrance_observations_are_not_mutated():
     p, e = place(), entrance()
     before = copy.deepcopy((p, e))

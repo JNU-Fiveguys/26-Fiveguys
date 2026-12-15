@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "checkedAt": "2026-12-14",
+  "note": "카카오맵에서 확인했지만 이번에 반영하지 않은 식당과 그 이유. 기존 데이터와의 중복 여부는 places 전체(활성·제외)·naver_place_ids.json·naver_2026-11-11/all_candidates.json과 상호명·도로명+건물번호로 대조함.",
+  "coordinateUnconfirmed": [
+    {
+      "kakaoPlaceId": "20036668",
+      "name": "샤브향 광주용봉점",
+      "address": "북구 우치로110번길 9 1-2층",
+      "reason": "같은 도로명·건물번호의 공공 좌표 없음(2026-11-11 네이버 조사 naverPlaceId 32604493에서도 같은 이유로 보류). 카카오 매장 메뉴 5개는 가격 미표시."
+    },
+    {
+      "kakaoPlaceId": "1453657934",
+      "name": "애상마라탕 우육면 전대1호점",
+      "address": "북구 면앙로6번길 68 1층",
+      "reason": "같은 도로명·건물번호의 공공 좌표 없음. 마라탕은 무게당 가격(기본 2,100원)."
+    },
+    {
+      "kakaoPlaceId": "953930264",
+      "name": "하늘성",
+      "address": "북구 반룡로 21 1층",
+      "reason": "같은 도로명·건물번호의 공공 좌표 없음. 인문대 쪽문 쪽 중식당(메뉴 46개, 가격 있음)."
+    },
+    {
+      "kakaoPlaceId": "1059770437",
+      "name": "멋쟁이화덕피자",
+      "address": "북구 반룡로27번길 29",
+      "reason": "같은 도로명·건물번호의 공공 좌표 없음. 메뉴가 '요기요 제공'으로 표시되어 매장 가격인지 불명."
+    },
+    {
+      "kakaoPlaceId": "112736157",
+      "name": "마라미녀 전대점",
+      "address": "북구 설죽로214번길 86 1층",
+      "reason": "같은 도로명·건물번호의 공공 좌표 없음(2026-11-11 네이버 조사 naverPlaceId 1675040050에서도 같은 이유로 보류). 마라탕은 무게당 가격."
+    }
+  ],
+  "duplicatesNotAdded": [
+    {
+      "kakaoPlaceId": "1269736261",
+      "name": "한끼덮밥",
+      "address": "북구 설죽로214번길 129",
+      "existingPlaceId": "p_0006",
+      "reason": "기존 상대 식당 한끼도시락(p_0006)과 같은 주소로 같은 업체로 판단해 새로 만들지 않음."
+    },
+    {
+      "kakaoPlaceId": "17088993",
+      "name": "곰이네뷔페",
+      "address": "북구 설죽로214번길 117",
+      "existingPlaceId": "p_0027",
+      "reason": "기존 제외 기록 곰이네김밥(p_0027)과 같은 주소. 카카오에 영업시간·메뉴가 없어 다시 살리지 않음."
+    }
+  ],
+  "reusedExisting": [
+    {
+      "kakaoPlaceId": "9213899",
+      "existingPlaceId": "p_0036",
+      "name": "스피드반점"
+    },
+    {
+      "kakaoPlaceId": "1869305771",
+      "existingPlaceId": "p_0077",
+      "name": "우리할매떡볶이"
+    },
+    {
+      "kakaoPlaceId": "20014443",
+      "existingPlaceId": "p_0065",
+      "name": "롯데리아 전남대점"
+    },
+    {
+      "kakaoPlaceId": "19116896",
+      "existingPlaceId": "p_0032",
+      "name": "한솥도시락 전남대후문점"
+    }
+  ],
+  "userExcluded": [
+    {
+      "naverPlaceId": "1426527361",
+      "placeId": "p_0078",
+      "name": "써브웨이 광주전남대후문점",
+      "reason": "메뉴 조합이 너무 많아 사용자가 제외 요청(2026-12-14)."
+    },
+    {
+      "kakaoPlaceId": "1869305771",
+      "placeId": "p_0077",
+      "name": "우리할매떡볶이 광주전남대점",
+      "reason": "카카오 매장 메뉴에 가격이 없어 현재 가격을 확인할 수 없으므로 사용자가 제외 요청(2026-12-14, PR #8 리뷰 후). 기존 ID·조사 기록은 보존."
+    }
+  ],
+  "movedToEngSideGate": [
+    {
+      "placeId": "p_0100",
+      "name": "맥도날드 전남대DT점",
+      "engMin": 1.9,
+      "rearMin": 6.2
+    },
+    {
+      "placeId": "p_0120",
+      "name": "도스마스 전남대2호점",
+      "engMin": 1.6,
+      "rearMin": 5.9
+    },
+    {
+      "placeId": "p_0155",
+      "name": "하루솥밥 용봉점",
+      "engMin": 4.4,
+      "rearMin": 4.9
+    },
+    {
+      "placeId": "p_0092",
+      "name": "다원식탁",
+      "engMin": 7.7,
+      "rearMin": 11.9
+    }
+  ]
+}

@@ -18,10 +18,10 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from .availability import DISTRICTS, candidate_active
+from .availability import DISTRICTS, USER_EXCLUDED_NAVER_IDS, candidate_active
 from .import_places import (
     DEFAULT_REGISTRY as LEGACY_REGISTRY, ImportPlacesError, _assert_unchanged,
-    _atomic_write, _check_place, _encoded, _json, _lock, _read_optional, _registry,
+    _atomic_write, _check_kakao_pending, _check_place, _encoded, _json, _lock, _read_optional, _registry,
 )
 from .places import CAMPUS_CENTER, DATA_DIR, PLACES_DIR, SCHEMA_PATH, _hours_errors, _validator, distance_m, recommendation_ready
 
@@ -241,6 +241,8 @@ def apply_naver_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
     output = copy.deepcopy(existing)
     for row in rows:
         nid, requested = row["naverPlaceId"], row.get("existingPlaceId")
+        if nid in USER_EXCLUDED_NAVER_IDS:
+            continue  # 사용자 지정 제외는 명단에 남아 있어도 후보로 되살리지 않는다.
         if requested and requested not in existing:
             raise ImportPlacesError(f"existingPlaceId {requested} 파일이 없습니다.")
         if requested and nid in mapping and mapping[nid] != requested:
@@ -273,11 +275,15 @@ def apply_naver_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
         if pid in selected or record["source"] == "sample":
             continue
         old_evidence = record.get("availability", {})
+        if old_evidence.get("provider") == "kakao":
+            continue  # 카카오로 확인한 쪽문 식당은 별도 명단(kakao_catalog)이 관리한다.
+        old_nid = old_evidence.get("naverPlaceId")
         record["availability"] = {
             "status": "excluded", "provider": "naver", "checkedAt": manifest["checkedAt"],
-            "sourceUrl": EXCLUDED_URL, "naverPlaceId": old_evidence.get("naverPlaceId"),
+            "sourceUrl": EXCLUDED_URL, "naverPlaceId": old_nid,
             "observedName": "", "observedAddress": "", "district": None,
-            "addressVerified": False, "nearby": False, "reason": EXCLUDED_REASON,
+            "addressVerified": False, "nearby": False,
+            "reason": USER_EXCLUDED_NAVER_IDS.get(old_nid, EXCLUDED_REASON),
         }
     writes = {}
     for pid, value in sorted(output.items()):
@@ -308,6 +314,7 @@ def apply_naver_catalog(manifest_path: str | Path, *, places_dir: str | Path = P
     with ExitStack() as stack:
         for lock_path in sorted(lock_paths):
             stack.enter_context(_lock(lock_path))
+        _check_kakao_pending(legacy_registry)
         if set(places.glob("*.json")) != existing_paths:
             raise ImportPlacesError("작업 중 places 파일 목록이 바뀌었습니다.")
         for path, expected in snapshots.items():

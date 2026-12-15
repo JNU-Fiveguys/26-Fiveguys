@@ -17,10 +17,10 @@
     "naverPlaceId": "2028989110",
     "observedName": "하루솥밥 용봉점",
     "observedAddress": "전남광주 북구 우치로110번길 31 2층",
-    "district": "후문",
+    "district": "공대쪽문",
     "addressVerified": true,
     "nearby": true,
-    "reason": "공개 네이버 지도에서 동일 주소의 전남대 후문 식당으로 확인"
+    "reason": "공개 네이버 지도에서 동일 주소의 전남대 공대쪽문 식당으로 확인"
   },
   "menuObservation": {
     "sourceUrl": "https://pcmap.place.naver.com/restaurant/2028989110/menu?fromPanelNum=1&additionalHeight=76&timestamp=202611112348&locale=ko&svcName=map_pcv5&searchText=%ED%95%98%EB%A3%A8%EC%86%A5%EB%B0%A5%20%EC%9A%A9%EB%B4%89%EC%A0%90",

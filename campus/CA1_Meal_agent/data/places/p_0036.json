@@ -3,14 +3,115 @@
   "id": "p_0036",
   "name": "스피드반점",
   "category": "중식",
-  "lat": 35.178702,
-  "lng": 126.912262,
+  "lat": 35.1787019719671,
+  "lng": 126.912261894326,
   "address": "전남광주통합특별시 북구 우치로 126",
   "source": "semas",
   "sourceId": "MA010120220807599365",
   "sourceStatus": "active",
   "attrs": {
-    "status": "partial"
+    "status": "partial",
+    "menus": [
+      {
+        "name": "짜장",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "짬뽕",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "우동",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "간짜장",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "울면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "삼선짜장",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선짬뽕",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "국밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "짜장밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "잡채밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "해물덮밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선국밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "차돌짬뽕",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "탕수육(소)",
+        "price": 14000,
+        "main": false
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "일"
+        ],
+        "open": "11:00",
+        "close": "20:00"
+      }
+    ]
   },
   "research": {
     "identityStatus": "matched",
@@ -71,16 +172,132 @@
     ]
   },
   "availability": {
-    "status": "excluded",
-    "provider": "naver",
-    "checkedAt": "2026-11-11",
-    "sourceUrl": "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%20%EC%9D%8C%EC%8B%9D%EC%A0%90",
+    "status": "listed",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/9213899",
     "naverPlaceId": null,
-    "observedName": "",
-    "observedAddress": "",
-    "district": null,
-    "addressVerified": false,
-    "nearby": false,
-    "reason": "네이버 지도에서 확인한 네 식당가 명단에 포함되지 않아 제외"
+    "kakaoPlaceId": "9213899",
+    "observedName": "스피드반점",
+    "observedAddress": "전남광주통합특별시 북구 우치로 126",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "공개 카카오맵에서 동일 주소의 전남대 공대쪽문 식당으로 확인(네이버 지도 접근 불가 환경)"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/9213899",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "짜장",
+        "price": 4000,
+        "main": true
+      },
+      {
+        "name": "짬뽕",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "우동",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "간짜장",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "울면",
+        "price": 5000,
+        "main": true
+      },
+      {
+        "name": "삼선짜장",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선짬뽕",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선우동",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "국밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "볶음밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "짜장밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "잡채밥",
+        "price": 6000,
+        "main": true
+      },
+      {
+        "name": "해물덮밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선국밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "삼선볶음밥",
+        "price": 7000,
+        "main": true
+      },
+      {
+        "name": "차돌짬뽕",
+        "price": 8000,
+        "main": true
+      },
+      {
+        "name": "탕수육(소)",
+        "price": 14000,
+        "main": false
+      }
+    ],
+    "status": "confirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: confirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/9213899",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "일"
+        ],
+        "open": "11:00",
+        "close": "20:00"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
   }
 }

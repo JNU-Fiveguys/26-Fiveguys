@@ -491,7 +491,7 @@
     "availability": {
       "type": "object",
       "additionalProperties": false,
-      "description": "공공 후보 sourceStatus와 별도인 지도 동일 지점 재확인. listed는 현재 시각 영업 중을 뜻하지 않는다.",
+      "description": "공공 후보 sourceStatus와 별도인 지도 동일 지점 재확인. listed는 현재 시각 영업 중을 뜻하지 않는다. 네이버 접근이 막힌 쪽문 식당가는 카카오맵 장소 ID로 같은 지점을 확인한다.",
       "required": [
         "status",
         "provider",
@@ -515,20 +515,34 @@
           ]
         },
         "provider": {
-          "const": "naver"
+          "enum": [
+            "naver",
+            "kakao"
+          ]
         },
         "checkedAt": {
           "type": "string",
           "format": "date"
         },
         "sourceUrl": {
-          "$ref": "#/$defs/naverSourceUrl"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/naverSourceUrl"
+            },
+            {
+              "$ref": "#/$defs/kakaoSourceUrl"
+            }
+          ]
         },
         "naverPlaceId": {
           "type": [
             "string",
             "null"
           ],
+          "pattern": "^[1-9][0-9]*$"
+        },
+        "kakaoPlaceId": {
+          "type": "string",
           "pattern": "^[1-9][0-9]*$"
         },
         "observedName": {
@@ -545,6 +559,7 @@
             "상대",
             "정문",
             "예대",
+            "공대쪽문",
             null
           ]
         },
@@ -574,9 +589,6 @@
           },
           "then": {
             "properties": {
-              "naverPlaceId": {
-                "type": "string"
-              },
               "observedName": {
                 "minLength": 1
               },
@@ -588,7 +600,8 @@
                   "후문",
                   "상대",
                   "정문",
-                  "예대"
+                  "예대",
+                  "공대쪽문"
                 ]
               },
               "addressVerified": {
@@ -596,6 +609,66 @@
               },
               "nearby": {
                 "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "provider": {
+                "const": "kakao"
+              }
+            },
+            "required": [
+              "provider"
+            ]
+          },
+          "then": {
+            "required": [
+              "kakaoPlaceId"
+            ],
+            "properties": {
+              "sourceUrl": {
+                "$ref": "#/$defs/kakaoSourceUrl"
+              },
+              "naverPlaceId": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "kakaoPlaceId"
+              ]
+            },
+            "properties": {
+              "sourceUrl": {
+                "$ref": "#/$defs/naverSourceUrl"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "listed"
+              },
+              "provider": {
+                "const": "naver"
+              }
+            },
+            "required": [
+              "status",
+              "provider"
+            ]
+          },
+          "then": {
+            "properties": {
+              "naverPlaceId": {
+                "type": "string"
               }
             }
           }
@@ -906,6 +979,12 @@
           }
         }
       ]
+    },
+    "kakaoSourceUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://place\\.map\\.kakao\\.com/[1-9][0-9]*/?(?:\\?[^\\s]*)?$",
+      "description": "실제로 열어 확인한 카카오맵 장소 화면 URL."
     }
   }
 }

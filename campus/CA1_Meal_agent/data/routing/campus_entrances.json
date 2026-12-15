@@ -36,9 +36,30 @@
     {
       "id": "sangdae_boundary",
       "district": "상대",
-      "name": "상대 방향 경계 보행로",
-      "verification": {"status": "pending", "checkedAt": "2026-11-11", "sourceUrl": "https://mba.jnu.ac.kr/mba_eng/20496/subview.do", "note": "경영대 북쪽 설죽로214번길 인접 보행로. 공식 캠퍼스 그림에는 이 쪽문의 이름·경계 통과 지점이 구체적으로 표시되지 않아 확정하지 않음. 네이버지도 등에서 인문대 쪽문과 보행 접근 연결 대조 필요"},
+      "name": "상대 인문대 쪽문 경계 보행로",
+      "verification": {
+        "status": "confirmed",
+        "checkedAt": "2026-12-14",
+        "sourceUrl": "https://map.kakao.com/link/map/%EC%9D%B8%EB%AC%B8%EB%8C%80%EC%AA%BD%EB%AC%B8,35.177917,126.904658",
+        "note": "2026-12-14 카카오맵 일반·스카이뷰에서 인문대 1·2호관 서쪽 교내 보행로가 학교 경계를 지나 설죽로214번길 식당가(214번길 129 등)로 이어지는 것을 시각 확인. OSM node10289073132는 entrance=yes 태그가 있고 보행로 way1125136650과 학교경계 way105125653이 공유하는 노드로, 좌표는 지도 그림에서 추정하지 않고 이 OSM 노드로 산출. 2026-11-11 기록(공식 캠퍼스 그림에 쪽문 이름 미표시)은 그대로이며, 네이버지도는 이 환경에서 접근이 막혀 카카오맵으로 대조함. 현장·실시간 개방 여부를 보증하지 않음."
+      },
       "osm": {"boundaryWayId": 105125653, "walkWayId": 1125136650, "nodeId": 10289073132}
+    },
+    {
+      "id": "eng_side_boundary",
+      "district": "공대쪽문",
+      "name": "공대쪽문(우치로 써브웨이 앞) 횡단보도 경계 교차점",
+      "verification": {
+        "status": "confirmed",
+        "checkedAt": "2026-12-14",
+        "sourceUrl": "https://place.map.kakao.com/8068899",
+        "note": "카카오맵 장소 전대안경(8068899)의 공개 주소 '우치로 124 (용봉동) 2층 전남대공대 쪽문앞'으로 우치로124(써브웨이 건물) 앞이 공대쪽문임을 확인. 카카오맵 스카이뷰에서 공과대학 쪽 교내 보행로가 학교 경계를 지나 우치로 횡단보도로 이어지는 것을 시각 확인. 좌표는 그림에서 추정하지 않고 OSM 횡단보도 way554463341(footway=crossing)과 학교경계 way105125653의 실제 교차점으로 산출. 현장·실시간 개방 여부를 보증하지 않음."
+      },
+      "osm": {
+        "boundaryWayId": 105125653, "walkWayId": 554463341,
+        "walkNodeIds": [5350792054, 8063961670],
+        "boundaryNodeIds": [8962532561, 10542777499]
+      }
     },
     {
       "id": "sangdae_west_boundary",

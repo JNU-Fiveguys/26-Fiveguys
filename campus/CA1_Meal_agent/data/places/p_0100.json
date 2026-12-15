@@ -106,10 +106,10 @@
     "naverPlaceId": "85019125",
     "observedName": "맥도날드 전남대DT점",
     "observedAddress": "전남광주 북구 우치로 134",
-    "district": "후문",
+    "district": "공대쪽문",
     "addressVerified": true,
     "nearby": true,
-    "reason": "공개 네이버 지도에서 동일 주소의 전남대 후문 식당으로 확인"
+    "reason": "공개 네이버 지도에서 동일 주소의 전남대 공대쪽문 식당으로 확인"
   },
   "menuObservation": {
     "sourceUrl": "https://pcmap.place.naver.com/restaurant/85019125/menu",

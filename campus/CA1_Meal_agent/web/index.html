@@ -139,7 +139,8 @@
   let catalogOffset=0,catalogQuery='',catalogRequest=0,catalogReady=true;
   const researchLabel=s=>({confirmed:'웹 게시값 확인',partial:'부분 자료',conflict:'정보 상충',unconfirmed:'미확인'}[s]||'미확인');
   const fieldLabel=k=>({menus:'메뉴·가격',hours:'요일별 영업시간',mealType:'식사 유형',takeout:'포장 여부',verifiedAt:'현장 검증일',verifiedBy:'현장 확인자',break:'브레이크 타임',lastOrder:'라스트오더'}[k]||k);
-  const registrationLabel=p=>p.availability?({listed:'네이버 등록 확인',excluded:'후보 제외',unconfirmed:'등록 미확인',closed:'폐업 표시 확인'}[p.availability.status]||'등록 미확인'):'등록 재확인 전';
+  const mapProvider=a=>a?.provider==='kakao'?'카카오맵':'네이버';
+  const registrationLabel=p=>p.availability?({listed:`${mapProvider(p.availability)} 등록 확인`,excluded:'후보 제외',unconfirmed:'등록 미확인',closed:'폐업 표시 확인'}[p.availability.status]||'등록 미확인'):'등록 재확인 전';
   function observedMenuLabel(p){
     const timed=(p.menuObservation?.menus||[]).filter(m=>m.main&&m.orderWindow&&Number.isFinite(m.price)&&m.price>0&&(!m.priceContext||m.priceContext==='in_store'));
     if(p.priceSource?.priceContext==='in_store'&&timed.length){const prices=timed.map(m=>m.price);return `${Math.min(...prices).toLocaleString()}~${Math.max(...prices).toLocaleString()}원 · 시간대별`;}
@@ -185,7 +186,7 @@
       box.append(el('span',[a.district?`${a.district} 식당가`:'',registrationLabel(p)].filter(Boolean).join(' · '),'badge'));
       box.append(el('p','지도 등록 확인과 메뉴·영업시간 확인은 별개입니다. 현재 시각의 영업 여부를 보장하지 않습니다.','small'));
       if(a.reason)box.append(el('p',a.reason,'small'));
-      appendSource(box,a.sourceUrl,'네이버 지도 등록 정보',a.checkedAt);
+      appendSource(box,a.sourceUrl,`${mapProvider(a)} 지도 등록 정보`,a.checkedAt);
     }
     if(m){
       const provider=m.sourceUrl?.startsWith('https://place.map.kakao.com/')?'카카오맵':'네이버';

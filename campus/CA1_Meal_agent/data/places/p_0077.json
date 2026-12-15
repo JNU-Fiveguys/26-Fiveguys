@@ -1,11 +1,11 @@
 {
   "version": 1,
   "id": "p_0077",
-  "name": "우리할매떡볶이",
+  "name": "우리할매떡볶이 광주전남대점",
   "category": "분식",
-  "lat": 35.178828,
-  "lng": 126.912459,
-  "address": "전남광주통합특별시 북구 우치로126번길 5",
+  "lat": 35.1788283047541,
+  "lng": 126.912459367176,
+  "address": "전남광주통합특별시 북구 우치로126번길 5 1층",
   "source": "semas",
   "sourceId": "MA0101202411A0026878",
   "sourceStatus": "active",
@@ -26,6 +26,21 @@
         "name": "할매 로제떡볶이",
         "price": 6500,
         "main": true
+      }
+    ],
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "11:00",
+        "close": "22:30"
       }
     ]
   },
@@ -95,15 +110,132 @@
   },
   "availability": {
     "status": "excluded",
-    "provider": "naver",
-    "checkedAt": "2026-11-11",
-    "sourceUrl": "https://map.naver.com/p/search/%EC%A0%84%EB%82%A8%EB%8C%80%20%EC%9D%8C%EC%8B%9D%EC%A0%90",
+    "provider": "kakao",
+    "checkedAt": "2026-12-14",
+    "sourceUrl": "https://place.map.kakao.com/1869305771",
     "naverPlaceId": null,
-    "observedName": "",
-    "observedAddress": "",
-    "district": null,
-    "addressVerified": false,
-    "nearby": false,
-    "reason": "네이버 지도에서 확인한 네 식당가 명단에 포함되지 않아 제외"
+    "kakaoPlaceId": "1869305771",
+    "observedName": "우리할매떡볶이 광주전남대점",
+    "observedAddress": "전남광주통합특별시 북구 우치로126번길 5 1층",
+    "district": "공대쪽문",
+    "addressVerified": true,
+    "nearby": true,
+    "reason": "우리할매떡볶이 광주전남대점: 카카오 매장 메뉴에 가격이 없어 현재 가격을 확인할 수 없으므로 사용자가 후보에서 제외하도록 지정"
+  },
+  "menuObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1869305771",
+    "checkedAt": "2026-12-14",
+    "priceContext": "in_store",
+    "menus": [
+      {
+        "name": "가래떡떡볶이",
+        "price": null,
+        "main": true
+      },
+      {
+        "name": "밀떡볶이세트",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "로제떡볶이",
+        "price": null,
+        "main": true
+      },
+      {
+        "name": "로제떡볶이세트",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "마라떡볶이",
+        "price": null,
+        "main": true
+      },
+      {
+        "name": "마라로제떡볶이",
+        "price": null,
+        "main": true
+      },
+      {
+        "name": "짜장떡볶이",
+        "price": null,
+        "main": true
+      },
+      {
+        "name": "가래떡떡꼬치",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "매운어묵",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "무침만두",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "순대볶음",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "물떡",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "할매튀김",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "통오징어튀김",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "곰돌이돈까스",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "순대",
+        "price": null,
+        "main": false
+      },
+      {
+        "name": "국물비빔밥",
+        "price": null,
+        "main": true
+      }
+    ],
+    "status": "unconfirmed",
+    "note": "카카오맵 장소 화면의 매장 '메뉴' 탭(배달 탭 아님) 관찰. 메뉴 상태: unconfirmed. 원본 관찰·좌표 출처는 적용 manifest에 보관합니다."
+  },
+  "hoursObservation": {
+    "sourceUrl": "https://place.map.kakao.com/1869305771",
+    "checkedAt": "2026-12-14",
+    "status": "confirmed",
+    "hours": [
+      {
+        "days": [
+          "월",
+          "화",
+          "수",
+          "목",
+          "금",
+          "토",
+          "일"
+        ],
+        "open": "11:00",
+        "close": "22:30"
+      }
+    ],
+    "hoursContext": "in_store",
+    "note": "카카오맵 장소 화면의 영업시간 관찰. 기존 attrs/research를 덮어쓰지 않습니다."
   }
 }

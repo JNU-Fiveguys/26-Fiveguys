@@ -16,7 +16,10 @@ from statistics import median
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-from .availability import availability_verified, candidate_active, fresh_store_menu_observation, fresh_store_observations, fresh_hours_observation
+from .availability import (
+    PROVIDER_ID_FIELDS, availability_verified, candidate_active, fresh_store_menu_observation,
+    fresh_store_observations, fresh_hours_observation, place_identity,
+)
 from .settings import to_min
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -356,11 +359,13 @@ def check_dirs(dirs: list[Path] | None = None, today: date | None = None) -> Che
                 seen_source[source_id] = fname
 
             if candidate_active(place) and place.get("availability"):
-                naver_id = place["availability"]["naverPlaceId"]
-                if naver_id in seen_naver:
-                    result.issues.append(Issue("error", fname, f"naverPlaceId {naver_id} 가 {seen_naver[naver_id]} 와 겹칩니다"))
+                provider, place_id = place_identity(place["availability"])
+                key = f"{provider}:{place_id}"
+                if key in seen_naver:
+                    field = PROVIDER_ID_FIELDS[provider]
+                    result.issues.append(Issue("error", fname, f"{field} {place_id} 가 {seen_naver[key]} 와 겹칩니다"))
                     continue
-                seen_naver[naver_id] = fname
+                seen_naver[key] = fname
 
             result.issues.extend(_check_rules(place, fname, is_sample_dir, today))
             result.places.append(place)

@@ -10,6 +10,8 @@ from meal.places import DATA_DIR, _check_rules, _validator, effective_menus, loa
 from meal.routing import EstimateRouter
 from meal.service import recommend
 
+from tests.gate_survey import assert_availability_preserved, keeps_readiness
+
 FOLDER = DATA_DIR / "survey/followup_2026-11-12"
 
 
@@ -26,10 +28,11 @@ def test_all_55_reviews_preserve_original_ids_research_and_existing_attrs(places
     assert sum(recommendation_ready(p) for p in baseline) == 42
     for old in baseline:
         current = places[old["id"]]
-        for field in ("id", "source", "sourceId", "research", "availability"):
+        for field in ("id", "source", "sourceId", "research"):
             assert current.get(field) == old.get(field)
+        assert_availability_preserved(current, old)
         assert all(current["attrs"][key] == value for key, value in old["attrs"].items())
-        if recommendation_ready(old): assert recommendation_ready(current)
+        if recommendation_ready(old) and keeps_readiness(old["id"]): assert recommendation_ready(current)
     for row in report["places"]:
         p = places[row["id"]]
         assert row["ready"] == recommendation_ready(p)
