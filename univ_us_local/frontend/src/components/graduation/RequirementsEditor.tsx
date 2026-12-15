@@ -105,7 +105,16 @@ export function RequirementsEditor() {
       a.coursesSource = "ruleset";
       delete a.coursesFrom;
     });
-  const years = Array.from({ length: new Date().getFullYear() + 2 - 2015 }, (_, i) => 2015 + i);
+  const years = Array.from({ length: new Date().getFullYear() + 2 - 2007 }, (_, i) => 2007 + i); // 교학규정 별표1 이 2007학년도 입학자용부터 있다
+  const pickVariant = async (v: string) => {
+    try {
+      await api.setGradVariant(v, track);
+      await load();
+      void refresh();
+    } catch (e) {
+      toast(`바꾸지 못했습니다: ${msg(e)}`, { tone: "error" });
+    }
+  };
   const noProfile = !view.target.deptCode;
 
   return (
@@ -124,7 +133,7 @@ export function RequirementsEditor() {
             )}
             {view.ruleset?.verified && (view.level === "exact" || view.level === "dept") && (
               <Chip tone="ok" square>
-                검수한 기본값
+                {view.ruleset.tableYear ? `교학규정 별표1 · ${view.ruleset.tableYear}학년도 입학자용` : "검수한 기본값"}
               </Chip>
             )}
           </span>
@@ -153,6 +162,20 @@ export function RequirementsEditor() {
               </option>
             ))}
           </select>
+          {view.variants.length > 1 && (
+            <>
+              <label className="ml-2 text-[13px] text-muted" htmlFor="rq-variant">
+                과정
+              </label>
+              <select id="rq-variant" className="field field-sm w-auto" value={view.variant} onChange={(e) => void pickVariant(e.target.value)}>
+                {view.variants.map((v) => (
+                  <option key={v.key} value={v.key}>
+                    {v.label}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
           <Link href="/settings/profile" className="ml-auto text-[13px] font-semibold text-primary hover:underline">
             학과 바꾸기 →
           </Link>
@@ -172,18 +195,24 @@ export function RequirementsEditor() {
               {w}
             </Banner>
           ))}
-          {view.baseChanged && <Banner tone="info">기본 기준이 새 판으로 바뀌었습니다 — &lsquo;기본값으로 되돌리기&rsquo;를 누르면 새 기준을 씁니다</Banner>}
+          {view.baseChanged && (
+            <Banner tone="info">
+              이 학과·입학년도의 공식 기준{view.base ? `(${view.base.label})` : ""}이 새로 들어왔거나 바뀌었습니다 — 지금은 예전에 저장한 내 수정본을 씁니다. &lsquo;기본값으로
+              되돌리기&rsquo;를 누르면 공식 기준으로 계산합니다
+            </Banner>
+          )}
           {view.isTemplate && !noProfile && (
             <Banner
               tone="warn"
               action={
                 <button type="button" className="btn btn-sm" onClick={() => navigateQuery({ copy: "1" }, "push")}>
                   <Copy aria-hidden />
-                  비슷한 학과에서 복사
+                  다른 학과에서 복사
                 </button>
               }
             >
-              이 학과·입학년도 기준이 아직 없습니다 — 학과 홈페이지의 &lsquo;졸업소요학점&rsquo; 표를 보고 아래를 채워 저장하면 바로 계산됩니다
+              교학규정 별표1(학과별 졸업소요학점 구성표)에서 이 학과를 찾지 못했습니다 — 학과 홈페이지의 &lsquo;졸업소요학점&rsquo; 표를 보고 아래를 채워 저장하거나, 같은 기준을
+              쓰는 학과에서 복사하세요
             </Banner>
           )}
         </div>
@@ -240,7 +269,42 @@ export function RequirementsEditor() {
         </div>
       </Section>
 
-      <Section title="영역별 최소 학점" action={<span className="text-[12px] text-faint">초과분은 &lsquo;넘길 영역&rsquo;으로 한 번만 인정</span>}>
+      <Section title="교양 인정 상한 · 교양 영역 조건">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="label" htmlFor="rq-gecap">
+              교양 인정 상한 <span className="font-normal text-faint">(없으면 비워 둠)</span>
+            </label>
+            <span className="flex items-baseline gap-2">
+              <input
+                id="rq-gecap"
+                type="number"
+                min={1}
+                max={300}
+                className="field num w-24"
+                value={draft.geCap?.max ?? ""}
+                onChange={(e) =>
+                  edit((d) => (d.geCap = e.target.value === "" ? null : { min: d.geCap?.min ?? null, max: Number(e.target.value), evidence: d.geCap?.evidence ?? "" }))
+                }
+              />
+              <span className="text-[13px] text-faint">학점까지 졸업학점으로 인정</span>
+            </span>
+            <p className="hint">
+              상한을 넘은 교양 학점은 졸업학점에 넣지 않습니다. 2023학년도 이후 입학 45 · 그 전 42 · 공학교육인증 54 · 간호학과 42 (교육과정 편성 및 운영 지침 제10조)
+            </p>
+          </div>
+          <div>
+            <span className="label">교양 영역 조건 (대학 공통)</span>
+            <span className="flex items-center gap-2 text-[14px]">
+              <Toggle checked={!draft.skipCommon} label="교양 영역 조건 적용" onChange={(v) => edit((d) => (d.skipCommon = !v))} />
+              {draft.skipCommon ? "적용하지 않음" : "입학년도에 맞춰 자동으로 적용"}
+            </span>
+            <p className="hint">편입학자는 영역별 이수 기준을 적용받지 않습니다 — 그 경우 끄고 저장하세요.</p>
+          </div>
+        </div>
+      </Section>
+
+      <Section title="영역별 최소 학점" action={<span className="text-[12px] text-faint">기준을 넘긴 학점은 &lsquo;넘길 영역&rsquo;으로 이어서 넘어갑니다</span>}>
         <ul className="divide-y divide-border">
           {draft.areas.map((a, i) => {
             const list = areaCourses(a);
@@ -283,9 +347,14 @@ export function RequirementsEditor() {
                         </option>
                       ))}
                   </select>
+                  {a.derived && (
+                    <Chip square title="직접 분류되는 과목이 없는 영역 — 앞 영역의 기준을 넘긴 학점으로만 찹니다">
+                      초과분으로 채움
+                    </Chip>
+                  )}
                   <code className="ml-auto text-[11px] text-faint">{a.key}</code>
                 </div>
-                <input className="field field-sm" aria-label={`${a.label} 근거`} placeholder="근거" value={a.evidence} onChange={(e) => edit((d) => (d.areas[i].evidence = e.target.value))} maxLength={300} />
+                <input className="field field-sm" aria-label={`${a.label} 근거`} placeholder="근거" value={a.evidence} onChange={(e) => edit((d) => (d.areas[i].evidence = e.target.value))} maxLength={400} />
                 {list !== null && <CourseListEditor area={a} list={list} onChange={(l) => setCourses(i, l)} year={view.ruleset?.curriculum?.year ?? null} />}
               </li>
             );
@@ -480,14 +549,19 @@ function CourseListEditor({ area, list, onChange, year }: { area: RulesetArea; l
 }
 
 function CopyModal({ open, view, onPick }: { open: boolean; view: RulesetView; onPick: (id: string) => void }) {
+  const [q, setQ] = useState("");
+  const key = q.replace(/\s/g, "");
+  // 교학규정 별표1 의 그 해 모든 학과·전공(180곳 안팎) — 이름으로 찾는다
+  const shown = view.similar.filter((s) => !key || `${s.department ?? ""}${s.major ?? ""}`.replace(/\s/g, "").includes(key)).slice(0, 60);
   return (
-    <Modal open={open} onClose={() => closeQuery(["copy"])} title="비슷한 학과에서 복사" size="sm">
+    <Modal open={open} onClose={() => closeQuery(["copy"])} title="다른 학과에서 복사" size="sm">
       <p className="mb-3 text-[13px] text-muted">복사한 뒤 내 학과에 맞게 숫자를 고쳐 저장하세요. 과목 목록은 내 학과의 교육과정에서 다시 채웁니다.</p>
-      {view.similar.length === 0 ? (
-        <p className="text-[14px] text-muted">아직 복사할 기준이 없습니다</p>
+      <input data-autofocus className="field field-sm mb-3" aria-label="학과 이름으로 찾기" placeholder="학과·전공 이름으로 찾기" value={q} onChange={(e) => setQ(e.target.value)} />
+      {shown.length === 0 ? (
+        <p className="text-[14px] text-muted">{view.similar.length ? "그 이름의 학과가 없습니다" : "아직 복사할 기준이 없습니다"}</p>
       ) : (
-        <ul className="space-y-1">
-          {view.similar.map((s) => (
+        <ul className="max-h-[50vh] space-y-1 overflow-y-auto">
+          {shown.map((s) => (
             <li key={s.id}>
               <button type="button" className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-[14px] hover:bg-surface-2" onClick={() => onPick(s.id)}>
                 <span className="font-semibold">{[s.department, s.major].filter(Boolean).join(" ")}</span>

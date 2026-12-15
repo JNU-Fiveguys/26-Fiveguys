@@ -57,6 +57,9 @@ def _prefer(part: dict) -> Optional[tuple[date, date]]:
     return max(lo, hi - timedelta(days=6)), hi
 
 
+prefer_week = _prefer       # service.midterm_boundary 가 쓴다 — 중간고사 줄이 없는 과목의 '중간고사 주간' (F5-R16)
+
+
 def place(kind: str, part: dict, sessions: Optional[list[dict]], today: date) -> Optional[dict]:
     """임의 일정 한 건 — {date, time, endTime, note}. 잡을 수 없으면 None (기간이 없거나 다 지났다)."""
     window = part["window"]
@@ -239,4 +242,4 @@ def period_view(per: dict) -> dict:
             "midterm": one(per["midterm"]), "final": one(per["final"])}
 
 
-__all__ = ["ensure", "place", "class_time", "period_view"]
+__all__ = ["ensure", "place", "class_time", "period_view", "prefer_week"]

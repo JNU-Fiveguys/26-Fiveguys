@@ -3,7 +3,8 @@
     GET    /api/graduation/status?track=           판정 · 총계 · 영역별 · 세부 요건 · 인증 · 미분류 · 이수 과목 · 기준(매칭 단계·경고)
     GET    /api/graduation/summary                 대시보드 타일용 한 줄
     POST   /api/graduation/courses                 직접 입력 과목 추가 {year, semester, name, credits, grade, area, code}
-    PATCH  /api/graduation/courses/{id}            구분 지정 {area, applyToCategory} · 계산 제외 {excluded} · (직접 입력만) 내용 수정
+    PATCH  /api/graduation/courses/{id}            구분 지정 {area, applyToCategory} · 계산 제외 {excluded} · 자동 제외 풀기 {keep} · (직접 입력만) 내용 수정
+    PUT    /api/graduation/variant                 과정 고르기 {variant: ""|"공학인증"} (그 학과 표에 두 줄이 있을 때)
     DELETE /api/graduation/courses/{id}            직접 입력 과목만 지운다 (학사시스템 과목은 409 — 제외 토글을 쓴다)
     POST   /api/graduation/sync                    학사정보시스템 기이수성적 가져오기 {interactive} — 로그인 기록이 없으면 409 {needLogin}
     GET    /api/graduation/sync                    진행 상태·결과
@@ -48,11 +49,14 @@ def _errors(fn: Callable[[], Any]) -> Any:
 
 
 def status_summary(profile: Optional[dict]) -> dict:
-    """/api/status 에 싣는 F2 칸 — 타일 숫자와 updatedAt(바뀌었을 때만 화면이 다시 부른다)."""
+    """/api/status 에 싣는 F2 칸 — 타일 숫자와 updatedAt(바뀌었을 때만 화면이 다시 부른다).
+    내 학과·전공·입학년도의 교육과정이 아직 없으면 여기서 뒤에서 받기 시작한다 — 프로필을 바꾸면 그 학과 것으로 저절로 따라온다."""
     with store.connect() as con:
         s = service.summary(con, profile)
         up = store.get_meta(con, "updated_at")
-    return {"available": True, "updatedAt": up, **s, "import": jobs.state("import")}
+    jobs.auto_curriculum(profile)
+    return {"available": True, "updatedAt": up, **s, "import": jobs.state("import"),
+            "curriculum": {"running": jobs.state("curriculum")["running"]}}
 
 
 def touch() -> None:
@@ -126,6 +130,19 @@ def build_router(get_profile: Callable[[], Optional[dict]], on_change: Optional[
             with store.connect() as con:
                 return service.simulate(con, get_profile(), body.get("track"), body.get("assumptions") or {})
         return _errors(run)
+
+    @r.put("/variant")
+    def put_variant(body: dict[str, Any] = Body(...), track: Optional[str] = None) -> dict:
+        """과정 고르기 {variant: "" | "공학인증"} — 같은 전공에 일반 과정과 공학교육인증 과정의 기준이 따로 있는 학과."""
+        def run():
+            with store.connect() as con:
+                p = get_profile()
+                service.set_variant(con, p, body.get("variant"))
+                return service.status(con, p, track)
+        res = _errors(run)
+        if on_change:
+            on_change()
+        return res
 
     @r.get("/ruleset")
     def get_ruleset(dept: Optional[str] = None, major: Optional[str] = None, year: Optional[int] = Query(None),

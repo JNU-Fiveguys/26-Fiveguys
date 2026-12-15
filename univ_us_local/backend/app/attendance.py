@@ -71,6 +71,14 @@ def today() -> dict:
     return f3.today()
 
 
+def on_launch() -> None:
+    """앱을 켤 때 한 번 (main.lifespan) — '기본값을 출석으로'가 켜져 있으면 그 시각까지 끝난 수업 중 입력이 없는 것을 출석으로 (F3-R27).
+    채웠으면 F3 가 backend.log 에 한 줄 남긴다. 켜 둔 채 날이 바뀌면 status() 가 하루 한 번 더 채운다(2026-11-29).
+    F3 가 없거나 실패해도 서버는 뜬다(main.lifespan 이 예외를 로그로만 남긴다)."""
+    if f3:
+        f3.on_launch()
+
+
 def touch() -> None:
     """프로필이 바뀌었다 — 학사경고 안내(직전 학기 평점)가 달라질 수 있으니 화면이 다시 부르게 한다 (C2-R08)."""
     if not f3:
@@ -87,4 +95,5 @@ def status() -> dict:
     try:
         return f3.status_summary(eclass_data.load_courses, get_profile(), notify=_notify)
     except Exception as e:                      # noqa: BLE001
+        C.log_exc("attendance.status")
         return {"available": False, "error": f"{type(e).__name__}: {e}"}

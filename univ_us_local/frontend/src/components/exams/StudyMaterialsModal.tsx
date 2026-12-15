@@ -7,11 +7,15 @@ import { Banner, ErrorPanel, SkeletonList } from "@/components/ui/Feedback";
 import { StackedBar } from "@/components/ui/Progress";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
-import type { ScopeMaterial, StudyMaterials } from "@/lib/exams";
+import { uploadedDay, type ScopeMaterial, type StudyMaterials } from "@/lib/exams";
 
 // 자료 체크 (2026-10-06) — 서비스 밖(수업·혼자 공부)에서 공부한 강의자료를 체크한다.
 // 체크는 과목 단위다(중간·기말에서 따로 하지 않는다). 체크한 쪽수는 카드의 공부 진도 그래프에 들어가고,
 // 계획을 만들 때 남은 분량에서 빠진다. 이미 등록한 계획은 저절로 바뀌지 않는다 — 다시 만들기를 권한다.
+// 2026-11-28(F5-R16): 기말고사 범위는 중간고사 날짜부터 올라온 자료다 → 자료 줄 왼쪽에 **e클래스에 올라온 날**을 보이고
+// (예전: 파일 이름에서 추정한 주차), 그 전 자료는 '범위 밖 자료'로 내려간다. 먼저 올라온 것이 위다(F4 의 시간순과 같다).
+
+const BASIS: Record<string, string> = { uploaded: "e클래스에 올라온 시각", added: "직접 추가한 시각", collected: "받은 시각 (올라온 시각을 모릅니다)" };
 
 const msg = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
@@ -86,6 +90,13 @@ function Body({ examId, onChanged, onReplan }: { examId: string; onChanged: () =
         <p className="mt-1 text-[13px] text-muted">
           수업이나 혼자 공부하면서 이미 본 자료를 체크하세요. 체크한 쪽수는 공부 진도에 들어가고, 계획을 만들 때 남은 분량에서 빠집니다.
         </p>
+        {e.scope.since && (
+          <p className="mt-1 text-[13px] text-muted">
+            이 시험의 범위는 <b className="font-semibold text-text">{e.scope.sinceLabel}부터 e클래스에 올라온 자료</b>입니다
+            {(e.scope.cutFiles ?? 0) > 0 && ` — 그 전에 올라온 ${e.scope.cutFiles}개는 아래 ‘범위 밖 자료’에 있습니다`}. 전 범위 시험이면 계획
+            만들기에서 ‘중간고사 범위도 포함’을 켜세요.
+          </p>
+        )}
       </div>
 
       {st && st.total > 0 && (
@@ -185,7 +196,13 @@ function MaterialList({ items, pending, onToggle }: { items: ScopeMaterial[]; pe
               onChange={() => onToggle(m)}
               aria-label={`${m.title} 공부 완료`}
             />
-            <span className="num w-9 flex-none text-[12px] text-muted">{m.week ? `${m.week}주` : "—"}</span>
+            {/* 올라온 날 — 범위를 가르는 기준. 옛 서버(시각 없음)면 예전처럼 추정 주차를 보인다 */}
+            <span
+              className="num w-11 flex-none text-[12px] text-muted"
+              title={m.timeAt ? `${BASIS[m.timeBasis ?? "uploaded"]} ${m.timeAt.replace("T", " ").slice(0, 16)}` : undefined}
+            >
+              {uploadedDay(m.timeAt) || (m.week ? `${m.week}주` : "—")}
+            </span>
             <span className={`min-w-0 flex-1 truncate ${m.done ? "text-muted" : ""}`} title={m.title}>
               {m.title}
             </span>

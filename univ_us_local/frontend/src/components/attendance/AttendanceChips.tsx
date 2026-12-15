@@ -19,6 +19,7 @@ import {
 // 회차 목록 · 이번 주 · 캘린더 수업 상세가 같이 쓴다 (Frontend-Route 8-3 '누른 것이 채워진 칩').
 //   같은 칩을 다시 누르면 미입력(휴강이면 휴강 해제). 휴강인 회차에서 출결 칩을 누르면 휴강을 풀고 그 출결로.
 //   아직 시작 전인 수업은 공결·휴강만 누를 수 있다. 상태는 색만으로 전하지 않는다(글자 그대로).
+//   '기본값을 출석으로'가 앱을 켤 때·날이 바뀔 때 적은 출석은 점선 칩이다(F3-R27) — 내가 칩을 누르면 실선(내가 적은 것)이 된다.
 
 export function AttendanceChips({
   state,
@@ -26,6 +27,7 @@ export function AttendanceChips({
   onChange,
   disabled,
   future,
+  filledBy,
   size = "md",
   label = "출결",
 }: {
@@ -34,6 +36,7 @@ export function AttendanceChips({
   onChange: (p: SessionPatch) => void;
   disabled?: boolean;
   future?: boolean;
+  filledBy?: "default" | null;
   size?: "sm" | "md";
   label?: string;
 }) {
@@ -47,16 +50,26 @@ export function AttendanceChips({
     <div className="flex flex-wrap gap-1" role="radiogroup" aria-label={label}>
       {ATT_CHIPS.map((a) => {
         const on = !canceled && value === a;
+        const auto = on && filledBy === "default";
         return (
           <button
             key={a}
             type="button"
             role="radio"
             aria-checked={on}
+            aria-label={auto ? `${ATT_LABEL[a]} (기본값)` : undefined}
             disabled={disabled || (future && a !== "excused")}
             onClick={() => onChange(chipPatch(s, a))}
-            title={on ? "다시 누르면 미입력으로" : canceled ? "휴강을 풀고 이 출결로" : undefined}
-            className={`${cls} ${on ? ATT_CHIP_CLASS[a] : off}`}
+            title={
+              auto
+                ? "기본값으로 적은 출석(앱을 켤 때·날이 바뀔 때) — 빠졌으면 결석·지각을 누르세요"
+                : on
+                  ? "다시 누르면 미입력으로"
+                  : canceled
+                    ? "휴강을 풀고 이 출결로"
+                    : undefined
+            }
+            className={`${cls} ${on ? ATT_CHIP_CLASS[a] : off} ${auto ? "border-dashed" : ""}`}
           >
             {ATT_LABEL[a]}
           </button>

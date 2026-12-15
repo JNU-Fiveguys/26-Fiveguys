@@ -39,7 +39,7 @@ export interface ProfileFields {
   department: string | null;
   major: string | null;
   deptPath: string | null; // 'AI융합대학 › 인공지능학부 › 인공지능전공'
-  affiliationRetired: boolean; // 학과 개편으로 지금 목록에 없는 코드
+  affiliationRetired: boolean; // 선택기가 기본으로 숨기는 예전 줄(개편·폐지 · 같은 이름의 옛 조직) — 저장된 값은 그대로 읽힌다
   admissionYear: number | null;
   track: Track | null;
   grade: number | null;
@@ -54,7 +54,7 @@ export interface ProfileFields {
   highSchoolRegion: string | null;
   flags: Record<string, boolean> | null;
   interests: Interests | string[] | null; // F12 관심사 {tags, keywords, exclude} — 예전 값은 글자 목록일 수 있다
-  draftContext: Record<string, string> | null;
+  // draftContext(신청서 초안 재료)는 2026-11-19 초안 폐기로 C2 에서 뺐다
 }
 
 export interface ProfileDoc {
@@ -78,6 +78,10 @@ export type ProfilePatch = { [K in keyof Editable]?: Editable[K] | null } & {
   onboardingSkipped?: boolean;
 };
 
+/** 선택기 줄의 상태 — 교육과정검색은 지금까지 있었던 코드를 모두 주므로 서버가 가려 준다 (요구사항정의서 C2-R12)
+ *  current 지금 신입생을 받는 곳 · past 최근 10년 안에 받았던 곳(재학생이 고른다) · old 그 밖(기본으로 숨긴다) */
+export type DeptStatus = "current" | "past" | "old";
+
 /** 학과 선택기의 한 줄 (GET /api/master/departments) */
 export interface DeptEntry {
   code: string; // 고르는 줄의 키 = 전공 코드 또는 학과 코드
@@ -88,7 +92,11 @@ export interface DeptEntry {
   majorCode: string | null;
   major: string | null;
   path: string;
-  retired: boolean;
+  status: DeptStatus;
+  until: number | null; // 마지막으로 신입생을 받은 학년도 (past · old 에서 알 때)
+  why: "gone" | "dup" | "org" | "closed" | "none" | null; // old 인 이유 — 목록에서 사라짐 · 같은 이름의 옛 코드 · 학생 소속 아님 · 오래전에 모집 끝 · 모집 기록 없음
+  retired: boolean; // status === "old"
+  upcoming: boolean; // 새로 생긴 곳(다음 학년도 신설) — 아직 별표1·교육과정이 없다
   note?: string | null; // '전공 배정 전'
 }
 
@@ -97,7 +105,12 @@ export interface MasterSummary {
   year: number | null;
   source: "bundled" | "local" | "none";
   colleges: number;
-  count: number;
+  count: number; // 고를 수 있는 줄 (current + past)
+  current: number;
+  hidden: number; // 기본으로 숨기는 옛 줄
+  total: number;
+  checkedAt: string | null; // 줄 상태를 실측한 날
+  checkedYear: number | null; // 그 실측이 본 마지막 입학년도
 }
 
 export interface JobState {

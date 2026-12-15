@@ -74,17 +74,80 @@ def test_manual_course_validation_and_delete(db, profile):
 def test_ruleset_user_copy_takes_priority_and_can_be_reset(db, profile):
     p = dict(profile, admissionYear=2024)
     v = service.ruleset_view(db, p)
-    assert v["level"] == "nearest" and not v["edited"]
+    assert v["level"] == "exact" and not v["edited"] and v["editable"]["totalCredits"] == 140
+    official_id = v["editable"]["id"]
     doc = dict(v["editable"], totalCredits=130)
     saved = service.save_ruleset(db, p, {"ruleset": doc})
     assert saved["level"] == "user" and saved["edited"] and saved["ruleset"]["totalCredits"] == 130
-    assert saved["base"]["id"] == "jnu:30001265:2021:single"
+    assert saved["base"]["id"] == official_id and not saved["baseChanged"]
     s = service.status(db, p)
     assert s["ruleset"]["level"] == "user" and s["total"]["required"] == 130 and not s["ruleset"]["warnings"]
     # 과목 목록은 여전히 교육과정에서 (저장본에 coursesFrom 이 남아 있다)
     assert len(next(a for a in s["areas"] if a["key"] == "major_required")["requiredCourses"]) == 5
     back = service.reset_ruleset(db, p)
-    assert back["level"] == "nearest" and not back["edited"]
+    assert back["level"] == "exact" and not back["edited"] and back["ruleset"]["totalCredits"] == 140
+
+
+def test_official_basis_change_is_flagged_on_an_old_user_copy(db, profile):
+    """예전(공식 표가 없던 때)에 저장한 내 수정본 — 공식 기준이 생겼음을 알린다. 조용히 덮어쓰지는 않는다 (F2-R15)."""
+    p = dict(profile, admissionYear=2023)
+    v = service.ruleset_view(db, p)
+    service.save_ruleset(db, p, {"ruleset": dict(v["editable"], totalCredits=140)})
+    db.execute("UPDATE rulesets SET base_id = 'jnu:30001265:2021:single', base_version = 1")      # 옛 바탕
+    s = service.status(db, p)
+    assert s["ruleset"]["level"] == "user" and s["ruleset"]["baseChanged"]
+    assert s["ruleset"]["base"]["label"].startswith("2023 입학")
+    assert not service.reset_ruleset(db, p)["baseChanged"]
+
+
+def test_ruleset_follows_the_profile(db, profile):
+    """프로필(학과·전공·입학년도·이수유형)을 바꾸면 기준이 저절로 바뀐다 — 사용자가 따로 고르지 않는다 (전역 G7 ②)."""
+    service.apply_import(db, FETCHED)
+    ai = service.status(db, profile)
+    assert ai["total"]["required"] == 140 and ai["ruleset"]["label"] == "2021 입학 · 인공지능전공 기준"
+    stat = service.status(db, {"collegeCode": "30000320", "college": "자연과학대학", "deptCode": "x1", "department": "통계학과",
+                               "majorCode": None, "major": None, "admissionYear": 2023, "track": "single"})
+    assert stat["total"]["required"] == 130 and stat["ruleset"]["label"] == "2023 입학 · 통계학과 기준"
+    assert [a["key"] for a in stat["areas"]] == ["ge_required", "ge_elective", "major_required", "major_elective",
+                                                 "major_advanced", "free"]
+    assert stat["ruleset"]["geCap"]["max"] == 45 and stat["ruleset"]["series"] == "science"
+    double = service.status(db, dict(profile, track="double"))
+    assert "major_advanced" not in [a["key"] for a in double["areas"]]
+    assert any(c["key"] == "second_major" for c in double["certifications"])
+    assert service.status(db, profile, "minor")["ruleset"]["trackLabel"] == "부전공"   # 화면에서 이수유형만 바꿔 볼 때
+
+
+def test_variant_choice_is_remembered_per_department(db):
+    p = {"collegeCode": "30000088", "college": "공과대학", "deptCode": "e1", "department": "전자공학과", "majorCode": None,
+         "major": None, "admissionYear": 2023, "track": "single"}
+    s = service.status(db, p)
+    assert [v["key"] for v in s["ruleset"]["variants"]] == ["", "공학인증"] and s["ruleset"]["variant"] == ""
+    service.set_variant(db, p, "공학인증")
+    s = service.status(db, p)
+    assert s["ruleset"]["variant"] == "공학인증" and "공학교육인증" in s["ruleset"]["label"]
+    assert "major_advanced" not in [a["key"] for a in s["areas"]] and s["ruleset"]["geCap"]["max"] == 54
+    assert service.status(db, dict(p, deptCode="e2", department="통계학과"))["ruleset"]["variant"] == ""
+    with pytest.raises(service.Invalid):
+        service.set_variant(db, dict(p, department="통계학과"), "공학인증")
+    service.set_variant(db, p, "")
+    assert service.status(db, p)["ruleset"]["variant"] == ""
+
+
+def test_keep_puts_an_auto_excluded_course_back(db, profile):
+    twice = [{"year": 2023, "semester": "하계 계절", "rawCategory": "일선", "code": "UNV0001", "name": "현장실습", "grade": "P", "credits": 3},
+             {"year": 2024, "semester": "하계 계절", "rawCategory": "일선", "code": "UNV0001", "name": "현장실습", "grade": "P", "credits": 3}]
+    service.apply_import(db, twice)
+    keys = service.area_keys(db, profile)
+    s = service.status(db, profile)
+    out = next(c for c in s["courses"] if c["excluded"])
+    assert s["total"]["earned"] == 3 and out["year"] == 2023 and out["excludedReason"].startswith("재수강")
+    service.patch_course(db, out["id"], {"keep": True}, keys)
+    s = service.status(db, profile)
+    assert s["total"]["earned"] == 6 and next(c for c in s["courses"] if c["id"] == out["id"])["keepByUser"]
+    service.patch_course(db, out["id"], {"excluded": True}, keys)            # 빼기를 누르면 넣기는 풀린다
+    s = service.status(db, profile)
+    c = next(c for c in s["courses"] if c["id"] == out["id"])
+    assert s["total"]["earned"] == 3 and c["excludedByUser"] and not c["keepByUser"]
 
 
 def test_ruleset_save_needs_profile(db):
@@ -93,12 +156,21 @@ def test_ruleset_save_needs_profile(db):
 
 
 def test_no_ruleset_gives_template(db):
-    p = {"deptCode": "30000150", "department": "컴퓨터공학과", "admissionYear": 2023, "track": "single"}
+    p = {"deptCode": "39999999", "department": "새로생긴학과", "admissionYear": 2023, "track": "single"}
     v = service.ruleset_view(db, p)
-    assert v["level"] == "none" and v["isTemplate"] and v["editable"]["deptCode"] == "30000150"
-    assert v["similar"][0]["id"] == "jnu:30001265:2021:single"
+    assert v["level"] == "none" and v["isTemplate"] and v["editable"]["deptCode"] == "39999999"
+    assert v["editable"]["minGpa"] == {"value": 1.75, "scale": 4.5}          # 대학 공통 값은 채워 둔다
+    assert len(v["similar"]) > 150 and v["similar"][0]["admissionYear"] == 2023   # '다른 학과에서 복사' — 그 해 별표1 의 모든 줄
     s = service.status(db, p)
     assert s["verdict"] == "확인 필요" and s["ruleset"]["areas"]                 # 룰셋이 없어도 멈추지 않는다
+    copied = service.save_ruleset(db, p, {"ruleset": service.rules.by_id(v["similar"][5]["id"])})
+    assert copied["level"] == "user" and copied["ruleset"]["totalCredits"]
+
+
+def test_curriculum_year_for_old_admission(profile):
+    st = service.curriculum_state(dict(profile, admissionYear=2019))
+    assert st["year"] == 2021 and st["admissionYear"] == 2019                 # 교육과정검색은 2021학년도부터
+    assert service.curriculum_state(profile)["year"] == 2021 and service.curriculum_state(profile)["missing"] == []
 
 
 def test_certs_and_plans(db, profile):

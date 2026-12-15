@@ -8,14 +8,16 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass, field
+from datetime import date, timedelta
 from typing import Optional
+from urllib.parse import urljoin
 
 import requests
 from bs4 import BeautifulSoup
 
 from .. import config as C
 
-# 일부 학교 서버는 중간 인증서를 보내지 않는다. 검증을 끄지 않고 OS 신뢰 저장소를 쓴다 (notice_agent 와 같은 처리).
+# 일부 학교 서버는 중간 인증서를 보내지 않는다. 검증을 끄지 않고 OS 신뢰 저장소를 쓴다.
 try:
     import truststore
     truststore.inject_into_ssl()
@@ -43,6 +45,13 @@ class NotListed(SourceError):
     """프로필 소속의 홈페이지를 목록에서 찾지 못함 — 사용자가 게시판 주소를 직접 지정하면 된다."""
     reason = "홈페이지를 찾지 못했습니다"
     result = "not_found"
+
+
+class SameAsDept(SourceError):
+    """③ 내 단과대학의 홈페이지가 곧 ④ 내 학부(과)의 홈페이지(간호대학·약학대학·의과대학 …) — 같은 게시판을 두 번 읽지 않는다.
+    ④ 가 읽으므로 ③ 은 건너뛴다. 실패가 아니다."""
+    reason = "학부 공지와 같은 곳"
+    result = "same_as_dept"
 
 
 class Http:
@@ -140,5 +149,42 @@ class Post:
     writer: Optional[str] = None
     pinned: bool = False
     body: str = ""
-    image_only: bool = False               # 본문이 이미지뿐 → 날짜를 못 읽는다 (needs_ocr)
+    image_only: bool = False               # 본문이 이미지뿐 — 글자는 OCR 로 읽는다 (pipeline)
     attachments: list[dict] = field(default_factory=list)   # [{name, url}]
+    images: list[str] = field(default_factory=list)         # 본문 이미지 주소(data: 포함) — 날짜를 못 찾으면 OCR 한다
+
+
+_NOT_CONTENT_IMG = re.compile(r"icon|ico_|btn_|/btn|emoticon|emoji|blank\.|spacer|loading|\.svg(?:$|\?)", re.I)
+
+
+def body_images(post_url: str, el, limit: int = 6) -> list[str]:
+    """본문 안 이미지 주소 — 아이콘·버튼·이모티콘은 뺀다. 상대 주소는 글 주소 기준으로."""
+    if el is None:
+        return []
+    out: list[str] = []
+    for img in el.select("img[src]"):
+        src = (img.get("src") or "").strip()
+        if not src or (not src.startswith("data:image/") and _NOT_CONTENT_IMG.search(src)):
+            continue
+        u = src if src.startswith("data:") else urljoin(post_url, src)
+        if u not in out:
+            out.append(u)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def finish(post: Post, body_el) -> Post:
+    """상세 화면의 본문 요소 → 글자·이미지·'이미지뿐' 표시 (수집기 공통)."""
+    post.body = html_to_text(body_el)
+    post.images = body_images(post.url, body_el)
+    has_img = bool(body_el is not None and body_el.select("img[src]"))
+    post.image_only = has_img and len(re.sub(r"\s+", "", post.body)) < 40
+    return post
+
+
+def recent(posts: list, days: int = C.SELECT_MAX_AGE_DAYS, today: Optional[date] = None) -> list:
+    """게시한 지 오래된 글은 뺀다 — 학과 게시판에는 몇 년 전 고정 공지(졸업 기준·서식)가 맨 위에 붙어 있다.
+    거기에는 앞으로의 일정이 없고, 판을 올릴 때마다 전부 다시 받게 된다. 게시일을 모르는 글은 남긴다."""
+    cut = ((today or date.today()) - timedelta(days=days)).isoformat()
+    return [p for p in posts if not p.posted_at or p.posted_at >= cut]

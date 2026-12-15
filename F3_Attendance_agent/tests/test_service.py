@@ -126,7 +126,7 @@ def test_eclass_notice_auto_cancel(db):
     v = view(db)
     s = [x for x in v["sessions"] if x["date"] == "2026-09-16"][0]
     assert s["state"] == "canceled" and s["cancelSource"] == "eclass" and s["autoCancel"]["reason"] == "오늘 수업 휴강(9/16)"
-    assert v["summary"]["autoCanceled"] == {"academic": 1, "eclass": 1}
+    assert v["summary"]["autoCanceled"] == {"academic": 1, "eclass": 1, "end": 0}
     assert [h["reason"] for h in v["noticeHints"]] == ["공지", "9월 17일 휴강"]
     assert "수업일이 아닙니다" in v["noticeHints"][1]["why"]
     res = service.patch_session(db, s["id"], {"state": "scheduled", "attendance": "present"}, now=NOW)   # 사실 수업함
@@ -304,3 +304,176 @@ def test_import_job_pipeline(db):
     assert service.course_view(db, "2026-2", "74245", NOW)["timetable"]["filledBy"] == "auto"
     assert jobs.start_import("2026-2", [])["error"]
     assert notices.load()["available"]
+
+
+# ── 종강 (F3-R18, 2026-11-27) ──
+
+END_NOTICE = ("74245", "2026-11-20 09:00", "종강 안내", "12월 9일(수) 수업을 끝으로 종강합니다.")
+
+
+def _end_ids(v):
+    return [s["date"] for s in v["sessions"] if s["state"] == "canceled" and (s["autoCancel"] or {}).get("kind") == "end"]
+
+
+def test_early_end_from_notice_latest_wins(db):
+    make_eclass([END_NOTICE])
+    setup(db)
+    v = view(db)
+    e = v["earlyEnd"]
+    assert (e["status"], e["source"], e["lastDay"], e["canceledCount"]) == ("applied", "eclass", "2026-12-09", 3)
+    assert e["notice"]["reason"] == "종강 안내" and e["notice"]["url"] == "https://sel.jnu.ac.kr/0"
+    assert _end_ids(v) == ["2026-12-14", "2026-12-16", "2026-12-21"]       # 12/9(수) 마지막 수업 · 학교 보강일 12/9 는 그대로
+    s = v["summary"]
+    assert (s["totalCount"], s["endCanceledCount"]) == (29, 3) and "3회는 종강 뒤" in s["basis"]
+    # 나중 공지가 앞 공지를 고친다 — 연기
+    make_eclass([END_NOTICE, ("74245", "2026-11-25 18:30", "종강 일정 변경", "종강이 12월 16일로 연기되었습니다.")])
+    assert view(db)["earlyEnd"]["lastDay"] == "2026-12-16" and _end_ids(view(db)) == ["2026-12-21"]
+    # 조기 종강 취소 → 종강 없음 · 학기 밖 날짜만 말한 공지(학사일정 종강일 등)는 앞 공지를 무르지 않는다
+    make_eclass([END_NOTICE, ("74245", "2026-11-26 10:00", "안내", "조기 종강은 취소되었습니다.")])
+    assert view(db)["earlyEnd"]["status"] is None and _end_ids(view(db)) == []
+    make_eclass([END_NOTICE, ("74245", "2026-11-26 10:00", "안내", "12월 21일 종강 전까지 보고서를 내세요.")])
+    assert view(db)["earlyEnd"]["lastDay"] == "2026-12-09"
+    # 캘린더 일정에도 근거가 실린다
+    ev = service.calendar_events(db, "2026-12-14", "2026-12-14", now=NOW)[0]["extendedProps"]
+    assert ev["state"] == "canceled" and ev["autoCancel"]["kind"] == "end"
+
+
+def test_early_end_ignore_user_date_and_week(db):
+    make_eclass([END_NOTICE])
+    setup(db)
+    res = service.patch_course(db, "74245", {"earlyEnd": {"ignore": True}}, semester="2026-2", now=NOW)
+    e = res["course"]["earlyEnd"]
+    assert (e["status"], e["candidate"]["lastDay"], e["canceledCount"]) == ("ignored", "2026-12-09", 0)
+    res = service.patch_course(db, "74245", {"earlyEnd": None}, semester="2026-2", now=NOW)
+    assert res["course"]["earlyEnd"]["status"] == "applied"
+    # 내가 정한 마지막 수업 날이 공지보다 먼저 — 학교 보강일 12/9 도 그 뒤라 휴강
+    res = service.patch_course(db, "74245", {"earlyEnd": {"date": "2026-12-02"}}, semester="2026-2", now=NOW)
+    c = res["course"]
+    assert (c["earlyEnd"]["source"], c["earlyEnd"]["lastDay"]) == ("user", "2026-12-02")
+    assert _end_ids(c) == ["2026-12-07", "2026-12-09", "2026-12-09", "2026-12-14", "2026-12-16", "2026-12-21"]
+    assert c["earlyEnd"]["canceledCount"] == 5 and c["summary"]["makeupCount"] == 0
+    s = [x for x in c["sessions"] if x["date"] == "2026-12-07"][0]
+    assert s["cancelSource"] == "user" and s["autoCancel"]["source"] == "user"   # 내가 정한 것 — '자동'으로 세지 않는다
+    assert c["summary"]["autoCanceledCount"] == 1                                  # 10/5 휴업만
+    with pytest.raises(service.Invalid):
+        service.patch_course(db, "74245", {"earlyEnd": {"date": "2027-01-10"}}, semester="2026-2", now=NOW)
+    with pytest.raises(service.Invalid):
+        service.patch_course(db, "74261", {"earlyEnd": {"ignore": True}}, semester="2026-2", now=NOW)   # 걸린 공지가 없다
+    # 'N주차' — 개강(9/1 화)한 주가 1주차 → 14주차 = 11/30~12/6
+    make_eclass([("74261", "2026-11-20 09:00", "공지", "14주차 수업을 끝으로 종강합니다.")])
+    v = view(db, "74261")
+    assert v["earlyEnd"]["lastDay"] == "2026-12-06" and _end_ids(v)[0] == "2026-12-08"
+
+
+def test_early_end_too_early_asks(db):
+    """마지막 수업 날이 학기 끝보다 5주 넘게 이르면 걸지 않고 묻는다 — 잘못 읽었을 수 있다."""
+    make_eclass([("74245", "2026-10-01 09:00", "안내", "10월 7일(수) 수업을 끝으로 종강합니다.")])
+    setup(db)
+    e = view(db)["earlyEnd"]
+    assert e["status"] == "needsConfirm" and e["candidate"]["lastDay"] == "2026-10-07" and "주 넘게 이릅니다" in e["candidate"]["why"]
+    assert _end_ids(view(db)) == []
+    res = service.patch_course(db, "74245", {"earlyEnd": {"date": "2026-10-07"}}, semester="2026-2", now=NOW)
+    assert res["course"]["earlyEnd"]["status"] == "applied" and res["course"]["earlyEnd"]["canceledCount"] == 21
+
+
+def test_end_hint_when_title_says_end_without_date(db):
+    make_eclass([("74245", "2026-11-26 10:00", "종강 안내", "자세한 내용은 수업 시간에 말씀드리겠습니다.")])
+    setup(db)
+    h = view(db)["noticeHints"]
+    assert [x.get("kind") for x in h] == ["end"] and "마지막 수업 날짜" in h[0]["why"]
+
+
+# ── 기본값을 출석으로 (F3-R27, 2026-11-27) ──
+
+def test_default_present_enable_fills_ended_only(db):
+    setup(db)
+    first = past_ids(db)[0]
+    service.patch_session(db, first, {"attendance": "absent"}, now=NOW)              # 내가 적은 것은 그대로
+    service.patch_course(db, "74261", {"excluded": True}, semester="2026-2", now=NOW)  # 계산 제외 과목은 채우지 않는다
+    assert service.on_launch(db, NOW) is None                                         # 꺼져 있으면 아무것도 안 한다
+    res = service.set_default_present(db, True, now=NOW)
+    assert res["filled"] == 12 and res["defaultPresent"]["enabled"] and res["defaultPresent"]["filledCount"] == 12
+    v = view(db)
+    ss = {s["id"]: s for s in v["sessions"]}
+    assert ss[first]["attendance"] == "absent" and ss[first]["filledBy"] is None
+    filled = [s for s in v["sessions"] if s["filledBy"] == "default"]
+    assert len(filled) == 12 and all(s["attendance"] == "present" and s["ended"] for s in filled)
+    assert ss["cl:74245:2026-10-05"]["attendance"] is None                           # 휴강(휴업일)은 채우지 않는다
+    assert not [s for s in v["sessions"] if not s["ended"] and s["attendance"]]     # 아직 안 끝난 수업은 채우지 않는다
+    assert v["summary"]["uncheckedSessions"] == 0 and v["summary"]["defaultPresentCount"] == 12
+    assert view(db, "74261")["summary"]["presentCount"] == 0
+    # 칩을 누르면 내가 적은 것이 된다 · 메모만 바꾸면 기본값 표시는 남는다
+    r = service.patch_session(db, filled[0]["id"], {"attendance": "late"}, now=NOW)
+    assert r["session"]["filledBy"] is None and r["course"]["summary"]["defaultPresentCount"] == 11
+    r = service.patch_session(db, filled[1]["id"], {"memo": "메모"}, now=NOW)
+    assert r["session"]["filledBy"] == "default"
+    o = service.overview(db, "2026-2", now=NOW)
+    assert o["defaultPresent"]["enabled"] and o["defaultPresent"]["lastRun"]["trigger"] == "enable"
+
+
+def test_default_present_on_launch_and_revert(db):
+    setup(db)
+    service.set_default_present(db, True, now=NOW)                                   # 운영체제 13 + 소공 13 = 26
+    later = NOW + timedelta(days=2)                                                   # 10/22(목) 12:00 — 그 사이 10/20(화)·10/21(수)
+    r = service.on_launch(db, later)
+    assert r["run"]["filled"] == 2 and r["run"]["trigger"] == "launch" and r["run"]["at"] == "2026-10-22T12:00"
+    assert service.on_launch(db, later)["run"]["filled"] == 0                         # 같은 시각에 다시 켜도 더 채울 것이 없다
+    assert service.default_present_state(db, "2026-2")["filledCount"] == 28
+    # 끄면 다음 실행부터 채우지 않는다
+    service.set_default_present(db, False, now=later)
+    assert service.on_launch(db, later + timedelta(days=7)) is None
+    # 끄면서 되돌리기 — 기본값으로 적은 출석만 미입력으로 (내가 고친 것 · 메모는 그대로)
+    some = [s for s in view(db)["sessions"] if s["filledBy"] == "default"][0]["id"]
+    service.patch_session(db, some, {"attendance": "absent"}, now=later)
+    keep_memo = [s for s in view(db)["sessions"] if s["filledBy"] == "default"][0]["id"]
+    service.patch_session(db, keep_memo, {"memo": "남김"}, now=later)
+    res = service.set_default_present(db, False, revert=True, now=later)
+    assert res["reverted"] == 27 and res["defaultPresent"]["filledCount"] == 0
+    ss = {s["id"]: s for s in view(db)["sessions"]}
+    assert ss[some]["attendance"] == "absent" and ss[keep_memo]["attendance"] is None and ss[keep_memo]["memo"] == "남김"
+    assert view(db)["summary"]["presentCount"] == 0
+
+
+def test_migration_v3_adds_columns(f1):
+    """2026-11-27 전에 만든 DB(v2) — courses.early_end · marks.filled_by 칸을 더한다. 기록은 그대로."""
+    import sqlite3 as sq
+    from attendance import config as C
+    for p in C.DB_PATH.parent.glob("attendance.db*"):
+        p.unlink()
+    store._initialized.clear()
+    old = store.SCHEMA.replace("    early_end         TEXT,\n", "").replace("    filled_by   TEXT,\n", "")
+    con = sq.connect(C.DB_PATH)
+    con.executescript(old)
+    assert "filled_by" not in {r[1] for r in con.execute("PRAGMA table_info(marks)")}
+    con.execute("INSERT INTO meta VALUES ('schema', '2')")
+    con.execute("INSERT INTO marks(id, semester, course_id, date, attendance, updated_at) VALUES "
+                "('cl:74245:2026-09-07', '2026-2', '74245', '2026-09-07', 'absent', '')")
+    con.commit()
+    con.close()
+    with store.connect() as c2:
+        assert "early_end" in {r[1] for r in c2.execute("PRAGMA table_info(courses)")}
+        assert tuple(c2.execute("SELECT id, attendance, filled_by FROM marks").fetchone()) == \
+            ("cl:74245:2026-09-07", "absent", None)
+        assert store.get_meta(c2, "schema") == "3"
+
+
+def test_default_present_once_a_day_while_running(db, capsys):
+    """2026-11-29 사용자 결정 '하루 한 번도 채우기' — 앱을 끄지 않고 둔 채 날이 바뀌면 /api/status·/summary 가 한 번 채운다."""
+    setup(db)
+    service.set_default_present(db, True, now=NOW)                    # 10/20(화) 12:00 — 26회
+    evening = NOW.replace(hour=20)                                     # 소공 10/20 15:00~16:15 는 끝났지만 같은 날
+    assert service.fill_if_new_day(db, evening) is None               # 오늘 이미 채웠다
+    assert service.status_summary(db, now=evening)["unchecked"] == 1  # 다음 날 채운다
+    after_midnight = NOW.replace(day=21, hour=0, minute=5)
+    st = service.status_summary(db, now=after_midnight)               # 날이 바뀐 뒤 처음 부를 때 — 하루 한 번
+    last = service.default_present_state(db, "2026-2")["lastRun"]
+    assert (last["trigger"], last["filled"], last["at"]) == ("daily", 1, "2026-10-21T00:05") and st["unchecked"] == 0
+    assert "기본값 출석(날이 바뀌어)" in capsys.readouterr().err       # backend.log 에 한 줄
+    assert service.fill_if_new_day(db, after_midnight.replace(hour=23)) is None   # 같은 날 두 번은 없다
+    # 화면(/summary)을 먼저 열어도 같다 — 10/21(수) 운영체제 13:00 수업
+    o = service.overview(db, "2026-2", now=NOW.replace(day=22, hour=9))
+    assert o["defaultPresent"]["lastRun"]["trigger"] == "daily" and o["defaultPresent"]["lastRun"]["at"] == "2026-10-22T09:00"
+    assert o["totals"]["unchecked"] == 0
+    # 꺼져 있으면 하지 않는다
+    service.set_default_present(db, False, now=NOW.replace(day=22, hour=10))
+    assert service.fill_if_new_day(db, NOW.replace(day=23, hour=9)) is None

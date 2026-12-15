@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import re
 import sqlite3
 from collections import defaultdict
 from datetime import date, datetime, timedelta
@@ -136,7 +137,7 @@ def _load(con: sqlite3.Connection, event_ids: Optional[list[str]] = None):
 
 def build_event(ev: sqlite3.Row, items: list[sqlite3.Row], prio: dict[str, int], names: dict[str, str],
                 profile: Optional[dict], today: date, enabled: Optional[dict[str, bool]] = None,
-                new_since: Optional[str] = None) -> Optional[dict]:
+                new_since: Optional[str] = None, post_titles: Optional[dict[tuple, str]] = None) -> Optional[dict]:
     # 꺼진 원천(사용자가 끔)에서 온 항목은 빼고 본다 — 다른 켜진 원천이 같은 일정을 말하면 그 원천으로 보인다
     if enabled is not None:
         items = [i for i in items if enabled.get(i["source_key"], False)]
@@ -155,6 +156,11 @@ def build_event(ev: sqlite3.Row, items: list[sqlite3.Row], prio: dict[str, int],
     for i in pool:
         flags.update(loads(i["flags"], []))
     needs_ocr = d.get("start_date") is None
+    # 끝만 있는 일정('~11.28.까지' · '제출 기한: …') — 저장은 그 날짜 하나(start)지만 화면에는 시작을 비우고 마감으로 보인다.
+    # 사용자가 확인 필요 카드에서 날짜를 고쳐 승인했으면 그때 고른 모양을 따른다
+    user_dates = loads(ev["user_dates"]) or {}
+    deadline_only = (bool(user_dates.get("deadline")) if user_dates.get("start_date")
+                     else "deadline" in loads(rep["flags"], [])) and not d.get("end_date")
 
     if ev["user_status"] == "hidden":
         status = "hidden"
@@ -183,7 +189,9 @@ def build_event(ev: sqlite3.Row, items: list[sqlite3.Row], prio: dict[str, int],
     sources, evidence = [], []
     for i in sorted(pool, key=lambda r: (prio.get(r["source_key"], 9), r["first_seen"])):
         sources.append({"key": i["source_key"], "name": names.get(i["source_key"], i["source_key"]), "url": i["url"],
-                        "postedAt": i["posted_at"], "fetchedAt": i["last_seen"], "removed": bool(i["removed_at"])})
+                        "postedAt": i["posted_at"], "fetchedAt": i["last_seen"], "removed": bool(i["removed_at"]),
+                        # 어느 공지에서 왔는지 — 일정 이름만으로는 무슨 일인지 모를 때가 있다('제출', '합격자 발표')
+                        "title": (post_titles or {}).get((i["source_key"], i["post_id"]))})
         for e in loads(i["evidence"], []):
             if e.get("quote") and all(x["quote"] != e["quote"] for x in evidence):
                 evidence.append({"field": e.get("field", "start"), "quote": e["quote"],
@@ -194,6 +202,7 @@ def build_event(ev: sqlite3.Row, items: list[sqlite3.Row], prio: dict[str, int],
         "id": ev["id"],
         "title": rep["title"],
         "start": start, "end": end, "allDay": all_day, "endTime": end_time,
+        "deadlineOnly": deadline_only,
         "type": rep["type"], "typeLabel": label, "color": color,
         "sources": sources,
         "evidence": evidence,
@@ -259,8 +268,10 @@ def list_events(con: sqlite3.Connection, profile: Optional[dict], today: Optiona
     # 신규 = 마지막 수집 시작 뒤 처음 본 것. 사용자가 '전체 확인'을 누른 시각(new_ack_at)까지 본 것은 빼고 날짜순 목록으로
     new_since = max(filter(None, (get_meta(con, "last_run_started"), _after(get_meta(con, "new_ack_at")))), default=None)
     evs, by_ev = _load(con, event_ids)
+    post_titles = {(r["source_key"], r["post_id"]): r["title"]
+                   for r in con.execute("SELECT source_key, post_id, title FROM posts")}
     out = [x for ev in evs
-           if (x := build_event(ev, by_ev.get(ev["id"], []), prio, names, profile, today, enabled, new_since))]
+           if (x := build_event(ev, by_ev.get(ev["id"], []), prio, names, profile, today, enabled, new_since, post_titles))]
     out.sort(key=lambda e: (e["start"] is None, e["start"] or "", e["title"]))
     return out
 
@@ -316,6 +327,11 @@ def calendar_events(con: sqlite3.Connection, profile: Optional[dict], start: Opt
                         "extendedProps": {**props, "marker": "start"}})
             out.append({**base, "id": f"{e['id']}#end", "title": f"{e['title']} 마감", "start": last_day.isoformat(),
                         "end": None, "extendedProps": {**props, "marker": "end"}})
+            continue
+        if e["deadlineOnly"]:                   # 끝만 있는 일정 — 그날에 '○○ 마감' 으로 그린다 (그날 하는 일로 읽히지 않게)
+            title = e["title"] if re.search(r"(?:마감|기한|까지)\s*$", e["title"]) else f"{e['title']} 마감"
+            out.append({**base, "id": e["id"], "title": title, "start": e["start"], "end": e["end"],
+                        "extendedProps": {**props, "marker": "end"}})
             continue
         out.append({**base, "id": e["id"], "start": e["start"], "end": e["end"], "extendedProps": props})
     return out

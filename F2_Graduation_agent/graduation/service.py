@@ -47,18 +47,21 @@ def load_courses(con: sqlite3.Connection) -> list[dict]:
     """계산기 입력 — 학사정보시스템 과목 + 직접 입력 과목 + 과목별 내 지정."""
     ov = {r["course_id"]: r for r in con.execute("SELECT * FROM overrides")}
     out = []
-    for r in con.execute("SELECT * FROM courses ORDER BY year, semester, seq"):
-        o = ov.get(r["id"])
+
+    def mine(cid: str) -> dict:
+        o = ov.get(cid)
+        return {"areaOverride": o["area"] if o else None, "excludedByUser": bool(o and o["excluded"]),
+                "keepByUser": bool(o and o["keep"])}
+
+    for r in con.execute("SELECT * FROM courses ORDER BY seq"):
         out.append({"id": r["id"], "year": r["year"], "semester": r["semester"], "code": r["code"], "name": r["name"],
                     "credits": r["credits"], "grade": r["grade"], "rawCategory": r["raw_category"], "geArea": r["ge_area"],
-                    "status": r["status"], "retake": r["retake"], "source": "hakstd", "memo": "",
-                    "areaOverride": o["area"] if o else None, "excludedByUser": bool(o and o["excluded"])})
-    for r in con.execute("SELECT * FROM manual_courses ORDER BY year, semester, created_at"):
-        o = ov.get(r["id"])
+                    "status": r["status"], "retake": r["retake"], "source": "hakstd", "memo": "", **mine(r["id"])})
+    for r in con.execute("SELECT * FROM manual_courses ORDER BY created_at"):
         out.append({"id": r["id"], "year": r["year"], "semester": r["semester"], "code": r["code"], "name": r["name"],
                     "credits": r["credits"], "grade": r["grade"], "rawCategory": r["raw_category"], "geArea": r["ge_area"],
-                    "status": None, "retake": None, "source": "manual", "memo": r["memo"] or "",
-                    "areaOverride": o["area"] if o else None, "excludedByUser": bool(o and o["excluded"])})
+                    "status": None, "retake": None, "source": "manual", "memo": r["memo"] or "", **mine(r["id"])})
+    out.sort(key=lambda c: (c["year"] or 0, calc.SEM_ORDER.get(str(c["semester"] or ""), 9)))      # 학기 순서 (여름이 2학기보다 먼저)
     return out
 
 
@@ -92,26 +95,40 @@ def user_ruleset(con: sqlite3.Connection, target: dict) -> Optional[sqlite3.Row]
     return con.execute("SELECT * FROM rulesets WHERE target = ?", (_tkey(target),)).fetchone()
 
 
+def _vkey(t: dict) -> str:
+    """과정(일반/공학인증) 선택을 적어 두는 자리 — 학과·전공·입학년도마다 하나 (이수유형과는 따로)."""
+    return f"variant:{t.get('deptCode') or ''}|{t.get('majorCode') or ''}|{t.get('admissionYear') or ''}"
+
+
 def context(con: sqlite3.Connection, profile: Optional[dict], track: Optional[str] = None) -> dict:
-    """이 사람에게 맞는 룰셋 — 매칭 결과 + 펼친 룰셋 + 편집용 원본."""
+    """이 사람에게 맞는 룰셋 — 매칭 결과 + 펼친 룰셋 + 편집용 원본.
+    프로필의 학과·전공·입학년도·이수유형이 바뀌면 여기서 고르는 기준이 저절로 바뀐다 (전역 G7 ②)."""
     trk = _track(profile, track)
     tgt = target_of(profile, trk)
     row = user_ruleset(con, tgt) if tgt["deptCode"] and tgt["admissionYear"] else None
     mine = loads(row["data"]) if row else None
-    m = rules.match(tgt["deptCode"], tgt["majorCode"], tgt["admissionYear"], trk, user=mine)
+    m = rules.match(tgt["deptCode"], tgt["majorCode"], tgt["admissionYear"], trk, user=mine, profile=profile,
+                    variant=get_meta(con, _vkey(tgt)) or None)
     eff = rules.resolve(m["ruleset"], profile, user_map(con))
-    base = None
-    base_changed = False
-    if row and row["base_id"]:
-        b = rules.by_id(row["base_id"])
-        if b:
-            base = {"id": b["id"], "version": b.get("version"), "label": rules.basis_label(b)}
-            base_changed = (b.get("version") or 0) > (row["base_version"] or 0)
-    elif m["ruleset"] and m["level"] != "user":
-        base = {"id": m["ruleset"].get("id"), "version": m["ruleset"].get("version"), "label": rules.basis_label(m["ruleset"])}
+    off = (m.get("official") or {}).get("ruleset")
+    base = {"id": off.get("id"), "version": off.get("version"), "label": rules.basis_label(off)} if off else None
+    # 내 수정본을 쓰는 중인데 공식 기준이 그 뒤에 생겼거나 바뀌었다 — 알려서 '기본값으로 되돌리기'를 고르게 한다 (F2-R15)
+    base_changed = bool(row and off and (off.get("id") != row["base_id"] or (off.get("version") or 0) > (row["base_version"] or 0)))
     return {"track": trk, "target": tgt, "level": m["level"], "warnings": m["warnings"], "ruleset": eff,
             "editable": m["ruleset"], "edited": row is not None, "editedAt": row["updated_at"] if row else None,
-            "base": base, "baseChanged": base_changed}
+            "base": base, "baseChanged": base_changed, "variants": m.get("variants") or [], "variant": m.get("variant") or "",
+            "official": m.get("official")}
+
+
+def set_variant(con: sqlite3.Connection, profile: Optional[dict], variant: Any) -> None:
+    """과정 고르기 — 일반 과정('') / 공학교육인증('공학인증'). 표에 그 줄이 있는 학과만."""
+    tgt = target_of(profile, "single")
+    v = str(variant or "")
+    off = rules.official(tgt["deptCode"], tgt["majorCode"], tgt["admissionYear"], "single", profile)
+    if v and v not in {x["key"] for x in off["variants"]}:
+        raise Invalid("이 학과·입학년도에는 그 과정의 기준이 없습니다")
+    set_meta(con, _vkey(tgt), v or None)
+    touch(con)
 
 
 def _ruleset_meta(ctx: dict) -> dict:
@@ -120,10 +137,14 @@ def _ruleset_meta(ctx: dict) -> dict:
         "id": (r or {}).get("id"), "label": rules.basis_label(r) if r else "기준 없음",
         "level": ctx["level"], "levelLabel": rules.LEVEL_LABEL[ctx["level"]], "warnings": ctx["warnings"],
         "edited": ctx["edited"], "baseChanged": ctx["baseChanged"], "verified": bool((r or {}).get("verified")),
+        "base": ctx["base"],
         "track": ctx["track"], "trackLabel": rules.TRACK_LABEL[ctx["track"]],
+        "variants": ctx["variants"], "variant": ctx["variant"],
         "totalCredits": (r or {}).get("totalCredits"),
-        "areas": [{"key": a["key"], "label": a.get("label") or a["key"]} for a in (r or {}).get("areas", [])]
-        or [{"key": a["key"], "label": a["label"]} for a in rules.TEMPLATE_AREAS],
+        "areas": [{"key": a["key"], "label": a.get("label") or a["key"], "derived": bool(a.get("derived"))}
+                  for a in (r or {}).get("areas", [])]
+        or [{"key": a["key"], "label": a["label"], "derived": False} for a in rules.TEMPLATE_AREAS],
+        "geCap": (r or {}).get("geCap"), "series": (r or {}).get("series"), "tableRow": (r or {}).get("tableRow"),
         "notes": (r or {}).get("notes") or [], "source": (r or {}).get("source"),
         "commonSources": (r or {}).get("commonSources") or [], "curriculum": (r or {}).get("curriculum"),
         "totalEvidence": (r or {}).get("totalEvidence") or "", "minGpaEvidence": (r or {}).get("minGpaEvidence") or "",
@@ -257,12 +278,17 @@ def _set_override(con: sqlite3.Connection, cid: str, **kw: Any) -> None:
     r = con.execute("SELECT * FROM overrides WHERE course_id = ?", (cid,)).fetchone()
     area = kw["area"] if "area" in kw else (r["area"] if r else None)
     excluded = kw["excluded"] if "excluded" in kw else (r["excluded"] if r else None)
-    if area is None and not excluded:
+    keep = kw["keep"] if "keep" in kw else (r["keep"] if r else None)
+    if excluded and "excluded" in kw:
+        keep = None                                       # 빼기와 넣기는 함께 둘 수 없다 — 나중에 누른 쪽
+    if keep and "keep" in kw:
+        excluded = None
+    if area is None and not excluded and not keep:
         con.execute("DELETE FROM overrides WHERE course_id = ?", (cid,))
         return
-    con.execute("INSERT INTO overrides(course_id, area, excluded, updated_at) VALUES (?,?,?,?) "
-                "ON CONFLICT(course_id) DO UPDATE SET area = excluded.area, excluded = excluded.excluded, "
-                "updated_at = excluded.updated_at", (cid, area, int(bool(excluded)), now_iso()))
+    con.execute("INSERT INTO overrides(course_id, area, excluded, keep, updated_at) VALUES (?,?,?,?,?) "
+                "ON CONFLICT(course_id) DO UPDATE SET area = excluded.area, excluded = excluded.excluded, keep = excluded.keep, "
+                "updated_at = excluded.updated_at", (cid, area, int(bool(excluded)), int(bool(keep)), now_iso()))
 
 
 def _find(con: sqlite3.Connection, cid: str) -> tuple[str, sqlite3.Row]:
@@ -276,7 +302,7 @@ def _find(con: sqlite3.Connection, cid: str) -> tuple[str, sqlite3.Row]:
 
 
 def patch_course(con: sqlite3.Connection, cid: str, body: dict, keys: set) -> dict:
-    """구분 지정·계산 제외·(직접 입력 과목이면) 내용 수정.
+    """구분 지정·계산 제외(excluded)·자동 제외 풀기(keep)·(직접 입력 과목이면) 내용 수정.
     applyToCategory=true 면 그 과목의 교과구분 전체를 그 영역으로 매핑한다 — 한 번 지정하면 다음부터 자동 (F2 8절)."""
     src, row = _find(con, cid)
     res = {"source": src, "mapped": None}
@@ -292,6 +318,8 @@ def patch_course(con: sqlite3.Connection, cid: str, body: dict, keys: set) -> di
             _set_override(con, cid, area=area)
     if "excluded" in body:
         _set_override(con, cid, excluded=bool(body.get("excluded")))
+    if "keep" in body:                                    # 자동으로 빠진 과목(재수강·성적 없음)을 '넣기' — 둘 다 인정되는 과목일 때
+        _set_override(con, cid, keep=bool(body.get("keep")))
     edit = {k: v for k, v in body.items() if k in ("name", "credits", "year", "semester", "code", "grade", "memo",
                                                    "rawCategory", "geArea")}
     if edit:
@@ -415,7 +443,8 @@ def ruleset_view(con: sqlite3.Connection, profile: Optional[dict], track: Option
         "level": ctx["level"], "levelLabel": rules.LEVEL_LABEL[ctx["level"]], "warnings": ctx["warnings"],
         "edited": ctx["edited"], "editedAt": ctx["editedAt"], "base": ctx["base"], "baseChanged": ctx["baseChanged"],
         "ruleset": ctx["ruleset"], "editable": editable, "isTemplate": ctx["editable"] is None,
-        "similar": rules.listing(), "categoryMapMine": user_map(con),
+        "similar": rules.listing(prof.get("admissionYear")), "categoryMapMine": user_map(con),
+        "variants": ctx["variants"], "variant": ctx["variant"],
         "label": rules.basis_label(ctx["ruleset"]) if ctx["ruleset"] else "기준 없음",
     }
 
@@ -438,8 +467,10 @@ def save_ruleset(con: sqlite3.Connection, profile: Optional[dict], body: dict) -
     if not tgt["deptCode"] or not tgt["admissionYear"]:
         raise Invalid("학과·입학년도가 있어야 저장할 수 있습니다 — 프로필을 먼저 입력하세요")
     doc = rules.validate(body["ruleset"])
-    base_id = doc.get("id") if doc.get("id") and rules.by_id(doc["id"]) else None
-    base = rules.by_id(base_id) if base_id else None
+    # 이 수정본의 바탕 = 지금 이 대상에 자동으로 붙는 공식 기준 (나중에 그것이 바뀌면 알린다)
+    base = rules.official(tgt["deptCode"], tgt["majorCode"], tgt["admissionYear"], trk, prof,
+                          get_meta(con, _vkey(tgt)) or None)["ruleset"]
+    base_id = (base or {}).get("id")
     doc.update({"deptCode": tgt["deptCode"], "majorCode": tgt["majorCode"], "admissionYear": tgt["admissionYear"],
                 "admissionYearTo": tgt["admissionYear"], "track": trk,
                 "department": prof.get("department") or doc.get("department"),
@@ -502,7 +533,8 @@ def clear_all(con: sqlite3.Connection) -> None:
 def curriculum_state(profile: Optional[dict]) -> dict:
     """내 학과·전공·입학년도의 교육과정 스냅숏이 있는지 (없으면 '받기' 버튼)."""
     p = profile or {}
-    codes = curriculum.targets(p.get("deptCode"), p.get("majorCode"))
-    have = [c for c in codes if curriculum.load(c, p.get("admissionYear"))]
-    return {"codes": codes, "year": p.get("admissionYear"), "have": have, "missing": [c for c in codes if c not in have],
-            "collegeCode": p.get("collegeCode")}
+    year = curriculum.usable_year(p.get("admissionYear"))          # 2020 이전 입학은 교육과정검색에 없어 가장 가까운 해
+    plan = curriculum.pick(p, year)                                # 내 코드 먼저 — 비어 있으면 학과 마스터의 같은 이름 줄
+    return {"codes": plan["codes"], "year": year, "admissionYear": p.get("admissionYear"),
+            "have": [c for c in plan["codes"] if c not in plan["missing"]], "missing": plan["missing"],
+            "collegeCode": plan["college"], "alt": plan["alt"], "empty": plan["empty"]}

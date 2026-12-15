@@ -516,6 +516,14 @@ function PlanBody({
 
   const change = (patch: PlanOptionsInput) => setOpts((o) => ({ ...o, ...patch }));
 
+  // 기말고사 — 중간고사 범위도 넣을지 (전 범위 시험, F5-R16). 계획 옵션이 아니라 **시험**에 저장한다:
+  // 카드의 범위·공부 진도·자료 체크가 같은 범위를 써야 하기 때문이다. 바꾸면 주차 선택을 풀고 쪽수를 다시 자동으로 채운다.
+  const includeMidterm = async (include: boolean) => {
+    if (!(await ex.patchExam(exam.id, { includeMidterm: include }))) return;
+    await reloadDetail();
+    setOpts((o) => ({ ...o, scopeWeeks: [], totalPages: 0 }));
+  };
+
   const register = async () => {
     const p = pv.preview;
     if (!p) return;
@@ -540,8 +548,10 @@ function PlanBody({
         preview={pv.preview}
         difficulties={data?.difficulties ?? []}
         calculating={pv.calculating}
+        busy={ex.busy}
         onChange={change}
         onCalc={() => void calc()}
+        onIncludeMidterm={(v) => void includeMidterm(v)}
       />
     );
   }

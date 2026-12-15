@@ -29,7 +29,7 @@ export interface UseExams {
   /** 확인 필요 카드의 '맞아요' — 승인만 한다 (F5-S02) */
   confirmExam: (id: string) => Promise<boolean>;
   deleteExam: (id: string) => Promise<boolean>;
-  /** 과목별 시험 유무 — 끄면 임의 일정을 치우고, 켜면 바로 다시 잡는다 */
+  /** 과목별 시험 유무 — 끄면 임의 일정을 치우고(공지의 그 시험 날짜는 발표로 옮긴다), 켜면 바로 다시 잡는다 */
   setCourseExams: (courseId: string, body: { midterm?: boolean; final?: boolean }) => Promise<boolean>;
   /** 난이도 시간 설정 — 쪽당 분 */
   saveDifficulty: (values: Partial<Record<Difficulty, number | null>>) => Promise<boolean>;
@@ -186,6 +186,17 @@ export function useExams(semester?: string | null): UseExams {
       const made = out.created.map((x) => `${x.label} ${x.date.slice(5).replace("-", "/")}`);
       if (made.length) toast(`임의 일정을 잡았습니다 — ${made.join(", ")}`, { tone: "success" });
       else if (out.removed.length) toast(`${out.removed.map((x) => x.label).join(", ")} — 임의 일정을 치웠습니다`);
+      // 끈 시험을 공지가 말하고 있었다 → 그 날짜를 발표로 옮겼다 (다시 켜면 되돌린다, 2026-11-28)
+      const md = (d: string) => d.slice(5).replace("-", "/");
+      const toPres = (out.moved ?? []).filter((m) => m.to === "presentation");
+      const back = (out.moved ?? []).filter((m) => m.to !== "presentation");
+      if (toPres.length) {
+        // 옮긴 줄 말고도 공지의 다른 날짜가 발표로 새로 들어올 수 있다(발표는 날짜마다 전부) — 지금 발표로 잡힌 날짜를 다 말한다
+        const kind = toPres[0].from === "midterm" ? "midtermAsPresentation" : "finalAsPresentation";
+        const dates = (out.course?.[kind] ?? toPres).map((x) => md(x.date));
+        toast(`${toPres[0].course} — 공지의 ${toPres[0].fromLabel} 날짜(${dates.join(", ")})를 발표로 옮겼습니다`, { tone: "success" });
+      }
+      if (back.length) toast(`${back[0].course} — 발표로 잡아 둔 ${back.map((m) => md(m.date)).join(", ")} 일정을 ${back[0].title}로 되돌렸습니다`);
       return true;
     },
     [reloadAll, run, toast],

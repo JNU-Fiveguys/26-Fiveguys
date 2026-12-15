@@ -3,7 +3,7 @@
 원천 값과 사용자 값을 나눈다 (F1 의 items/events 와 같은 생각 — 다시 가져와도 내 지정이 사라지지 않게, F2-R05)
   courses         학사정보시스템 기이수성적 — 가져올 때마다 통째로 바뀐다
   manual_courses  직접 입력한 과목 (타대 학점인정·편입·누락분, F2-R04) — 가져오기와 무관하게 남는다
-  overrides       과목 하나에 대한 내 값: 영역 지정(area) · 계산 제외(excluded)
+  overrides       과목 하나에 대한 내 값: 영역 지정(area) · 계산 제외(excluded) · 자동 제외 풀기(keep — '넣기')
   category_map    '교과구분 → 영역' 내 지정 (한 번 고르면 다음부터 자동, F2 8절)
   certs           졸업인증 체크·메모 (F2-R41)
   rulesets        룰셋 내 수정본 — 학과·전공·입학년도·이수유형 하나당 하나 (F2-R13)
@@ -55,6 +55,7 @@ CREATE TABLE IF NOT EXISTS overrides (
     course_id  TEXT PRIMARY KEY,
     area       TEXT,
     excluded   INTEGER,
+    keep       INTEGER,
     updated_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS category_map (
@@ -116,6 +117,8 @@ def connect() -> Iterator[sqlite3.Connection]:
         if str(C.DB_PATH) not in _initialized or not C.DB_PATH.exists():
             con.execute("PRAGMA journal_mode = WAL")
             con.executescript(SCHEMA)
+            if "keep" not in {r["name"] for r in con.execute("PRAGMA table_info(overrides)")}:
+                con.execute("ALTER TABLE overrides ADD COLUMN keep INTEGER")     # 2026-11-27 — 예전 DB 에 '넣기' 칸 더하기
             con.commit()
             _initialized.add(str(C.DB_PATH))
         yield con

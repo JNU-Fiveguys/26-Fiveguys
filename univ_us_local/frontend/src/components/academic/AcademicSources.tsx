@@ -31,8 +31,11 @@ const meta = (key: string) => META[key] ?? { icon: <CalendarDays />, short: key,
 const scopeSubject = (r: SourceRowApi) => (r.scope === "college" ? "단과대학이" : "학과가");
 const host = (url: string | null) => (url ? url.replace(/^https?:\/\//, "").replace(/\/.*$/, "") : "");
 
-type Problem = "needs_profile" | "not_found" | null;
-const problemOf = (r: SourceRowApi): Problem => (r.resolve === "needs_profile" || r.resolve === "not_found" ? r.resolve : null);
+// same_as_dept 는 문제가 아니다 — 단과대학 홈페이지가 곧 학부 홈페이지(간호·약학·의과대학 …)이거나 단과대학에 속하지 않는 학부라
+// '내 학부 공지'가 그 게시판을 읽는다. 받을 것이 없으므로 '지금 수집'만 막는다.
+type Problem = "needs_profile" | "not_found" | "same_as_dept" | null;
+const problemOf = (r: SourceRowApi): Problem =>
+  r.resolve === "needs_profile" || r.resolve === "not_found" || r.resolve === "same_as_dept" ? r.resolve : null;
 
 function badge(r: SourceRowApi, running: boolean): { tone: Tone; label: string } {
   if (!r.enabled) return { tone: "neutral", label: "꺼짐" };
@@ -40,6 +43,7 @@ function badge(r: SourceRowApi, running: boolean): { tone: Tone; label: string }
   const p = problemOf(r);
   if (p === "needs_profile") return { tone: "warn", label: "소속 필요" };
   if (p === "not_found") return { tone: "warn", label: "홈페이지 못 찾음" };
+  if (p === "same_as_dept") return { tone: "neutral", label: "내 학부 공지에서 받음" };
   switch (r.state) {
     case "ok":
       return { tone: "ok", label: "정상" };
@@ -252,6 +256,20 @@ function SourceCard({ r, running, src }: { r: SourceRowApi; running: boolean; sr
             >
               &lsquo;{r.target}&rsquo; 홈페이지를 학교 목록에서 찾지 못했습니다
             </Banner>
+          ) : problem === "same_as_dept" ? (
+            <Banner
+              tone="info"
+              action={
+                // 소속을 바꾸기 전 단과대학에서 받아 둔 일정이 남아 있으면 정리할 수 있게 (수집을 돌리면 서버가 정리한다 — 학교에 요청하지 않는다)
+                r.stale && r.items > 0 ? (
+                  <button type="button" className="btn btn-sm" disabled={src.syncing} onClick={() => void src.sync(r.key)}>
+                    이전 일정 정리
+                  </button>
+                ) : undefined
+              }
+            >
+              단과대학 공지가 따로 없습니다 — 학부(과) 홈페이지가 곧 단과대학 홈페이지이거나 단과대학에 속하지 않는 학부입니다. 같은 게시판을 &lsquo;내 학부 공지&rsquo;가 읽습니다
+            </Banner>
           ) : r.stale ? (
             <Banner
               tone="info"
@@ -293,7 +311,7 @@ function SourceCard({ r, running, src }: { r: SourceRowApi; running: boolean; sr
 
 /** ③·④ — 어느 홈페이지의 어느 게시판을 읽는지 */
 function BoardLine({ r }: { r: SourceRowApi }) {
-  if (r.resolve === "needs_profile" && !r.board) return null;
+  if ((r.resolve === "needs_profile" || r.resolve === "same_as_dept") && !r.board) return null;
   const listed = r.listedAs && r.target && r.listedAs !== r.target ? ` (학교 목록: ${r.listedAs})` : "";
   if (!r.board)
     return r.homepage ? (
@@ -320,7 +338,14 @@ function BoardLine({ r }: { r: SourceRowApi }) {
   );
 }
 
-const BOARD_URL = /^https?:\/\/[\w.-]+\/bbs\/[\w-]+\/\d+(\/|$)/;
+// 서버(bachelor.textutil.parse_board_url)가 읽을 줄 아는 게시판 주소 네 가지 — 학교 하위 사이트 대부분(K2Web) · 그누보드 · 의과대학 · 교육혁신본부
+const BOARD_URLS = [
+  /^https?:\/\/[\w.-]+\/bbs\/[\w-]+\/\d+(\/|$)/, // K2Web        …/bbs/aisw/64/artclList.do
+  /^https?:\/\/[\w.-]+\/bbs\/board\.php\?(.*&)?bo_table=[\w-]+/, // 그누보드     …/bbs/board.php?bo_table=notice
+  /^https?:\/\/[\w.-]+\/board\/?\?(?=.*\bboard=[\w-]+)(?=.*\bsite=[\w-]+)(?=.*\bmn=\d+)/, // 의과대학     …/board/?board=xm_22&site=…&mn=343
+  /^https?:\/\/[\w.-]+\/[a-z]{2}\/[\w/-]*notice\/?(\?.*)?$/, // 교육혁신본부 …/ko/division/notice
+];
+const isBoardUrl = (v: string) => BOARD_URLS.some((re) => re.test(v));
 
 function BoardModal({ r, src }: { r: SourceRowApi | null; src: Src }) {
   return (
@@ -334,7 +359,7 @@ function BoardForm({ r, src }: { r: SourceRowApi; src: Src }) {
   const [url, setUrl] = useState(r.overrideUrl ?? "");
   const [saving, setSaving] = useState(false);
   const v = url.trim();
-  const valid = BOARD_URL.test(v);
+  const valid = isBoardUrl(v);
   const save = async (value: string | null) => {
     setSaving(true);
     const ok = await src.setOverride(r, value);
@@ -365,7 +390,7 @@ function BoardForm({ r, src }: { r: SourceRowApi; src: Src }) {
       {v.length > 0 && !valid ? (
         <p className="hint text-danger-text">
           <TriangleAlert className="mr-1 inline size-3.5 align-[-2px]" aria-hidden />
-          학과·단과대학 홈페이지 게시판 주소(…/bbs/…/artclList.do)가 아닙니다
+          읽을 수 있는 게시판 주소가 아닙니다 — 공지 목록 화면의 주소를 그대로 붙여 넣으세요 (예: …/bbs/…/artclList.do)
         </p>
       ) : (
         <p className="hint">
@@ -400,7 +425,9 @@ export function AcademicSourceStrip() {
       <span className="mr-1 text-[13px] font-semibold text-muted">가져오는 곳</span>
       {src.sources.map((r) => {
         const m = meta(r.key);
-        const problem = r.enabled ? problemOf(r) : null;
+        const found = r.enabled ? problemOf(r) : null;
+        const shared = found === "same_as_dept"; // 문제가 아니라 '내 학부 공지'가 대신 읽는 것 — 경고로 그리지 않는다
+        const problem = shared ? null : found;
         const failed = r.enabled && (r.state === "failed" || r.state === "format_changed");
         const label = r.scope && r.target ? r.target : m.short;
         const why = !r.enabled
@@ -409,7 +436,9 @@ export function AcademicSourceStrip() {
             ? `프로필에 ${scopeSubject(r)} 없습니다`
             : problem === "not_found"
               ? "홈페이지를 찾지 못했습니다 — 수집 원천에서 게시판을 지정하세요"
-              : failed
+              : shared
+                ? "단과대학 공지가 따로 없습니다 — 같은 게시판을 '내 학부 공지'가 읽습니다"
+                : failed
                 ? (r.error ?? "마지막 수집 실패")
                 : `켜짐 · 보이는 일정 ${r.items}건 — 누르면 끕니다`;
         return (

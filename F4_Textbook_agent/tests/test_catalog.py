@@ -1,9 +1,9 @@
-"""자료 목록 만들기 — 종류 가르기 · 주차 추정 · 스캔(새로/바뀜/사라짐/중복) (F4-R01·R05~R08)."""
+"""자료 목록 만들기 — 종류 가르기 · 올라온 시각 · 주차 추정(F5 용) · 스캔(새로/바뀜/사라짐/중복) (F4-R01·R04·R05·R07·R08·R50)."""
 import pytest
 
 from textbook import catalog, config as C, store
 
-from conftest import BASIC, eclass_file, entry, make_pdf, write_manifest
+from conftest import BASIC, eclass_file, entry, make_pdf, post_entry, write_manifest
 
 
 # ---------------------------------------------------------------- 종류·주차
@@ -41,6 +41,69 @@ def test_week_guess(name, week):
 
 def test_week_uses_post_title_when_filename_is_plain():
     assert catalog.week_of("slides.pdf", "3주차 수업 자료")[0] == 3
+
+
+# ---------------------------------------------------------------- e클래스에 올라온 시각 (2026-11-28)
+
+@pytest.mark.parametrize("raw,want", [
+    ("2026-09-01T16:26:04", "2026-09-01T16:26:04"),           # F6 uploaded_at (파일 Last-Modified)
+    (":\r\n\t\t\t\t2026-09-6 21:30", "2026-09-06T21:30:00"),  # 게시글 작성일 — 화면에서 떠 온 그대로
+    ("2026-10-4 00:58", "2026-10-04T00:58:00"),
+    ("2026-09-03", "2026-09-03T00:00:00"),
+    ("", None), (None, None), ("어제", None), ("2026-13-40 10:00", None),
+])
+def test_stamp_of(raw, want):
+    assert catalog.stamp_of(raw) == want
+
+
+def test_uploaded_of_prefers_the_file_time():
+    dates = catalog.post_dates({"posts": post_entry("1", "글", "2026-09-15 10:05", ["data/a/b.pdf"])})
+    e = {"path": "data\\a\\b.pdf", "post": "글", "cmid": "12", "uploaded_at": "2026-09-14T09:00:00"}
+    assert catalog.uploaded_of(e, dates) == ("2026-09-14T09:00:00", "file")
+    del e["uploaded_at"]
+    assert catalog.uploaded_of(e, dates) == ("2026-09-15T10:05:00", "post")      # 첨부 경로로 글을 찾는다
+
+
+def test_uploaded_of_finds_post_by_title_only_when_unique():
+    """첨부 목록에 경로가 없으면 (게시판 번호, 글 제목)으로 — 같은 제목의 글이 둘이면 모른다고 한다."""
+    one = catalog.post_dates({"posts": post_entry("1", "3주차 자료", "2026-09-15 10:05", [])})
+    e = {"path": "data\\x\\y.pdf", "post": "3주차 자료", "cmid": "12"}
+    assert catalog.uploaded_of(e, one) == ("2026-09-15T10:05:00", "post")
+    two = catalog.post_dates({"posts": {**post_entry("1", "3주차 자료", "2026-09-15 10:05", []),
+                                        **post_entry("2", "3주차 자료", "2026-09-22 10:05", [])}})
+    assert catalog.uploaded_of(e, two) == (None, "")
+    assert catalog.uploaded_of({"path": "data\\l.pdf", "cmid": "11"}, one) == (None, "")   # 강의자료 활동 · 시각 없음
+
+
+def test_scan_records_uploaded_at(db):
+    catalog.scan(db)
+    rows = {r["title"]: r for r in store.all_rows(db)}
+    assert (rows["os01_orientation.pdf"]["uploaded_at"], rows["os01_orientation.pdf"]["uploaded_from"]) \
+        == ("2026-09-01T16:26:04", "file")
+    assert (rows["3주차 보충.pdf"]["uploaded_at"], rows["3주차 보충.pdf"]["uploaded_from"]) == ("2026-09-15T10:05:00", "post")
+    assert rows["과제안내.docx"]["uploaded_at"] is None
+
+
+def test_backfilled_upload_time_counts_as_a_change(db):
+    """F6 가 다음 수집 때 예전 파일의 올린 시각을 채우면(HEAD 로 Last-Modified) 화면이 다시 부르게 '바뀜'으로 센다."""
+    catalog.scan(db)
+    m = dict(BASIC)
+    m["/k3"] = {**BASIC["/k3"], "uploaded_at": "2026-09-10T09:00:00"}
+    write_manifest(m)
+    s = catalog.scan(db)
+    assert s["changed"] == 1 and store.row(db, catalog.material_id("/k3"))["uploaded_at"] == "2026-09-10T09:00:00"
+
+
+def test_new_scan_version_rescans_once(db):
+    """앱을 고친 뒤(스캔 규칙의 판이 올라가면) manifest 가 그대로여도 한 번 훑어 새 칸을 채운다."""
+    catalog.ensure_scan(db)
+    db.execute("UPDATE materials SET uploaded_at = NULL, uploaded_from = '', index_state = 'pending'")
+    store.set_meta(db, scan_version="1")                   # 예전 판으로 만든 목록
+    out = catalog.ensure_scan(db)
+    assert out["skipped"] is False
+    row = store.row(db, catalog.material_id("/k1"))
+    assert row["uploaded_at"] == "2026-09-01T16:26:04" and row["index_state"] == "ok"
+    assert catalog.ensure_scan(db)["skipped"] is True      # 그다음은 다시 건너뛴다
 
 
 # ---------------------------------------------------------------- 스캔
@@ -83,7 +146,7 @@ def test_changed_file_is_read_again(db):
     s = catalog.scan(db)
     after = store.row(db, catalog.material_id("/k1"))
     assert s["changed"] == 1 and after["pages"] == 30
-    assert after["content_hash"] != before["content_hash"]      # 바뀌면 다시 인덱싱할 근거 (F4-R07)
+    assert after["content_hash"] != before["content_hash"]      # 바뀌면 다시 읽고 보관본을 갱신한다 (F4-R07)
 
 
 def test_files_are_placed_into_the_library(db):
@@ -163,7 +226,7 @@ def test_row_is_removed_when_nothing_is_left(db):
 
 
 def test_same_content_marked_duplicate(db):
-    """같은 파일이 두 곳(자료실·과제)에 올라와도 하나만 인덱싱한다 (F4 8절)."""
+    """같은 파일이 두 곳(자료실·과제)에 올라오면 먼저 들어온 하나가 원본, 나머지는 '중복' (F4 8절)."""
     m = dict(BASIC)
     same = make_pdf(18)                                          # /k1 과 같은 내용
     m["/k9"] = entry("data/운영체제[2] (CIS2001)/게시판/자료실 게시판/사본.pdf", cmid="12",
@@ -176,17 +239,34 @@ def test_same_content_marked_duplicate(db):
     assert len(dups) == 1 and states[dups[0]][1] is not None
 
 
-def test_unsupported_and_scan_states(db):
+def test_duplicates_do_not_count_as_changed(db):
+    """중복 표시는 스캔 끝에 다시 붙는다 — 그것만으로 '바뀜'이 되면 다시 훑을 때마다 화면이 공연히 다시 부른다."""
+    m = dict(BASIC)
+    m["/k9"] = entry("data/운영체제[2] (CIS2001)/게시판/자료실 게시판/사본.pdf", cmid="12",
+                     activity="자료실 게시판", post="다시 올립니다")
+    eclass_file("data/운영체제[2] (CIS2001)/게시판/자료실 게시판/사본.pdf", make_pdf(18))
+    write_manifest(m)
+    catalog.scan(db)
+    stamp = store.updated_at(db)
+    again = catalog.scan(db)
+    assert (again["changed"], again["duplicates"]) == (0, 1) and store.updated_at(db) == stamp
+
+
+def test_file_states(db):
+    """파일 상태는 ok · locked(암호) · duplicate 뿐 — 확장자·글자 유무로 가르던 분석 상태는 2026-11-28 폐기."""
     m = dict(BASIC)
     m["/kz"] = entry("data/운영체제[2] (CIS2001)/os01 파일/코드.zip")
     m["/kx"] = entry("data/운영체제[2] (CIS2001)/os01 파일/영상.mp4")     # 허용 확장자가 아니다 → 목록에 없다
+    m["/ks"] = entry("data/운영체제[2] (CIS2001)/os01 파일/스캔본.pdf")
     eclass_file("data/운영체제[2] (CIS2001)/os01 파일/코드.zip", b"PK\x03\x04zip")
     eclass_file("data/운영체제[2] (CIS2001)/os01 파일/영상.mp4", b"\x00\x00\x00 ftyp")
+    eclass_file("data/운영체제[2] (CIS2001)/os01 파일/스캔본.pdf", make_pdf(2, with_font=False))
     write_manifest(m)
     catalog.scan(db)
     rows = {r["title"]: r for r in store.all_rows(db)}
     assert "영상.mp4" not in rows
-    assert rows["코드.zip"]["index_state"] == "unsupported"
+    assert rows["코드.zip"]["index_state"] == "ok"
+    assert (rows["스캔본.pdf"]["index_state"], rows["스캔본.pdf"]["text_state"]) == ("ok", "none")
 
 
 def test_scan_picks_up_uploads(db):

@@ -2,7 +2,7 @@
 
 원칙
   - 127.0.0.1 에만 바인딩한다. LAN 에 열려면 인증·HTTPS 를 먼저 붙인다.
-  - 기능마다 폴더가 따로 있다(C1 · F6_Eclass_agent · F1 · C2 · F2 · F3 · F4 · F5 · F7 · F8 · F11 · F12 · C4). 이 서버는 그 API 를 붙이기만 한다.
+  - 기능마다 폴더가 따로 있다(C1 · F6_Eclass_agent · F1 · C2 · F2 · F3 · F4 · F5 · F7 · F8 · F9 · F11 · F12 · C4). 이 서버는 그 API 를 붙이기만 한다.
     학교 로그인·브라우저는 C3_Login_agent 몫이다 — 이 서버의 .venv 에는 playwright 가 없다.
   - 내 일정·할 일도 C1_Calendar_agent 로 나갔다 (그 폴더의 data/univus.db). 여기에는 DB 가 없다.
 """
@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hmac
 import os
+import sys
+import traceback
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent          # univ_us_local/
@@ -27,6 +29,7 @@ F4_AGENT_DIR = Path(os.environ.get("F4_AGENT_DIR") or PROJECT_ROOT / "F4_Textboo
 F5_AGENT_DIR = Path(os.environ.get("F5_AGENT_DIR") or PROJECT_ROOT / "F5_Test_agent")       # F5 시험 공부 일정 (exams.api)
 F7_AGENT_DIR = Path(os.environ.get("F7_AGENT_DIR") or PROJECT_ROOT / "F7_Task_agent")       # F7 과제 우선순위 (tasks.api)
 F8_AGENT_DIR = Path(os.environ.get("F8_AGENT_DIR") or PROJECT_ROOT / "F8_Plan_agent")       # F8 공강 학습 플랜 (placement.api)
+F9_AGENT_DIR = Path(os.environ.get("F9_AGENT_DIR") or PROJECT_ROOT / "F9_Chat_agent")       # F9 자연어 대화 (chat.api)
 F11_AGENT_DIR = Path(os.environ.get("F11_AGENT_DIR") or PROJECT_ROOT / "F11_Scholarship_agent")  # F11 장학 매칭 (scholarship.api)
 F12_AGENT_DIR = Path(os.environ.get("F12_AGENT_DIR") or PROJECT_ROOT / "F12_Activity_agent")     # F12 대외활동 (activity.api)
 C4_AGENT_DIR = Path(os.environ.get("C4_AGENT_DIR") or PROJECT_ROOT / "C4_Briefing_agent")        # C4 브리핑 (briefing.api) — 다른 기능을 모은다
@@ -74,3 +77,14 @@ COURSE_PALETTE = [  # 흙빛 팔레트 (디자인 v3 "Paper & Pine" — DESIGN.m
     "#55753a",  # moss
     "#b05a7a",  # rose
 ]
+
+
+_last_exc: dict[str, str] = {}
+
+
+def log_exc(where: str) -> None:
+    """삼킨 예외의 traceback 을 stderr(=backend.log)에 — 1분마다 부르는 상태 폴링이 같은 오류로 로그를 채우지 않게 달라졌을 때만."""
+    tb = traceback.format_exc()
+    if _last_exc.get(where) != tb:
+        _last_exc[where] = tb
+        print(f"[{where}] {tb}", file=sys.stderr, flush=True)

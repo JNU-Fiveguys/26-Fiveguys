@@ -25,6 +25,18 @@
   근거 원문(evidence)은 항상 남긴다 — 화면에서 '공지 원문 보기'로 이어진다 (F5 9절 '신뢰').
 
 결과는 manifest 가 바뀔 때만 다시 읽는다(수정 시각·크기로 캐시).
+
+2026-11-28 — 실제 공지 62건을 다시 대조하며 더한 것 (RULES_VERSION 2)
+  1. **시험이 없는 과목의 날짜는 발표다** (사용자 요청, F5-R07a). 과목 설정에서 중간고사·기말고사를 꺼 둔 과목은
+     공지가 그 시험을 말해도 그 날짜를 **발표**로 잡는다 — `exams_in(..., no_exam={'final'})`.
+         캡스톤(중간·기말 없음) '기말고사 기간 중인 12월 16일에 발표를 예정하고 있으니'  → 12/16 발표 (예전: 기말고사)
+     중간·기말은 과목마다 하나라 후보가 여럿이면 하나만 남기지만, 발표는 여러 번일 수 있어 **날짜마다 전부** 남긴다.
+     어느 시험이라고 했는지는 `saidType` 에 남긴다(화면이 '공지는 기말고사라고 적었습니다'를 보여 준다).
+     퀴즈·기타('시험'이라고만 한 것)는 그대로 둔다 — 실기 시험 같은 것을 발표라고 부르지 않으려고.
+  2. **시험 뒤의 공지**(성적·점수·시험지 확인·이의 신청)는 제목의 시험 이름을 본문 날짜에 물려주지 않는다.
+         제목 '중간고사 시험지 확인' + '-일시: 11월 5일 목요일 14:00 - 16:00'  → 시험이 아니다 (예전: 11/5 중간고사)
+     그 줄이 스스로 시험을 말하면('기말고사는 12월 15일') 그것은 그대로 읽는다.
+  3. '12월 23일 발표는 학기 종료 이후라서 고려하지 않고 있으며' — 조금 떨어져 있는 부정도 건너뛴다.
 """
 from __future__ import annotations
 
@@ -35,6 +47,11 @@ from pathlib import Path
 from typing import Any, Optional
 
 from . import config as C
+
+# 추출 규칙의 판 — **규칙을 바꾸면 올린다.** service.ensure_sync 가 이 값이 달라졌으면 manifest 가 그대로여도 한 번 다시 읽는다
+# (defaults.RULES_VERSION 과 같은 이유 — 규칙을 고쳐도 같은 공지에서는 다시 읽지 않아 옛 결과가 남았다).
+#   1: 2026-09-30 첫 규칙   2: 2026-11-28 시험이 없는 과목 → 발표 · 시험 뒤의 공지 · 떨어진 부정
+RULES_VERSION = 2
 
 # ── 시험말 → 유형 (앞쪽이 이긴다) ──
 _TYPE_PATTERNS: tuple[tuple[str, re.Pattern], ...] = (
@@ -48,6 +65,13 @@ _ANY_TYPE = re.compile(r"중간\s*(?:고사|시험|평가|테스트)|기말\s*(?
                        r"소\s*테스트|발\s*표|시\s*험|고\s*사")
 # 부정 — '발표 일정이 없습니다' · '시험 취소' · '시험 없이'
 _NEGATE = re.compile(r"(?:시\s*험|고\s*사|퀴즈|발\s*표)[^,.\n]{0,12}?(?:없|취소|안\s*[하합]|하지\s*않|철회|미정)")
+# 조금 떨어진 부정 — '12월 23일 발표는 학기 종료 이후라서 고려하지 않고 있으며' (2026-10-28 실측).
+#   위 식의 거리(12자)를 늘리면 '시험은 10월 22일이며 지각하지 않도록' 같은 줄까지 부정으로 읽는다 → 동사를 좁혀서 따로 둔다
+_NEGATE_FAR = re.compile(r"(?:시\s*험|고\s*사|퀴즈|발\s*표)[^,.\n]{0,24}?(?:고려하지\s*않|진행하지\s*않|실시하지\s*않|치르지\s*않)")
+# 시험 **뒤**의 공지 — 성적·점수·시험지 확인·이의 신청. 제목이 이러면 본문의 '일시:' 는 시험 일시가 아니다 (2026-11-04 실측:
+#   제목 '중간고사 시험지 확인' + '-일시: 11월 5일 목요일 14:00 - 16:00' 을 11/5 중간고사로 읽었다 — 손대지 않은 줄이었다면
+#   '중간고사 날짜가 바뀌었습니다' 알림이 나가고, 기말고사 범위를 가르는 날짜(F5-R16)까지 11/5 로 밀렸을 것이다)
+_AFTER_EXAM = re.compile(r"성\s*적|점\s*수|채\s*점|이의\s*신청|(?:시험지|답안지?)\s*(?:확인|열람|공개)|정답\s*(?:공개|안내)")
 # 줄머리 이름표 — 유형 말이 없어도 이 줄의 날짜는 시험 일시로 본다
 _WHEN_LABEL = re.compile(r"(?:일\s*시|일\s*정|날\s*짜|시험\s*일|시험\s*날|고사\s*일|응시\s*일)\s*[:：]?")
 _SCOPE_LABEL = re.compile(r"범\s*위")
@@ -249,52 +273,71 @@ def _body(md: str) -> tuple[str, str]:
 
 # ---------------------------------------------------------------- 글 하나
 
-def exams_in(title: str, body: str, posted: date) -> tuple[list[dict], list[str]]:
-    """글 하나 → (찾은 시험들, 확인이 필요한 이유들). 날짜를 못 찾아도 시험을 말하면 이유를 남긴다."""
-    lines = [title, *(l.strip() for l in body.splitlines())]
-    lines = [l for l in lines if l]
-    doc_type = classify(title)
+def exams_in(title: str, body: str, posted: date,
+             no_exam: frozenset = frozenset()) -> tuple[list[dict], list[str]]:
+    """글 하나 → (찾은 시험들, 확인이 필요한 이유들). 날짜를 못 찾아도 시험을 말하면 이유를 남긴다.
+
+    no_exam = 이 과목이 **보지 않는다고 해 둔** 시험 유형({'midterm'} · {'final'} · 둘 다, 과목별 시험 설정).
+    공지가 그 시험을 말하면 그 날짜는 발표로 잡고, 무슨 시험이라고 했는지는 `saidType` 에 남긴다 (머리말 2026-11-28 의 1)."""
+    lines = [l for l in (title, *(l.strip() for l in body.splitlines())) if l]
+    turn = frozenset(no_exam) & C.SINGLETON_TYPES
+
+    def kind_of(said: Optional[str]) -> Optional[str]:
+        return "presentation" if said in turn else said
+
+    def cand(d: date, line: str, said: Optional[str], via: str, relative: bool) -> dict:
+        return {"date": d, "line": line, "type": kind_of(said), "said": said if said in turn else "",
+                "via": via, "relative": relative}
+
+    def skip(line: str) -> bool:
+        """날짜를 읽지 않는 줄 — 부정('발표 일정이 없습니다') · 범위 · 제출 마감 · 지난 학기."""
+        return bool(_NEGATE.search(line) or _NEGATE_FAR.search(line) or _SCOPE_LABEL.search(line)
+                    or _DEADLINE_LINE.search(line) or _PAST_LINE.search(line))
+
+    # 시험 뒤의 공지(성적·시험지 확인…)는 제목의 시험 이름을 본문 날짜에 물려주지 않는다 — 스스로 시험을 말하는 줄만 읽는다
+    after = bool(_AFTER_EXAM.search(title))
+    said_doc = None if after else classify(title)
+    said_body = said_doc or (None if after else next((t for l in lines if (t := classify(l))), None))
+    doc_type = kind_of(said_doc)
     scope_weeks, scope_note = scope_in(lines)
-    body_type = doc_type or next((t for l in lines if (t := classify(l))), None)
 
     cands: list[dict] = []
-    for line in lines:
-        if _NEGATE.search(line):
+    for i, line in enumerate(lines):
+        if after and i == 0 and title:
+            continue                                            # '10/28 중간발표 점수 공지' — 제목의 날짜는 지난 시험이다
+        if skip(line):
             continue
-        if _SCOPE_LABEL.search(line) or _DEADLINE_LINE.search(line) or _PAST_LINE.search(line):
-            continue                                            # 범위·제출 마감·지난 학기 줄의 날짜는 시험일이 아니다
         line_type = classify(line)
         labelled = bool(_WHEN_LABEL.search(line))
         if not line_type and not labelled:
             continue
         dates, relative = dates_in(line, posted)
+        if after and relative:
+            continue                                            # '아마 월요일이다보니 시험 초반부 이실텐데' — 날짜가 아니다
         for d in dates:
-            cands.append({"date": d, "line": line, "type": line_type or doc_type or body_type,
-                          "via": "keyword" if line_type else "label", "relative": relative})
+            cands.append(cand(d, line, line_type or said_body, "keyword" if line_type else "label", relative))
 
-    if not cands and (doc_type or body_type):
+    if not cands and said_body:
         dates, relative = dates_in(title, posted)
         for d in dates[:1]:
-            cands.append({"date": d, "line": title, "type": doc_type or body_type,
-                          "via": "title", "relative": relative})
-    if not cands and (doc_type or body_type):
+            cands.append(cand(d, title, said_body, "title", relative))
+    if not cands and said_body:
         seen: list[tuple[date, str]] = []
         for line in lines:
-            if (_NEGATE.search(line) or _SCOPE_LABEL.search(line) or _DEADLINE_LINE.search(line)
-                    or _PAST_LINE.search(line)):
+            if skip(line):
                 continue
             dates, relative = dates_in(line, posted)
             seen += [(d, line) for d in dates if not relative]
         uniq = {d for d, _ in seen}
         if len(uniq) == 1:
             d, line = seen[0]
-            cands.append({"date": d, "line": line, "type": doc_type or body_type, "via": "sole", "relative": False})
+            cands.append(cand(d, line, said_body, "sole", False))
 
     cands = [c for c in cands if c["type"] and
              C.EXAM_MIN_DAYS_AHEAD <= (c["date"] - posted).days <= C.EXAM_MAX_DAYS_AHEAD]
     if not cands:
         hints = []
-        if _ANY_TYPE.search(title + "\n" + body) and not _NEGATE.search(title):
+        if not after and _ANY_TYPE.search(title + "\n" + body) and not _NEGATE.search(title):
             hints.append("시험·발표를 말하는 공지인데 날짜를 찾지 못했습니다")
         return [], hints
 
@@ -324,13 +367,22 @@ def _best(group: list[dict]) -> dict:
     return sorted(group, key=lambda c: (_VIA_ORDER[c["via"]], c["date"]))[0]
 
 
+def _rank(c: dict) -> tuple:
+    """같은 날짜의 후보 중 무엇을 남길까 — 원래 그 유형을 말한 줄이 먼저(발표로 바꿔 잡은 줄보다), 그다음 찾은 방법."""
+    return bool(c.get("said")), _VIA_ORDER[c["via"]]
+
+
 def _dedup(group: list[dict]) -> list[dict]:
     seen: dict[date, dict] = {}
     for c in group:
         cur = seen.get(c["date"])
-        if cur is None or _VIA_ORDER[c["via"]] < _VIA_ORDER[cur["via"]]:
+        if cur is None or _rank(c) < _rank(cur):
             seen[c["date"]] = c
     return [seen[d] for d in sorted(seen)]
+
+
+# 시험이 없는 과목에서 그 시험 자리에 하는 발표의 이름 — 줄에서 발표 이름('최종 발표')을 못 찾았을 때
+_PRESENT_FOR = {"midterm": "중간 발표", "final": "기말 발표"}
 
 
 def _build(c: dict, kind: str, many: bool, doc_type: Optional[str], scope_weeks: list[int],
@@ -342,9 +394,10 @@ def _build(c: dict, kind: str, many: bool, doc_type: Optional[str], scope_weeks:
             if _PLACE_LABEL.search(line) and (p := place_in(line)):
                 place = p
                 break
+    said = c.get("said") or ""                                 # 공지가 말한 유형 — 발표로 바꿔 잡았을 때만
     if not start:
         for line in lines:
-            if _WHEN_LABEL.search(line) or classify(line) == kind:
+            if _WHEN_LABEL.search(line) or classify(line) in (kind, said):
                 start, end = times_in(line)
                 if start:
                     break
@@ -365,9 +418,15 @@ def _build(c: dict, kind: str, many: bool, doc_type: Optional[str], scope_weeks:
         conf -= 0.05
     conf = round(max(0.2, min(1.0, conf)), 2)
 
+    title = C.type_label(kind)
+    if kind == "presentation":
+        title = _present_title(c["line"])
+        if title == "발표" and said:
+            title = _PRESENT_FOR.get(said, title)              # '기말고사: 12월 17일' → 기말 발표
     return {
         "type": kind,
-        "title": _present_title(c["line"]) if kind == "presentation" else C.type_label(kind),
+        "saidType": said,
+        "title": title,
         "date": c["date"].isoformat(),
         "time": start, "endTime": end, "place": place,
         "scopeWeeks": scope_weeks, "scopeNote": scope_note,
@@ -381,16 +440,20 @@ def _build(c: dict, kind: str, many: bool, doc_type: Optional[str], scope_weeks:
 # ---------------------------------------------------------------- 전체
 
 def load(manifest: Optional[Path] = None, root: Optional[Path] = None,
-         today: Optional[date] = None) -> dict:
-    """{available, stamp, posts, byCourse: {과목 id: {'exams': [...], 'hints': [...]}}}"""
+         today: Optional[date] = None, no_exam: Optional[dict] = None) -> dict:
+    """{available, stamp, posts, byCourse: {과목 id: {'exams': [...], 'hints': [...]}}}
+
+    no_exam = {과목 id: 보지 않는다고 해 둔 시험 유형들} — 그 과목의 공지가 그 시험을 말하면 발표로 읽는다 (exams_in)."""
     manifest = Path(manifest or C.ECLASS_MANIFEST)
     root = Path(root or C.ECLASS_ROOT)
     today = today or date.today()
+    off = {str(k): frozenset(v) for k, v in (no_exam or {}).items() if v}
     try:
         st = manifest.stat()
     except OSError:
         return {"available": False, "stamp": None, "posts": 0, "byCourse": {}}
-    key = (str(manifest), st.st_mtime_ns, st.st_size, today.isoformat())
+    key = (str(manifest), st.st_mtime_ns, st.st_size, today.isoformat(),
+           tuple(sorted((k, tuple(sorted(v))) for k, v in off.items())))
     if _cache["key"] == key:
         return _cache["value"]
     try:
@@ -422,7 +485,7 @@ def load(manifest: Optional[Path] = None, root: Optional[Path] = None,
         if not _ANY_TYPE.search(title + "\n" + body):
             continue
         read += 1
-        found, hints = exams_in(title, body, posted)
+        found, hints = exams_in(title, body, posted, off.get(cid, frozenset()))
         slot = by.setdefault(cid, {"exams": [], "hints": []})
         src = {"noticeKey": pkey, "noticeUrl": str(p.get("url") or ""), "postedAt": posted.isoformat(),
                "board": str(p.get("activity") or ""), "noticeTitle": title,

@@ -12,11 +12,12 @@ Tauri 껍데기(`desktop/`)가 로컬 서버 사이드카(`univ_us_local/backend
 ├── DEVELOPMENT.md            ← 지금 보는 문서
 ├── desktop/                  데스크톱 앱 (Tauri 껍데기 + 사이드카 빌드) · 개발 모드 · cli.py — desktop/README.md
 ├── univ_us_local/            앱 안의 대시보드 — backend(FastAPI, 사이드카가 된다) + frontend(Next.js)
+├── server/                   얇은 서버 (Cloudflare Workers + D1, TypeScript) — 남의 데이터가 필요한 기능(F16 팀플부터) · 앱과 따로 배포 — server/README.md
 ├── C0_Platform_agent/        C0 OS 공통 계층(osenv) — Windows·macOS 차이 · 앱 데이터 폴더 · 자식 프로세스 명령
 ├── C1_Calendar_agent/        C1 서비스 캘린더 — 내 일정·할 일 저장 + /api/events (모든 기능이 일정을 여기로 모은다)
 ├── C2_Profile_agent/         C2 내 프로필·학과 목록 (F1·F2·F11·F12 가 같이 씀)
 ├── C3_Login_agent/           C3 학교(SSO) 자동 로그인 — F6·C2·F2 가 같이 씀 · 자동 로그인 정보(DPAPI/키체인)
-├── C4_Briefing_agent/        C4 브리핑 (요구사항 F10) — 모든 기능의 오늘 할 것·임박 마감·새 알림을 모아 하루 한 번 스냅샷
+├── C4_Briefing_agent/        C4 브리핑 (요구사항정의서 C4 절) — 모든 기능의 오늘 할 것·임박 마감·새 알림을 모아 하루 한 번 스냅샷
 ├── F1_Bachelor_agent/        F1 학사일정 자동 등록·알림 (학교 공개 페이지 수집 — 로그인 불필요)
 ├── F2_Graduation_agent/      F2 졸업요건·학점 트래커
 ├── F3_Attendance_agent/      F3 출결·학사경고 예방
@@ -25,9 +26,9 @@ Tauri 껍데기(`desktop/`)가 로컬 서버 사이드카(`univ_us_local/backend
 ├── F6_Eclass_agent/          F6 e클래스 과제·마감·자료 수집 → 캘린더·할 일·마감 알림
 ├── F7_Task_agent/            F7 과제 우선순위
 ├── F8_Plan_agent/            F8 공강 학습 플랜
-├── F11_Scholarship_agent/    F11 장학 공지 매칭·신청서 초안 — 학교·부서·사업단·내 학과 장학 게시판 + 상시 장학 안내
-├── F12_Activity_agent/       F12 대외활동 — F11 과 같은 원천에서 장학 외 공지(프로그램·공모전·취업·기자재 대여 …)를 관심사로 가르고 신청서 초안
-├── notice_agent/             (참고 코드) 장학 공지 매칭 — 2026-10-09 앱 기능(F11_Scholarship_agent)으로 옮겼다
+├── F9_Chat_agent/            F9 자연어 대화 (Function Calling) — 말로 일정 조회·등록(미리보기 → 확인)·화면 이동·수집 실행
+├── F11_Scholarship_agent/    F11 장학 공지 매칭 — 학교·부서·사업단·내 학과 장학 게시판 + 상시 장학 안내 (신청서 초안은 2026-11-19 폐기 — 코드에서도 걷어냄)
+├── F12_Activity_agent/       F12 대외활동 — F11 과 같은 원천에서 장학 외 공지(프로그램·공모전·취업·기자재 대여 …)를 관심사로 가른다 (신청서 초안은 2026-11-19 폐기)
 ├── 요구사항정의서.md          기능별 요구사항 — 기능 개발 전 먼저 볼 문서
 ├── Frontend-Route.md         화면·라우트·흐름 정의
 ├── WE-Meet_데스크톱앱_맥지원_계획.md   데스크톱 앱 · macOS · 얇은 서버로 가는 단계별 계획과 진행 기록
@@ -97,9 +98,11 @@ npm run dev
 ```
 
 - 처음엔 Rust 빌드로 **몇 분** 걸립니다. 앱 창(시작 화면 → 대시보드)이 뜨면 성공.
+- `resource path ../sidecar/dist/univus-backend doesn't exist` 로 Rust 빌드가 멈추면: 사이드카를 한 번도 빌드하지 않은 PC 라서다. 빈 폴더를 만들면 된다 — 맥 `mkdir -p desktop/sidecar/dist/univus-backend` · 윈도 `mkdir desktop\sidecar\dist\univus-backend` (개발 모드는 이 폴더를 쓰지 않는다).
+- 창이 500 · `next/font/google queries have exactly one entry` 이면: 예전 버전이 남긴 화면 캐시다. `univ_us_local/frontend/.next` 를 지우고 다시.
 - 화면 코드(`univ_us_local/frontend/src`)를 고치면 창에 바로 반영됩니다. 파이썬 코드를 고쳤으면 `Ctrl+C` 후 `npm run dev` 다시.
 - 개발 모드는 설치본과 **따로** 돕니다 — 데이터 `desktop/.dev-data`, 식별자 `kr.univus.desktop.dev`, 예약 자동 수집 꺼짐(설치본 예약을 덮어쓰지 않게).
-- 첫 실행 때 브라우저 엔진(Chromium, 약 150MB)을 `desktop/sidecar/.venv/pw-browsers` 에 받습니다.
+- 첫 실행 때 브라우저 엔진(Chromium, 약 150MB)을 `desktop/sidecar/.venv/pw-browsers` 에 받습니다. `requirements.txt` 의 playwright 판이 바뀐 뒤 처음 실행할 때도 다시 받습니다.
 - 설치본 데이터로 개발하려면: `.dev-data` 를 지우고 `C0_Platform_agent` 에서 `python -m osenv copy-data --to ../desktop/.dev-data` (개발 venv python).
 
 | 하고 싶은 것 | 방법 |
@@ -136,6 +139,8 @@ npx tauri build                        # Windows: src-tauri/target/release/bundl
    ```
 3. Actions 의 **Release** 가 Windows(`.exe`)·맥(`.dmg`) 설치 파일을 만들어 **초안(Draft)** 릴리스에 올립니다 (20~30분). 태그와 `tauri.conf.json` 버전이 다르면 실패합니다.
 4. Releases 화면에서 초안을 열어 설명을 고치고 **Publish release** — 그때부터 README 의 "최신 버전 받기" 링크가 이 버전을 가리킵니다.
+
+`desktop/sidecar/requirements.txt` 의 `playwright` 는 판을 **고정**해 둡니다. Playwright 는 판마다 정해진 Chromium 만 띄우므로, 판이 바뀐 릴리스로 올린 사용자는 앱을 켤 때 브라우저를 다시 받습니다. 올릴 때는 그 줄을 일부러 바꾸고, 개발 모드에서 로그인·수집이 되는지 본 뒤 릴리스합니다.
 
 이미 있는 태그로 다시 만들려면 Actions → Release → **Run workflow** 에 태그를 넣습니다.
 아직 없는 것: 코드 서명(Windows SmartScreen 경고 · 맥 공증 — 인증서·Apple 개발자 계정 필요), 자동 업데이트, 인텔 맥용.
@@ -179,6 +184,7 @@ npx tauri build                        # Windows: src-tauri/target/release/bundl
 |---|---|
 | [desktop/README.md](desktop/README.md) | 데스크톱 앱 동작·보안·**개발 모드**·빌드·`cli.py`·알아 둘 함정 |
 | [univ_us_local/README.md](univ_us_local/README.md) | 대시보드 구조·API·화면 |
+| [server/README.md](server/README.md) | 얇은 서버 — 서버에 두는 것/두지 않는 것·로컬 실행·API·배포 순서·무료 한도 |
 | [C0_Platform_agent/README.md](C0_Platform_agent/README.md) | OS 공통 계층(`osenv`) — 자식 프로세스 명령·Chromium 자리·자격증명(DPAPI/키체인)·예약 실행·앱 데이터 폴더 |
 | [C1_Calendar_agent/README.md](C1_Calendar_agent/README.md) | 서비스 캘린더 — `/api/events` 합치기 규칙·내 일정·할 일 저장 |
 | [C2_Profile_agent/README.md](C2_Profile_agent/README.md) | 내 프로필 저장 규칙·학과 목록(교육과정검색)·학사정보시스템 가져오기·API |
@@ -186,14 +192,14 @@ npx tauri build                        # Windows: src-tauri/target/release/bundl
 | [C4_Briefing_agent/README.md](C4_Briefing_agent/README.md) | 브리핑 — 섹션별로 무엇을 어떤 규칙으로 모으는지·정시/놓친 브리핑·수집 기다리기·API |
 | [F1_Bachelor_agent/README.md](F1_Bachelor_agent/README.md) | 학사일정 수집 원천·규칙·매일 08:00 자동 수집 |
 | [F2_Graduation_agent/README.md](F2_Graduation_agent/README.md) | 졸업요건 계산 규칙·기본 룰셋과 근거·기이수성적 가져오기·API |
-| [F3_Attendance_agent/README.md](F3_Attendance_agent/README.md) | 출결 계산 규칙·시간표 자동 가져오기·자동 휴강·API |
+| [F3_Attendance_agent/README.md](F3_Attendance_agent/README.md) | 출결 계산 규칙·시간표 자동 가져오기·자동 휴강·종강·기본값 출석·전 학과 점검·API |
 | [F4_Textbook_agent/README.md](F4_Textbook_agent/README.md) | 강의자료 보관 규칙·목록 만드는 규칙·직접 추가·원문 열기·API |
 | [F5_Test_agent/README.md](F5_Test_agent/README.md) | 시험 공지 추출 규칙·역산 계산식·조정안·진도·재조정·API |
 | [F6_Eclass_agent/README.md](F6_Eclass_agent/README.md) · [AUTOMATION.md](F6_Eclass_agent/AUTOMATION.md) | e클래스 수집기·과제 원장 규칙·마감 알림 · 예약 수집(정각 4시간마다·따라잡기·재시도) |
 | [F7_Task_agent/README.md](F7_Task_agent/README.md) | 과제 우선순위 계산식·그룹 기준·오늘 남은 시간·API |
 | [F8_Plan_agent/README.md](F8_Plan_agent/README.md) | 공강 배치 규칙·미배치 이유·고정·충돌·API |
-| [F11_Scholarship_agent/README.md](F11_Scholarship_agent/README.md) | 장학 원천 목록(학교·부서·사업단·내 학과, 2026-10-09 실측)·판정 규칙·초안·API |
-| [F12_Activity_agent/README.md](F12_Activity_agent/README.md) | 대외활동 — F11 원천 위의 덮어쓰기·거르는 규칙·분류·관심사 등급·알림 상한·초안·API |
+| [F11_Scholarship_agent/README.md](F11_Scholarship_agent/README.md) | 장학 원천 목록(학교·부서·사업단·내 학과, 2026-10-09 실측)·판정 규칙·API (신청서 초안 폐기 2026-11-19 — 요구사항정의서 F11 1절) |
+| [F12_Activity_agent/README.md](F12_Activity_agent/README.md) | 대외활동 — F11 원천 위의 덮어쓰기·거르는 규칙·분류·관심사 등급·알림 상한·API (신청서 초안 폐기 2026-11-19) |
+| [WE-Meet_F9_LLM_학습_가이드.md](WE-Meet_F9_LLM_학습_가이드.md) | F9 대화 모델 — **로컬 LLM(앱 내장)** 으로 이어서 학습하는 방법·사람별 할 일 (2026-11-18 결정 — 사용자 정보는 외부 AI 로 보내지 않는다, 요구사항정의서 G6) |
 | [WE-Meet_데스크톱앱_맥지원_계획.md](WE-Meet_데스크톱앱_맥지원_계획.md) | macOS 지원 → 데스크톱 앱 → 얇은 서버로 가는 단계별 계획과 진행 기록 |
 | [WE-Meet_서버_플랫폼_검토.md](WE-Meet_서버_플랫폼_검토.md) | 왜 "내 PC 안에서만" 구조인지 (설계 배경) |
-| [notice_agent/README.md](notice_agent/README.md) | (참고 코드) 장학 공지 매칭·신청서 초안 도구 — F11 의 출발점 |

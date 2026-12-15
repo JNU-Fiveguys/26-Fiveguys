@@ -7,6 +7,8 @@ import type {
   AttendanceOverview,
   AttSession,
   CourseSettings,
+  DefaultPresentState,
+  EarlyEndPatch,
   Meeting,
   MutationResult,
   PeriodView,
@@ -40,6 +42,7 @@ import type {
   ExamInput,
   ExamSettings,
   ExamsOverview,
+  MovedExam,
   PlanDay,
   PlanOptionsInput,
   PlanPreview,
@@ -52,10 +55,11 @@ import type { PriorityOverview, PrioritySettingsPatch, PrioritySettingsView } fr
 import type { Briefing, BriefingHistory, BriefingSettings, BriefingSettingsPatch, BriefingToday } from "./briefing";
 import type { AvailabilitySettings, AvailabilityView, PlacementPreview, RegisterResult, SavedBlock } from "./placement";
 import type { MaterialDetail, MaterialItem, MaterialKind, MaterialsOverview, MaterialsStatus, MaterialScan } from "./materials";
-import type { SchDetail, SchHistory, SchMaterials, SchOverview, SchProgress, SchSource, SchSources, SchSync } from "./scholarships";
-import type { ActDetail, ActGrade, ActHistory, ActMaterials, ActOverview, ActProgress, ActSources, ActSync } from "./activities";
+import type { SchDetail, SchHistory, SchOverview, SchProgress, SchSource, SchSources, SchSync } from "./scholarships";
+import type { ActDetail, ActGrade, ActHistory, ActOverview, ActProgress, ActSources, ActSync } from "./activities";
 import type { DeptEntry, ImportState, JobState, MasterSummary, ProfileDoc, ProfilePatch } from "./profile";
 import type { AcademicSchedule, AcademicSync, CalEvent, Course, NotificationList, SourceRowApi, SourcesResponse, Status, SyncState, UserEventInput } from "./types";
+import type { ChatLocalModel, ChatMsg, ChatStatus, ChatTurn, PreviewEdits } from "./chat";
 
 // 개발 모드(npm run dev)에서는 next.config.ts 의 rewrites 가 /api → 127.0.0.1:8020 으로 넘기고,
 // 설치본은 정적 export 를 사이드카(FastAPI)가 서빙해 같은 origin 이라 그대로 /api 가 통한다.
@@ -186,6 +190,8 @@ export const api = {
     if (!res.ok) throw new Error(body.detail ?? res.statusText);
     return body as GradImportState;
   },
+  setGradVariant: (variant: string, track?: string) =>
+    req<GraduationStatus>(`/graduation/variant${track ? `?track=${enc(track)}` : ""}`, json("PUT", { variant })),
   simulate: (track: string, assumptions: Assumptions) =>
     req<{ current: SimSide; assumed: SimSide; assumptions: Assumptions }>("/graduation/simulate", json("POST", { track, assumptions })),
   ruleset: (q: { year?: number | null; track?: string } = {}) => {
@@ -256,9 +262,19 @@ export const api = {
   deleteMakeup: (id: string) => req<{ course: AttCourse; updatedAt: string | null }>(`/attendance/sessions/${enc(id)}`, { method: "DELETE" }),
   patchAttCourse: (
     id: string,
-    body: Partial<CourseSettings> & { adjust?: { absent?: number; late?: number }; excluded?: boolean; name?: string; code?: string; section?: string },
+    body: Partial<CourseSettings> & {
+      adjust?: { absent?: number; late?: number };
+      excluded?: boolean;
+      name?: string;
+      code?: string;
+      section?: string;
+      earlyEnd?: EarlyEndPatch; // 종강 — 마지막 수업 날 지정 · 공지의 종강 적용 안 함 · null(공지대로)
+    },
     semester?: string,
   ) => req<MutationResult>(`/attendance/courses/${enc(id)}${semester ? `?semester=${enc(semester)}` : ""}`, json("PATCH", body)),
+  /** 기본값을 출석으로 켜기/끄기 (F3-R27) — 켜면 그 순간까지 끝난 수업 중 빈 것을 출석으로. revert = 기본값으로 적은 출석 되돌리기 */
+  putDefaultPresent: (body: { enabled: boolean; revert?: boolean }) =>
+    req<{ filled: number; reverted: number; defaultPresent: DefaultPresentState; updatedAt: string | null }>("/attendance/default-present", json("PUT", body)),
   addAttCourse: (body: { name: string; code?: string; section?: string; meetings?: Meeting[] }, semester?: string) =>
     req<{ id: string; course: AttCourse }>(`/attendance/courses${semester ? `?semester=${enc(semester)}` : ""}`, json("POST", body)),
   deleteAttCourse: (id: string, semester?: string) =>
@@ -304,6 +320,8 @@ export const api = {
       setting: { midterm: boolean; final: boolean };
       created: { label: string; date: string; time: string }[];
       removed: { label: string }[];
+      /** 끈 시험의 공지 날짜 → 발표 / 다시 켠 시험 ← 발표 (2026-11-28). 옛 서버면 없다 */
+      moved?: MovedExam[];
       updatedAt: string | null;
     }>(`/exams/courses/${enc(courseId)}`, json("PATCH", body)),
   /** e클래스 공지에서 시험 다시 찾기 (F5-R01). 파일을 새로 받지는 않는다 — 수집은 F6 */
@@ -377,7 +395,7 @@ export const api = {
   patchAvailability: (body: { [K in keyof AvailabilitySettings]?: AvailabilitySettings[K] | null } & { reset?: boolean }) =>
     req<AvailabilityView>("/settings/availability", json("PATCH", body)),
 
-  // C4 브리핑 (요구사항 F10 · Frontend-Route 15-6) — 서버가 하루 한 번 만든 스냅샷. 화면은 계산하지 않는다.
+  // C4 브리핑 (요구사항정의서 C4 절 · Frontend-Route 15-6) — 서버가 하루 한 번 만든 스냅샷. 화면은 계산하지 않는다.
   /** 오늘 브리핑 — 만들 때가 됐는데 없으면 서버가 지금 만든다(놓친 브리핑) */
   briefingToday: () => req<BriefingToday>("/briefing/today"),
   /** 다시 만들기 — 지금 기준으로 오늘 것을 덮어쓴다 */
@@ -400,10 +418,6 @@ export const api = {
     id: string,
     body: { verdict?: "eligible" | "ineligible" | null; reason?: string; progress?: SchProgress | null; note?: string; amount?: string; askedApplied?: boolean },
   ) => req<SchDetail>(`/scholarships/items/${enc(id)}`, json("PATCH", body)),
-  /** 재료가 아직 없으면 409 needsMaterials — 화면이 재료 카드를 먼저 띄운다 */
-  makeScholarshipDraft: (id: string, borrowFrom?: string) => req<SchDetail>(`/scholarships/items/${enc(id)}/draft`, json("POST", { borrowFrom })),
-  saveScholarshipDraft: (id: string, body: string) => req<SchDetail>(`/scholarships/items/${enc(id)}/draft`, json("PUT", { body })),
-  deleteScholarshipDraft: (id: string) => req<SchDetail>(`/scholarships/items/${enc(id)}/draft`, { method: "DELETE" }),
   scholarshipToCalendar: (id: string) => req<SchDetail>(`/scholarships/items/${enc(id)}/calendar`, { method: "POST" }),
   scholarshipToTodo: (id: string, index: number) => req<SchDetail>(`/scholarships/items/${enc(id)}/todos`, json("POST", { index })),
   scholarshipHistory: () => req<SchHistory>("/scholarships/history"),
@@ -411,9 +425,6 @@ export const api = {
   /** enabled: null = 기본값(내 학과와 관련 있으면 켬)으로 */
   patchScholarshipSource: (key: string, enabled: boolean | null) => req<SchSource>(`/scholarships/sources/${enc(key)}`, json("PATCH", { enabled })),
   syncScholarships: (sources?: string[]) => req<SchSync>("/scholarships/sync", json("POST", { sources })),
-  scholarshipMaterials: () => req<SchMaterials>("/scholarships/materials"),
-  putScholarshipMaterials: (body: Omit<SchMaterials, "exists" | "updatedAt" | "fromProfile" | "basicFrom">) => req<SchMaterials>("/scholarships/materials", json("PUT", body)),
-  deleteScholarshipMaterials: () => req<SchMaterials>("/scholarships/materials", { method: "DELETE" }),
 
   // F12 대외활동 (Frontend-Route 17절) — 원천은 F11 과 같고 장학 외 공지를 관심사로 가른다. 관심사는 C2 프로필(patchProfile {interests}).
   opportunities: () => req<ActOverview>("/opportunities"),
@@ -421,16 +432,27 @@ export const api = {
   /** grade: 내 관심사/관심 밖으로 뒤집기(null = 되돌리기) · saved: 담기(마감 → 캘린더) · progress: 진행 상태(null = 지우기) */
   patchOpportunity: (id: string, body: { grade?: Exclude<ActGrade, "related"> | null; saved?: boolean; progress?: ActProgress | null; note?: string; askedApplied?: boolean }) =>
     req<ActDetail>(`/opportunities/items/${enc(id)}`, json("PATCH", body)),
-  /** 재료가 아직 없으면 409 needsMaterials — 화면이 재료 카드를 먼저 띄운다 */
-  makeOpportunityDraft: (id: string, borrowFrom?: string) => req<ActDetail>(`/opportunities/items/${enc(id)}/draft`, json("POST", { borrowFrom })),
-  saveOpportunityDraft: (id: string, body: string) => req<ActDetail>(`/opportunities/items/${enc(id)}/draft`, json("PUT", { body })),
   opportunityToCalendar: (id: string) => req<ActDetail>(`/opportunities/items/${enc(id)}/calendar`, { method: "POST" }),
   opportunityToTodo: (id: string, index: number) => req<ActDetail>(`/opportunities/items/${enc(id)}/todos`, json("POST", { index })),
   opportunityHistory: () => req<ActHistory>("/opportunities/history"),
   opportunitySources: () => req<ActSources>("/opportunities/sources"),
   patchOpportunitySource: (key: string, enabled: boolean | null) => req<SchSource>(`/opportunities/sources/${enc(key)}`, json("PATCH", { enabled })),
   syncOpportunities: (sources?: string[]) => req<ActSync>("/opportunities/sync", json("POST", { sources })),
-  opportunityMaterials: () => req<ActMaterials>("/opportunities/materials"),
-  putOpportunityMaterials: (body: Omit<ActMaterials, "exists" | "updatedAt" | "from" | "basicFrom">) => req<ActMaterials>("/opportunities/materials", json("PUT", body)),
-  deleteOpportunityMaterials: () => req<ActMaterials>("/opportunities/materials", { method: "DELETE" }),
+
+  // F9 자연어 대화 (Frontend-Route 14절) — 쓰기는 preview 카드만 만들고, confirm 해야 서버가 실행한다.
+  chatStatus: () => req<ChatStatus>("/chat/status"),
+  /** 이번 턴에 새로 생긴 메시지(사용자 echo 포함)를 돌려준다 */
+  chat: (text: string) => req<ChatTurn>("/chat", json("POST", { text })),
+  /** 오래된 → 최신. 만료된 pending 은 state "expired" 로 온다 */
+  chatMessages: (before?: string) => req<{ messages: ChatMsg[] }>("/chat/messages" + (before ? `?before=${enc(before)}` : "")),
+  chatClear: () => req<void>("/chat/messages", { method: "DELETE" }),
+  /** 같은 id 의 preview(state confirmed) + system 메시지 */
+  chatConfirm: (id: string, edits?: PreviewEdits) => req<{ messages: ChatMsg[] }>(`/chat/actions/${enc(id)}/confirm`, json("POST", edits ?? {})),
+  chatCancel: (id: string) => req<{ messages: ChatMsg[] }>(`/chat/actions/${enc(id)}/cancel`, json("POST")),
+  /** 내장 모델 상태 — 내려받는 동안 자주 부른다 */
+  chatModel: () => req<ChatLocalModel>("/chat/model"),
+  /** 모델 파일과 실행 파일을 받기 시작한다(이미 받는 중이면 그대로). 진행은 chatModel 로 본다 */
+  chatModelDownload: () => req<ChatLocalModel>("/chat/model/download", json("POST")),
+  /** 받던 것을 멈춘다 — 받은 만큼은 남아 다음에 이어 받는다 */
+  chatModelCancel: () => req<ChatLocalModel>("/chat/model/cancel", json("POST")),
 };

@@ -20,10 +20,21 @@ F4 가 없거나 못 불러와도 F5 는 돌아간다 — `available: False` 로
 범위를 정하지 않은 시험 (공지에 범위가 없는 과목)
   **지금까지 e클래스에 올라온 강의자료 전체**(`basis='all'`). 과제 첨부(`kind='assignment'` — 제출 양식·샘플)는
   공부할 자료가 아니라서 뺀다 (실측: 산학협력 제안서 양식·소공론 정의서 샘플).
+
+올라온 시각으로 자르기 (2026-11-28 사용자 요청 — F5-R16)
+  F4 가 자료마다 적어 두는 **e클래스에 올라온 시각**(`uploaded_at`, 파일 Last-Modified → 게시글 작성일)으로
+  기본 범위를 자른다. 자를 날짜(`since`·`until`)는 service.scope_window 가 시험을 보고 정한다.
+    - `since`  그 날짜**부터** 올라온 자료만 — 기말고사: 그 과목의 중간고사 날짜 (중간고사 범위를 뺀다, `basis='since'`)
+    - `until`  그 날짜 **전까지** 올라온 자료만 — 중간고사: 시험 뒤에 올라온 자료가 범위에 섞이지 않게 (`basis='until'`)
+  날짜 단위로 본다(시험 당일 올라온 자료는 그 뒤 범위). 주차·자료를 **직접 고른 범위에는 적용하지 않는다** —
+  공지가 '1~13주차'라고 했으면 그대로 센다. 시각을 모르는 자료는 빼지 않는다(모르는 것을 빼면 분량이 조용히 준다).
+  2026-11-28 실측 6과목: 중간고사 날짜로 자른 경계가 파일 이름의 강의 순서와 전부 맞았다(운영체제 os06 | os07 …).
+  주차(`week`)는 파일 이름에서 추정한 값이라 범위 '칩'으로만 쓰고, 자르는 기준으로는 쓰지 않는다.
 """
 from __future__ import annotations
 
 import sys
+from datetime import date
 from typing import Any, Optional
 
 from . import config as C
@@ -69,6 +80,21 @@ def error() -> Optional[str]:
     return _error
 
 
+def _time_of(r: Any) -> tuple[Optional[str], str]:
+    """자료의 시각 → (시각, 근거). F4 `service.time_of` 와 같은 순서다 (F4-R50).
+
+    uploaded   e클래스에 올라온 시각 (파일 Last-Modified, 없으면 게시글 작성일)
+    added      직접 추가한 자료 — 추가한 시각
+    collected  e클래스 자료인데 올라온 시각을 모른다 — 받은 시각으로 대신한다"""
+    keys = r.keys()
+    up = r["uploaded_at"] if "uploaded_at" in keys else None
+    if up:
+        return up, "uploaded"
+    if r["source"] == "upload":
+        return r["added_at"], "added"
+    return (r["collected_at"] or r["added_at"]), "collected"
+
+
 def _rows(course_id: str) -> list[dict]:
     mods = _load()
     if not mods:
@@ -80,10 +106,14 @@ def _rows(course_id: str) -> list[dict]:
             rows = f4_store.all_rows(con, course_id)
     except Exception:                                   # noqa: BLE001 — 자료 DB 문제로 계획 화면이 죽지 않게
         return []
-    return [{"id": r["id"], "title": r["title"], "week": r["week"], "weekGuess": bool(r["week_guess"]),
-             "pages": r["pages"], "kind": r["kind"], "ext": r["ext"], "activity": r["activity"],
-             "missing": bool(r["missing"]), "dupOf": r["dup_of"], "state": r["index_state"]}
-            for r in rows]
+    out = []
+    for r in rows:
+        at, basis = _time_of(r)
+        out.append({"id": r["id"], "title": r["title"], "week": r["week"], "weekGuess": bool(r["week_guess"]),
+                    "pages": r["pages"], "kind": r["kind"], "ext": r["ext"], "activity": r["activity"],
+                    "missing": bool(r["missing"]), "dupOf": r["dup_of"], "state": r["index_state"],
+                    "at": at, "atBasis": basis})
+    return out
 
 
 def _usable(rows: list[dict]) -> list[dict]:
@@ -91,34 +121,67 @@ def _usable(rows: list[dict]) -> list[dict]:
     return [r for r in rows if not r["missing"] and not r["dupOf"] and r["kind"] != "assignment"]
 
 
-def materials(course_id: str) -> list[dict]:
-    """과목의 자료 목록 — 계획 만들기 화면의 '범위' 고르기 (F5-S04)."""
-    return _usable(_rows(course_id))
+def _day(r: dict) -> Optional[str]:
+    at = r.get("at")
+    return str(at)[:10] if at else None
 
 
-def weeks(course_id: str) -> list[int]:
-    """자료가 있는 주차들 — 범위 드롭다운(`3~7주차`)이 고를 수 있는 값."""
-    return sorted({r["week"] for r in _usable(_rows(course_id)) if r["week"]})
+def _where(r: dict, since: Optional[str], until: Optional[str]) -> str:
+    """올라온 날짜가 범위의 어디인가 — 'before'(since 전) · 'in' · 'after'(until 부터).
+    시각을 모르는 자료는 'in' 이다: 모르는 것을 빼면 분량이 조용히 줄어든다."""
+    d = _day(r)
+    if d is None:
+        return "in"
+    if since and d < since:
+        return "before"
+    if until and d >= until:
+        return "after"
+    return "in"
+
+
+def _by_time(rows: list[dict]) -> list[dict]:
+    """먼저 올라온 것이 위 — F4 화면의 '시간순'과 같다. 시각이 같으면(한 글에 여러 파일) 받은 순서를 지킨다."""
+    return sorted(rows, key=lambda r: (r.get("at") is None, str(r.get("at") or "")))
+
+
+def materials(course_id: str, since: Optional[str] = None, until: Optional[str] = None) -> list[dict]:
+    """과목의 자료 목록 — 계획 만들기 화면의 '범위' 고르기 (F5-S04). since·until 을 주면 그 사이에 올라온 것만."""
+    return _by_time([r for r in _usable(_rows(course_id)) if _where(r, since, until) == "in"])
+
+
+def weeks(course_id: str, since: Optional[str] = None, until: Optional[str] = None) -> list[int]:
+    """자료가 있는 주차들 — 범위 칩(`9주` `10주` …)이 고를 수 있는 값. since·until 을 주면 그 사이에 올라온 자료의 주차만."""
+    return sorted({r["week"] for r in materials(course_id, since, until) if r["week"]})
 
 
 def measure(course_id: str, scope_weeks: Optional[list[int]] = None,
-            material_ids: Optional[list[str]] = None, done: Optional[dict[str, str]] = None) -> dict:
+            material_ids: Optional[list[str]] = None, done: Optional[dict[str, str]] = None,
+            since: Optional[str] = None, until: Optional[str] = None, since_label: str = "") -> dict:
     """범위 안 자료의 쪽수 합계 (F5-R10) — 공부 완료로 체크한 자료는 남은 분량에서 뺀다.
 
-    자료 id 를 주면 그것만, 주차를 주면 그 주차만, 둘 다 없으면 **과목의 강의자료 전체**를 센다.
-    done = {자료 id: 체크한 시각} (exams.store.material_done)
-    {available, pages(남은 쪽), scopePages, donePages, files, doneFiles, materials, weeks, basis, label, note}
+    자료 id 를 주면 그것만, 주차를 주면 그 주차만, 둘 다 없으면 **과목의 강의자료**를 센다 — 이때 since·until 을 주면
+    그 사이에 올라온 자료만이다(기말고사 = 중간고사 날짜부터, 머리말 '올라온 시각으로 자르기').
+    done = {자료 id: 체크한 시각} (exams.store.material_done) · since_label = '중간고사(10/22)' (범위 이름에 쓴다)
+    {available, pages(남은 쪽), scopePages, donePages, files, doneFiles, materials, weeks, basis, label, note,
+     since, until, sinceLabel, cutFiles(올라온 시각 때문에 범위에서 빠진 자료 수), cutPages}
     """
     rows = _usable(_rows(course_id))
     done = done or {}
     ids = set(material_ids or [])
     weeks_set = {int(w) for w in (scope_weeks or [])}
+    cut: list[dict] = []
     if ids:
         picked, basis = [r for r in rows if r["id"] in ids], "ids"
     elif weeks_set:
         picked, basis = [r for r in rows if r["week"] in weeks_set], "weeks"
     else:
-        picked, basis = list(rows), "all"
+        where = [(r, _where(r, since, until)) for r in rows]
+        picked = [r for r, w in where if w == "in"]
+        cut = [r for r, w in where if w != "in"]
+        # since 는 규칙 자체가 범위 이름이다('중간고사 이후 자료') — 아직 잘린 것이 없어도 그렇게 말한다.
+        # until 은 실제로 잘린 것이 있을 때만: 다가오는 중간고사는 지금까지 올라온 것이 전부라 '전체'가 맞는 말이다
+        basis = "since" if since else ("until" if any(w == "after" for _, w in where) else "all")
+    picked = _by_time(picked)
 
     counted = [r for r in picked if r["pages"]]
     no_pages = [r for r in picked if not r["pages"]]
@@ -138,18 +201,35 @@ def measure(course_id: str, scope_weeks: Optional[list[int]] = None,
         "noPagesTitles": [r["title"] for r in no_pages[:5]],
         "materials": [{"id": r["id"], "title": r["title"], "week": r["week"], "pages": r["pages"],
                        "kind": r["kind"], "ext": r["ext"], "done": r["id"] in done,
-                       "doneAt": done.get(r["id"])} for r in picked],
+                       "doneAt": done.get(r["id"]),
+                       # 시간 정보 (F4 와 같은 이름) — 범위를 자른 기준이라 화면이 보여 준다
+                       "timeAt": r.get("at"), "timeBasis": r.get("atBasis")} for r in picked],
         "weeks": sorted({r["week"] for r in picked if r["week"]}),
         "basis": basis,
-        "label": _label(basis, picked, weeks_set),
-        "note": _note(picked, counted, no_pages, done_pages, len(checked)),
+        "label": _label(basis, picked, weeks_set, since, since_label),
+        "note": _note(picked, counted, no_pages, done_pages, len(checked), basis, cut, since, since_label),
+        "since": since if basis == "since" else None,
+        "until": until if basis == "until" else None,
+        "sinceLabel": since_label if basis == "since" else "",
+        "cutFiles": len(cut),
+        "cutPages": sum(r["pages"] or 0 for r in cut),
     }
 
 
-def _label(basis: str, picked: list[dict], weeks_set: set[int]) -> str:
+def _md(iso: str) -> str:
+    d = date.fromisoformat(iso[:10])
+    return f"{d.month}/{d.day}"
+
+
+def _label(basis: str, picked: list[dict], weeks_set: set[int], since: Optional[str] = None,
+           since_label: str = "") -> str:
     """범위 한 줄 — 카드의 '범위 …'."""
     if basis == "all":
         return "e클래스 강의자료 전체"
+    if basis == "since":
+        return f"{since_label or _md(since or '')} 이후 자료"
+    if basis == "until":
+        return "시험 전까지 올라온 자료"
     if basis == "weeks":
         ws = sorted(weeks_set)
         run = ws == list(range(ws[0], ws[-1] + 1))
@@ -158,20 +238,30 @@ def _label(basis: str, picked: list[dict], weeks_set: set[int]) -> str:
 
 
 def _note(picked: list[dict], counted: list[dict], no_pages: list[dict],
-          done_pages: int = 0, done_files: int = 0) -> str:
+          done_pages: int = 0, done_files: int = 0, basis: str = "all", cut: Optional[list[dict]] = None,
+          since: Optional[str] = None, since_label: str = "") -> str:
     if not available():
         return "강의자료(F4)를 읽을 수 없습니다 — 쪽수를 직접 입력하세요"
+    cut = cut or []
+    # 왜 이 숫자인지 — 올라온 시각 때문에 빠진 자료가 있으면 꼬리에 밝힌다 (숫자만 보면 '자료가 왜 이것뿐이지'가 된다)
+    tail = ""
+    if basis == "since" and cut:
+        tail = f" · {since_label or _md(since or '')} 전 자료 {len(cut)}개는 범위 밖"
+    elif basis == "until" and cut:
+        tail = f" · 시험 뒤에 올라온 {len(cut)}개는 범위 밖"
     if not picked:
+        if basis == "since":
+            return f"{since_label or _md(since or '')} 뒤에 올라온 자료가 아직 없습니다 — 쪽수를 직접 입력하세요"
         return "범위 안에 자료가 없습니다 — 쪽수를 직접 입력하세요"
     if not counted:
-        return f"자료 {len(picked)}개의 쪽수를 세지 못했습니다 — 쪽수를 직접 입력하세요"
+        return f"자료 {len(picked)}개의 쪽수를 세지 못했습니다 — 쪽수를 직접 입력하세요" + tail
     total = sum(r["pages"] for r in counted)
     head = f"자료 {len(counted)}개 {total}쪽"
     if no_pages:
         head += f" (쪽수를 세지 못한 {len(no_pages)}개는 빠졌습니다)"
     if done_files:
         head += f" · 공부 완료 {done_files}개 {done_pages}쪽 빼고 {total - done_pages}쪽"
-    return head
+    return head + tail
 
 
 __all__ = ["measure", "materials", "weeks", "available", "error", "reset"]

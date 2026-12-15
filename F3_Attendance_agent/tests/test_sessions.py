@@ -127,3 +127,27 @@ def test_user_makeup(f1):
 
 def test_no_timetable_no_sessions(f1):
     assert _build([]) == ([], [])
+
+
+def test_end_rule_cancels_after_last_day(f1):
+    """종강(2026-11-27) — 마지막 수업 날 뒤의 정규 회차 · 학교 보강일은 휴강, 그날과 내가 추가한 보강은 그대로."""
+    rule = {"lastDay": "2026-12-08", "source": "eclass", "reason": "종강 안내", "url": "u", "posted": "2026-11-20"}
+    um = [{"id": "cl:74261:2026-12-12:mk", "date": "2026-12-12", "periods": [1, 2], "memo": ""}]
+    ss, _ = S.build("74261", [{"validFrom": "", "meetings": SE_MEETINGS}], START, END, holidays=cal()["holidays"],
+                    school_makeups=cal()["makeups"], user_makeups=um, marks={}, end_rule=rule)
+    by = {s["id"]: s for s in ss}
+    assert by["cl:74261:2026-12-08"]["state"] == "scheduled"                       # 마지막 수업 (화)
+    after = [s for s in ss if s["kind"] == "regular" and s["date"] > "2026-12-08"]
+    assert [s["date"] for s in after] == ["2026-12-10", "2026-12-15", "2026-12-17"]
+    assert all(s["state"] == "canceled" and s["cancelSource"] == "eclass" and s["autoCancel"]["kind"] == "end"
+               and s["autoCancel"]["lastDay"] == "2026-12-08" for s in after)
+    school = by["cl:74261:2026-12-10:mk"]                                          # 9/24 추석 보강일 — 종강 뒤라 열리지 않는다
+    assert school["origin"] == "school" and school["state"] == "canceled" and school["autoCancel"]["kind"] == "end"
+    assert by["cl:74261:2026-12-12:mk"]["state"] == "scheduled"                    # 내가 추가한 보강은 그대로
+    assert by["cl:74261:2026-09-24"]["autoCancel"]["source"] == "academic"         # 휴업일 근거가 먼저
+    # 되돌리기(수업함)는 다른 자동 휴강과 같다
+    marks = {"cl:74261:2026-12-10": {"state": "scheduled", "attendance": "present", "memo": None, "filled_by": None}}
+    ss, _ = S.build("74261", [{"validFrom": "", "meetings": SE_MEETINGS}], START, END, holidays=cal()["holidays"],
+                    school_makeups=cal()["makeups"], user_makeups=[], marks=marks, end_rule=rule)
+    s = [x for x in ss if x["id"] == "cl:74261:2026-12-10"][0]
+    assert s["state"] == "scheduled" and s["attendance"] == "present" and s["autoCancel"]["kind"] == "end"

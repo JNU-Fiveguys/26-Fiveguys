@@ -8,7 +8,8 @@
     POST   /api/profile/legacy           브라우저에 저장돼 있던 옛 프로필 옮기기 (프로필이 비어 있을 때만)
     POST   /api/profile/import           학사정보시스템에서 가져오기 시작 {interactive} — 로그인 기록이 없으면 409 {needLogin}
     GET    /api/profile/import           가져오기 진행 상태·결과
-    GET    /api/master/departments       학과 선택기 목록 (로컬 JSON — 네트워크 없이 뜬다)
+    GET    /api/master/departments       학과 선택기 목록 (로컬 JSON — 네트워크 없이 뜬다). 줄마다 status(current 지금 모집 ·
+                                         past 최근 10년 안에 모집 · old 예전) — 화면은 old 를 기본으로 숨긴다 (C2-R12)
     POST   /api/master/departments/sync  교육과정검색에서 다시 수집 (1분 남짓)
     GET    /api/master/status            학과 목록 기준 연도·갱신 시각·수집 진행 상태
 

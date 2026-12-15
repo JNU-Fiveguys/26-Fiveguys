@@ -76,7 +76,7 @@ export default function FeatureTiles() {
               : attd.caution?.length
                 ? { value: `주의 ${attd.caution.length}과목`, sub: attd.caution.join(", "), tone: "warn" }
                 : { value: "이상 없음", sub: attd.unchecked ? `확인 안 한 수업 ${attd.unchecked}회` : "모든 과목 출결 이상 없음", tone: "ok" },
-      // F4-S01 — 1차는 자료 모으기·열람까지. 요약·예상 문제는 아직 예시다.
+      // F4-S01 — e클래스 자료 모아 보기·열람·내려받기 (요약·예상 문제·질문은 2026-11-28 폐기)
       courses: !mats?.available
         ? { value: "—", sub: "강의자료를 아직 훑지 않았습니다" }
         : !mats.files
@@ -121,7 +121,7 @@ export default function FeatureTiles() {
             : act.match
               ? { value: `내 관심사 ${act.match}건`, sub: act.soon ? `담은 것 마감 임박 ${act.soon}건` : act.next ? `가장 가까운 마감 D-${act.next.daysLeft} · ${act.next.title}` : `관련 있음 ${act.related ?? 0}건`, tone: act.soon ? "warn" : "ok" }
               : { value: "없음", sub: `지금 관심사에 맞는 기회가 없습니다${act.related ? ` · 관련 있음 ${act.related}건` : ""}` },
-      // F10-S08 — 오늘 것이 있으면 한 줄 요약(건수), 놓친 브리핑이면 주황. 꺼져 있어도 타일은 /briefing 으로
+      // C4-S08 — 오늘 것이 있으면 한 줄 요약(건수), 놓친 브리핑이면 주황. 꺼져 있어도 타일은 /briefing 으로
       briefing: !brf?.available
         ? { value: "—", sub: "브리핑 기능을 불러오지 못했습니다" }
         : !brf.enabled
@@ -131,7 +131,7 @@ export default function FeatureTiles() {
             : brf.state === "pending"
               ? { value: "만드는 중", sub: `${(brf.waitingFor ?? []).join(" · ")} 수집이 끝나면 만듭니다` }
               : { value: `${brf.time ?? "08:00"} 예정`, sub: "지난 브리핑 보기" },
-      chat: { value: "물어보기", sub: "일정 등록 · 조회 · 이동", demo: true },
+      chat: { value: "물어보기", sub: "일정 등록 · 조회 · 이동", demo: false },
     };
   }, [list, academicStatus, reviewCount, grad, attd, mats, exams, sch, act, brf, feedUnread]);
 

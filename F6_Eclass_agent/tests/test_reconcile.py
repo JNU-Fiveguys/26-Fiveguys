@@ -143,6 +143,44 @@ def test_types_and_ids():
     assert reconcile.item_id({"url": "https://sel.jnu.ac.kr/calendar/view.php?view=day#e1", "course": "a", "name": "b"}).startswith("dl:e")
     assert reconcile.is_submitted("제출 완료") and not reconcile.is_submitted("제출 안 함")
     assert not reconcile.is_submitted("미제출") and not reconcile.is_submitted("")
+    # 예전 JSON(수집기가 done 을 안 적던 때)·다른 언어 화면의 글자 — 2026-12-03 실측 문구
+    for s in ("채점 완료", "시청 완료", "Submitted for grading", "評定のために提出済み", "已提交请评分"):
+        assert reconcile.is_submitted(s), s
+    for s in ("임시 저장 (미제출)", "재제출 요청", "시청 확인 불가", "No attempt", "Draft (not submitted)", "미시청 · 진도율 40%"):
+        assert not reconcile.is_submitted(s), s
+
+
+def test_done_flag_from_collector_wins(db):
+    """수집기가 Moodle 상태 클래스로 정한 done 을 믿는다 — 글자가 다른 언어여도, 성적 공지용 과제(제출 안 함 + 채점됨)도 (2026-12-03)."""
+    graded = {**assign(10, ""), "submitted": "제출 안 함", "graded": "채점됨", "state": "new", "done": True, "label": "채점 완료"}
+    english = {**assign(11, "2026-09-25 23:59"), "submitted": "Submitted for grading", "state": "submitted", "done": True,
+               "label": "제출 완료"}
+    draft = {**assign(12, "2026-10-01 23:59"), "submitted": "초안", "state": "draft", "done": False, "label": "임시 저장 (미제출)"}
+    dls = [{"due": a["due"], "start": "", "course": a["course"], "course_id": a["course_id"], "type": "과제", "name": a["name"],
+            "url": a["url"], "cmid": a["cmid"], "status": a["label"], "done": a["done"], "source": "assign"}
+           for a in (english, draft)]
+    write_data([graded, english, draft], deadlines=dls)
+    reconcile.apply(db, now=NOW)
+    r = rows(db)
+    assert (r["dl:10"]["submitted"], r["dl:10"]["status"]) == (1, "채점 완료")      # 마감 없는 과제도 assignments.json 에서
+    assert (r["dl:11"]["submitted"], r["dl:11"]["status"]) == (1, "제출 완료")
+    assert (r["dl:12"]["submitted"], r["dl:12"]["status"]) == (0, "임시 저장 (미제출)")
+    counts = service.list_assignments(db, now=NOW)["counts"]
+    assert counts == {"open": 1, "done": 2, "past": 0}       # 예전엔 성적 공지·영어 화면 과제가 '진행 중'·'지난 마감'에 남았다
+    # 다음 수집에서 채점이 풀리면(교수가 다시 열어 줌) 다시 할 일로 — '마지막 상태를 따른다'(8절)
+    reopened = {**english, "state": "reopened", "done": False, "label": "재제출 요청"}
+    write_data([graded, reopened, draft], deadlines=[{**dls[0], "status": "재제출 요청", "done": False}, dls[1]], stamp="b")
+    reconcile.apply(db, now=NOW)
+    assert rows(db)["dl:11"]["submitted"] == 0
+
+
+def test_video_done_flag_and_unknown(db):
+    v = {**cal(1501060, "2026-10-04 23:59", mod="vod", course=0), "source": "vod", "status": "시청 완료", "done": True}
+    u = {**cal(1501061, "2026-10-05 23:59", mod="vod", course=0), "source": "vod", "status": "시청 확인 불가"}
+    write_data([], deadlines=[v, u])
+    reconcile.apply(db, now=NOW)
+    r = rows(db)
+    assert r["dl:1501060"]["submitted"] == 1 and r["dl:1501061"]["submitted"] == 0
 
 
 def test_legacy_id_matches_old_dashboard():

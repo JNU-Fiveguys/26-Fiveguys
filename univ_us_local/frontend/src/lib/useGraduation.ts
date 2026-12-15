@@ -55,7 +55,7 @@ export function useGraduation(track: string) {
   const patchCourse = useCallback(
     async (id: string, body: CoursePatch) => {
       const before = data;
-      if (body.area !== undefined || body.excluded !== undefined)
+      if (body.area !== undefined || body.excluded !== undefined || body.keep !== undefined)
         setData((d) =>
           d
             ? {
@@ -67,6 +67,7 @@ export function useGraduation(track: string) {
                         ...c,
                         ...(body.area !== undefined ? { area: body.area, areaSetBy: body.area ? "user" : c.areaSetBy } : {}),
                         ...(body.excluded !== undefined ? { excludedByUser: body.excluded, excluded: body.excluded || (!!c.excludedReason && !c.excludedByUser) } : {}),
+                        ...(body.keep !== undefined ? { keepByUser: body.keep, excluded: body.keep ? false : c.excluded } : {}),
                       },
                 ),
               }
@@ -129,7 +130,21 @@ export function useGraduation(track: string) {
     [load, refreshApp, toast],
   );
 
-  return { data, error, loading: data === null && !error, busy, reload: load, patchCourse, addCourse, deleteCourse, setCert };
+  /** 과정 고르기 — 일반 과정 / 공학교육인증 (그 학과 표에 두 줄이 있을 때만 화면에 나온다) */
+  const setVariant = useCallback(
+    async (variant: string) => {
+      try {
+        accept(await api.setGradVariant(variant, track));
+        return true;
+      } catch (e) {
+        toast(`바꾸지 못했습니다: ${msg(e)}`, { tone: "error" });
+        return false;
+      }
+    },
+    [track, accept, toast],
+  );
+
+  return { data, error, loading: data === null && !error, busy, reload: load, patchCourse, addCourse, deleteCourse, setCert, setVariant };
 }
 
 /** 학사정보시스템 기이수성적 가져오기 (F2-R01·R02) — C3_Login_agent 의 로그인 세션으로 로컬에서 돈다. */
@@ -168,10 +183,12 @@ export function useGradImport(onDone: () => Promise<void> | void) {
           await onDone();
           void Promise.all([refreshProfile(), refresh()]);
           const r2 = st.result;
-          toast(
-            r2 ? `이수 내역을 가져왔습니다 — ${r2.count}과목${r2.added ? ` (새로 ${r2.added})` : ""}${r2.profile?.changed?.length ? " · 평점·학점도 프로필에 반영" : ""}` : "이수 내역을 가져왔습니다",
-            { tone: "success" },
-          );
+          if (r2?.empty) toast("학사정보시스템에 아직 이수한 과목이 없습니다 — 첫 학기 성적이 나온 뒤 다시 가져오세요");
+          else
+            toast(
+              r2 ? `이수 내역을 가져왔습니다 — ${r2.count}과목${r2.added ? ` (새로 ${r2.added})` : ""}${r2.profile?.changed?.length ? " · 평점·학점도 프로필에 반영" : ""}` : "이수 내역을 가져왔습니다",
+              { tone: "success" },
+            );
         } else if (st.needLogin) setProblem({ message: st.error ?? "학사정보시스템 로그인이 필요합니다", needLogin: true });
         else if (st.error) setProblem({ message: st.error, needLogin: false });
       } catch (e) {

@@ -5,12 +5,15 @@
   semesters  학기 범위·휴업일을 내가 고친 값 (학사일정에서 못 찾았을 때, F3-R11)
   courses    학기별 과목 — e클래스에서 온 것(eclass) + 직접 추가한 것(manual, F3-R05).
              과목 설정(한도 비율·지각 환산, F3-R04) · 누적 직접 조정(F3-R23) · 제외(수강 취소) ·
-             마지막으로 알린 단계(F3-R33) · 시간표 자동 수집 결과(원문·상태)
+             마지막으로 알린 단계(F3-R33) · 시간표 자동 수집 결과(원문·상태) ·
+             early_end — 종강을 내가 정한 것 {"date": 마지막 수업 날} / 공지의 종강을 쓰지 않음 {"ignore": 공지 key} (F3-R18)
   meetings   시간표 판 — 과목 하나에 여러 판(적용 시작일별, F3-R17). filled_by 로 자동/내가 고침 구분(F3-R02a)
-  marks      회차 하나에 대한 내 기록 — 출결 · 휴강/되돌리기 · 메모 (회차 id `cl:<과목>:<날짜>` 로 붙는다)
+  marks      회차 하나에 대한 내 기록 — 출결 · 휴강/되돌리기 · 메모 (회차 id `cl:<과목>:<날짜>` 로 붙는다).
+             filled_by = 'default' 면 '기본값을 출석으로'가 앱을 켤 때 적은 출석 (F3-R27). 내가 칩을 누르면 NULL
   makeups    내가 추가한 보강 회차 (F3-R16)
   alerts     만든 경고 알림 (같은 단계 반복 알림 막기)
-  meta       updated_at · period_map(교시 시각을 내가 고친 값) · warning_gpa · schema(아래 _migrate)
+  meta       updated_at · period_map(교시 시각을 내가 고친 값) · warning_gpa · schema(아래 _migrate) ·
+             default_present('1' = 기본값 출석 켬) · default_present_last(마지막으로 채운 시각·수)
 """
 from __future__ import annotations
 
@@ -51,6 +54,7 @@ CREATE TABLE IF NOT EXISTS courses (
     tt_raw            TEXT,
     tt_auto           TEXT,
     tt_checked_at     TEXT,
+    early_end         TEXT,
     seq               INTEGER NOT NULL DEFAULT 0,
     created_at        TEXT NOT NULL,
     updated_at        TEXT NOT NULL,
@@ -73,6 +77,7 @@ CREATE TABLE IF NOT EXISTS marks (
     attendance  TEXT,
     state       TEXT,
     memo        TEXT,
+    filled_by   TEXT,
     updated_at  TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS marks_course ON marks(semester, course_id);
@@ -160,16 +165,31 @@ def touch(con: sqlite3.Connection) -> str:
     return t
 
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 _OLD_ID = re.compile(r"^(cl:.+:\d{4}-\d{2}-\d{2}):\d+(?:-\d+)*(:mk)?$")
 
 
+def _add_column(con: sqlite3.Connection, table: str, column: str, decl: str) -> None:
+    if column not in {r[1] for r in con.execute(f"PRAGMA table_info({table})")}:
+        con.execute(f"ALTER TABLE {table} ADD COLUMN {column} {decl}")
+
+
 def _migrate(con: sqlite3.Connection) -> None:
-    """옛 기록을 지금 규칙으로 (한 번).
+    """옛 기록을 지금 규칙으로 (판마다 한 번).
     v2 (2026-09-29) — 회차가 '교시'에서 '날(日)' 단위로 바뀌었다: id `cl:<과목>:<날짜>:<교시>[:mk]` → `cl:<과목>:<날짜>[:mk]`.
-                      같은 날 기록이 둘이면 출결이 있는 쪽을 남긴다. 조퇴 입력이 없어졌다: early → late."""
-    if int(get_meta(con, "schema") or 1) >= SCHEMA_VERSION:
+                      같은 날 기록이 둘이면 출결이 있는 쪽을 남긴다. 조퇴 입력이 없어졌다: early → late.
+    v3 (2026-11-27) — 종강(courses.early_end) · 기본값 출석(marks.filled_by) 칸을 더한다. 옛 기록은 그대로(내가 적은 것)."""
+    ver = int(get_meta(con, "schema") or 1)
+    if ver >= SCHEMA_VERSION:
         return
+    if ver < 2:
+        _migrate_v2(con)
+    _add_column(con, "courses", "early_end", "TEXT")
+    _add_column(con, "marks", "filled_by", "TEXT")
+    set_meta(con, "schema", str(SCHEMA_VERSION))
+
+
+def _migrate_v2(con: sqlite3.Connection) -> None:
     for table in ("marks", "makeups"):
         for r in con.execute(f"SELECT * FROM {table}").fetchall():
             m = _OLD_ID.match(r["id"])
@@ -185,4 +205,3 @@ def _migrate(con: sqlite3.Connection) -> None:
             else:
                 con.execute(f"DELETE FROM {table} WHERE id = ?", (r["id"],))
     con.execute("UPDATE marks SET attendance = 'late' WHERE attendance = 'early'")
-    set_meta(con, "schema", str(SCHEMA_VERSION))

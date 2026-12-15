@@ -33,6 +33,8 @@ def applies_to_me(aud: Audience, profile: Optional[dict]) -> Optional[bool]:
     results: list[Optional[bool]] = []
     if roles and "graduate" in roles:
         results.append(False if p else None)   # 프로필은 학부생 기준 — 대학원 과정 표시가 없다
+    if roles and "applicant" in roles:
+        results.append(None)                   # 신청한 사람만의 일정(타 대학 교류 수업기간 등) — 프로필로는 알 수 없다 → 자동으로 캘린더에 넣지 않는다
     if aud.grades:
         g = p.get("grade")
         results.append(None if not g else int(g) in aud.grades)

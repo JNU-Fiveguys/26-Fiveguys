@@ -4,7 +4,7 @@
 import type { Gpa, JobState, Track } from "./profile";
 
 export type Verdict = "충족" | "부족" | "확인 필요";
-export type RulesetLevel = "user" | "exact" | "dept" | "nearest" | "track" | "none";
+export type RulesetLevel = "user" | "exact" | "dept" | "approx" | "nearest" | "track" | "none";
 export type CertState = "done" | "todo" | "unknown";
 
 export interface CourseBrief {
@@ -30,6 +30,8 @@ export interface RequiredCourse {
 export interface GradArea {
   key: string;
   label: string;
+  group: "ge" | "major" | "free" | ""; // 교양 · 전공 · 일반선택
+  derived: boolean; // 직접 분류되는 과목이 없는 영역(전공심화) — 앞 영역의 초과분으로만 찬다
   required: number;
   own: number; // 이 영역으로 분류된 학점
   earned: number; // 초과 이월까지 반영한 학점
@@ -41,6 +43,8 @@ export interface GradArea {
   requiredCourses: RequiredCourse[];
   missingCourses: RequiredCourse[];
   coursesSource: "curriculum" | "ruleset" | null;
+  coursesApprox: boolean; // 내 입학년도 교육과정이 없어 가장 가까운 해의 목록
+  listExceeds: boolean; // 목록의 학점 합이 기준보다 많다 — 그중 골라 듣는 학과
   listUnknown: boolean; // 교육과정을 아직 받지 않아 과목 목록을 모름
   ok: boolean;
   evidence: string;
@@ -54,6 +58,8 @@ export interface GradCheck {
   short: number;
   state: "ok" | "short" | "unknown";
   approximate: boolean;
+  seriesUnknown: boolean; // 계열(인문사회·예체능 / 이공)에 따라 필요한 조건인데 내 계열을 모른다
+  known: boolean; // 교양영역 칸을 읽었는지
   courses: CourseBrief[];
   evidence: string;
   common: string | null;
@@ -90,6 +96,7 @@ export interface GradCourseRow {
   excluded: boolean;
   excludedReason: string | null;
   excludedByUser: boolean;
+  keepByUser: boolean; // 자동으로 빠진 과목(재수강·성적 없음)을 '넣기'로 살렸다
   areaOverride: string | null;
 }
 
@@ -102,7 +109,7 @@ export interface RulesetSource {
 
 export interface RulesetMeta {
   id: string | null;
-  label: string; // '2021~2022 입학 · 인공지능학부 기준'
+  label: string; // '2023 입학 · 소프트웨어전공 기준' (공학교육인증 과정이면 ' · 공학교육인증' 이 붙는다)
   level: RulesetLevel;
   levelLabel: string;
   warnings: string[];
@@ -112,7 +119,13 @@ export interface RulesetMeta {
   track: Track;
   trackLabel: string;
   totalCredits: number | null;
-  areas: { key: string; label: string }[];
+  areas: { key: string; label: string; derived: boolean }[];
+  base: { id: string; version: number; label: string } | null; // 지금 자동으로 붙는 공식 기준 (내 수정본을 쓰는 중에도)
+  variants: { key: string; label: string }[]; // 같은 전공에 과정이 둘(일반 / 공학교육인증)인 학과만
+  variant: string;
+  geCap: { min: number | null; max: number | null; evidence: string } | null; // 교양 인정 상한
+  series: "humanities" | "science" | "arts" | null; // 계열 (교양 계열 의무)
+  tableRow: Record<string, number> | null; // 교학규정 별표1 의 그 줄
   notes: string[];
   source: RulesetSource | null;
   commonSources: (RulesetSource & { id: string })[];
@@ -123,8 +136,17 @@ export interface RulesetMeta {
 
 export interface GraduationStatus {
   verdict: Verdict;
-  reasons: { doubts: string[]; shorts: string[]; unknowns: string[] };
-  total: { required: number | null; earned: number; short: number | null; remaining: number | null; areaShort: number };
+  reasons: { doubts: string[]; shorts: string[]; unknowns: string[]; notes: string[] };
+  total: {
+    required: number | null;
+    earned: number;
+    short: number | null;
+    remaining: number | null;
+    areaShort: number;
+    geEarned: number; // 교양으로 분류된 학점
+    geCap: number | null; // 교양 인정 상한
+    geOver: number; // 상한을 넘어 졸업학점에 넣지 않은 교양 학점
+  };
   gpa: { required: { value: number; scale: number } | null; current: Gpa | null; ok: boolean | null; note: string };
   areas: GradArea[];
   checks: GradCheck[];
@@ -156,15 +178,25 @@ export interface GraduationSummary {
   profileMissing?: string[];
   importedAt?: string | null;
   import?: GradImportState;
+  curriculum?: { running: boolean }; // 교육과정을 뒤에서 받는 중
 }
 
 export interface GradImportState extends JobState {
-  result: { count: number; added: number; removed: number; importedAt: string; profile: { changed?: string[]; skipped?: string[] } | null } | null;
+  result: {
+    count: number;
+    added: number;
+    removed: number;
+    importedAt: string;
+    empty?: boolean; // 학사시스템에 아직 이수한 과목이 없다 (첫 학기) — 실패가 아니다
+    skipped?: number;
+    profile: { changed?: string[]; skipped?: string[] } | null;
+  } | null;
 }
 
 export interface CurriculumState {
   codes: string[];
-  year: number | null;
+  year: number | null; // 받을 교육과정 학년도 (2020 이전 입학은 가장 가까운 2021)
+  admissionYear?: number | null;
   have: string[];
   missing: string[];
   collegeCode: string | null;
@@ -185,6 +217,7 @@ export interface CourseInput {
 export interface CoursePatch extends Partial<CourseInput> {
   applyToCategory?: boolean;
   excluded?: boolean;
+  keep?: boolean; // 자동 제외 풀기 ('넣기')
 }
 
 export interface Assumptions {
@@ -212,6 +245,8 @@ export interface Plan {
 export interface RulesetArea {
   key: string;
   label: string;
+  group?: "ge" | "major" | "free" | "";
+  derived?: boolean;
   minCredits: number;
   overflowTo?: string;
   coursesFrom?: string; // 교과구분 — 교육과정검색에서 과목 목록을 채운다
@@ -239,7 +274,11 @@ export interface RulesetDoc {
   major?: string | null;
   admissionYear?: number | null;
   admissionYearTo?: number | null;
+  tableYear?: number | null; // 교학규정 별표1 의 어느 해 표에서 왔는지
   track?: Track;
+  variant?: string | null;
+  geCap?: { min: number | null; max: number | null; evidence: string } | null;
+  skipCommon?: boolean; // 대학 공통 교양 영역 조건을 붙이지 않는다 (편입학자)
   totalCredits: number | null;
   totalEvidence: string;
   minGpa: { value: number; scale: number } | null;
@@ -281,6 +320,8 @@ export interface RulesetView {
   isTemplate: boolean;
   similar: RulesetListItem[];
   categoryMapMine: Record<string, string>;
+  variants: { key: string; label: string }[];
+  variant: string;
   label: string;
 }
 
@@ -297,6 +338,7 @@ export const LEVEL_TONE: Record<RulesetLevel, "ok" | "primary" | "warn" | "neutr
   user: "primary",
   exact: "ok",
   dept: "ok",
+  approx: "warn",
   nearest: "warn",
   track: "warn",
   none: "neutral",

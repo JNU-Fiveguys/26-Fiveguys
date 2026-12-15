@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-09-29T15:39:37",
+ "updatedAt": "2026-11-25T14:52:37",
  "source": "https://www.jnu.ac.kr/",
  "colleges": [
   {
@@ -248,7 +248,8 @@
     },
     {
      "name": "문헌정보학과",
-     "homepage": null
+     "homepage": "https://list.jnu.ac.kr",
+     "via": "college-site"
     },
     {
      "name": "미디어커뮤니케이션학과",
@@ -498,7 +499,8 @@
     },
     {
      "name": "해양토목공학과",
-     "homepage": null
+     "homepage": null,
+     "closed": "https://oce.jnu.ac.kr"
     },
     {
      "name": "환경시스템공학과",
@@ -541,11 +543,13 @@
    "departments": [
     {
      "name": "일본학전공",
-     "homepage": null
+     "homepage": "https://japan.jnu.ac.kr",
+     "via": "college-site"
     },
     {
      "name": "중국학전공",
-     "homepage": null
+     "homepage": "https://china99.jnu.ac.kr",
+     "via": "college-site"
     },
     {
      "name": "물류교통학과",
@@ -565,11 +569,32 @@
     },
     {
      "name": "전자상거래전공",
-     "homepage": null
+     "homepage": "https://ec.jnu.ac.kr",
+     "via": "college-site"
     },
     {
      "name": "문화관광경영학과",
      "homepage": "https://ctm.jnu.ac.kr"
+    },
+    {
+     "name": "국제학부",
+     "homepage": "https://inter.jnu.ac.kr",
+     "via": "college-site"
+    },
+    {
+     "name": "영어학전공",
+     "homepage": "https://english.jnu.ac.kr",
+     "via": "college-site"
+    },
+    {
+     "name": "글로벌비즈니스학부",
+     "homepage": "https://cur.jnu.ac.kr",
+     "via": "college-site"
+    },
+    {
+     "name": "문화콘텐츠학부",
+     "homepage": "https://ccd.jnu.ac.kr",
+     "via": "college-site"
     }
    ]
   },

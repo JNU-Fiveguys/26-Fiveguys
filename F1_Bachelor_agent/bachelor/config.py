@@ -19,7 +19,11 @@ ROOT = Path(__file__).resolve().parent.parent            # F1_Bachelor_agent/
 C0_AGENT_DIR = Path(os.environ.get("C0_AGENT_DIR") or ROOT.parent / "C0_Platform_agent")
 if str(C0_AGENT_DIR) not in sys.path:
     sys.path.append(str(C0_AGENT_DIR))
-from osenv import FROZEN, module_cmd, pid_alive, task_command  # noqa: E402,F401 — runner·pipeline 이 쓴다
+from osenv import FROZEN, module_cmd, pid_alive, run_group, task_command  # noqa: E402,F401 — runner·pipeline 이 쓴다
+
+# F11 장학 — 첨부 읽기(HWP·HWPX·DOCX)와 OCR 글자 다듬기를 빌려 쓴다 (scholarship.attachments, F12 도 같은 것을 쓴다).
+# 수집 프로세스(pipeline)만 import 한다. 폴더가 없으면 PDF 만 읽는다.
+F11_AGENT_DIR = Path(os.environ.get("F11_AGENT_DIR") or ROOT.parent / "F11_Scholarship_agent")
 
 
 def _load_env(path: Path) -> None:
@@ -73,7 +77,12 @@ HTTP_TIMEOUT = 30
 LIST_PAGES = 2                  # 공지 게시판 목록 페이지 수
 RECHECK_DAYS = 30               # 게시 후 이 기간 안의 글은 다시 받아 수정 여부(내용 해시)를 본다
 RECHECK_MAX = 8                 # 한 번에 다시 볼 글 최대 수
-MAX_ATTACH_MB = 10              # 본문에 날짜가 없을 때 읽는 PDF 첨부 최대 크기
+MAX_ATTACH_MB = 10              # 읽는 첨부 최대 크기
+MAX_ATTACH_READ = 3             # 공지 하나에서 읽는 첨부(공고문 PDF·HWP) 최대 수 — 서식·지침·명단은 건너뛴다
+MAX_OCR_IMAGES = 3              # 공지 하나에서 OCR 하는 본문 이미지 최대 수 (본문·첨부에서 날짜를 못 찾았을 때만)
+SELECT_MAX_AGE_DAYS = 240       # 게시한 지 이보다 오래된 글은 받지 않는다 (몇 년 전 고정 공지 — 앞으로의 일정이 없다)
+BOARD_STALE_DAYS = 400          # 찾은 게시판의 최신 글이 이보다 오래됐으면 다른 '공지' 메뉴를 더 본다 (대학원·옛 게시판을 잘못 고른 경우)
+CATEGORY_STALE_DAYS = 180       # 말머리 '학사' 의 최신 글이 게시판 전체보다 이만큼 넘게 뒤처지면 말머리를 쓰지 않는다 (안 쓰는 말머리)
 TABLE_KEEP_MONTHS = 14          # 학사일정 표(2013년부터 전부 들어 있음)에서 오늘 기준 이만큼 지난 것부터 가져온다
 
 USER_AGENT = (
@@ -82,7 +91,8 @@ USER_AGENT = (
 )
 
 # 추출 규칙 판(版). 규칙을 고치면 올린다 → 다음 수집 때 목록 범위 안의 공지를 다시 읽어 새 규칙으로 뽑는다.
-EXTRACT_VERSION = 3
+#   4 (2026-11-25): 따옴표 두 자리 연도(‘26.)·요일 검증·줄 잇기·소제목 문맥·표 머리글·마감 표시 · 첨부 HWP · 이미지 OCR
+EXTRACT_VERSION = 4
 
 # ── 판정 문턱 (요구사항정의서 F1 7절) ────────────────────────
 AUTO_THRESHOLD = 0.80           # 이상이면 자동 등록(status=auto)
@@ -160,7 +170,7 @@ BUILTIN_SOURCES: list[dict] = [
 ]
 # 목록에 없는 원천(예전 기본값 aisw_haksa · 사용자가 추가했던 게시판)은 seed 때 지운다 — my_dept 가 대신한다
 
-# ── LLM (선택) — notice_agent·Univ-Us_AI 와 같은 슬롯 이름. 비어 있으면 규칙 추출만 한다 ──
+# ── LLM (선택) — Univ-Us_AI 와 같은 슬롯 이름. 비어 있으면 규칙 추출만 한다 ──
 LLM_BASE_URL = os.environ.get("LLM_MAIN_BASE_URL", "").rstrip("/")
 LLM_API_KEY = os.environ.get("LLM_MAIN_API_KEY", "")
 LLM_MODEL = os.environ.get("LLM_MAIN_MODEL", "")

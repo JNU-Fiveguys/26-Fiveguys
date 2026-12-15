@@ -6,7 +6,8 @@
     POST   /api/attendance/sessions                   보강 추가 {courseId, date, periods, memo?}
     DELETE /api/attendance/sessions/{id}              내가 추가한 보강 지우기
     POST   /api/attendance/sessions/bulk              몰아서 입력 {items: [{id, attendance}]}
-    PATCH  /api/attendance/courses/{id}               한도·지각 환산·누적 직접 조정·제외 (수기 과목은 이름도)
+    PATCH  /api/attendance/courses/{id}               한도·지각 환산·누적 직접 조정·제외 · 종강 {earlyEnd} (수기 과목은 이름도)
+    PUT    /api/attendance/default-present            기본값 출석 켜기/끄기 {enabled, revert?} — 켜면 그 순간까지 끝난 수업을 채운다
     POST   /api/attendance/courses                    수기 과목 추가 {name, code?, section?, meetings?}
     DELETE /api/attendance/courses/{id}               수기 과목 지우기
     PUT    /api/attendance/timetable                  시간표 저장 {courses: [{courseId, meetings}], validFrom?} → 회차 재생성 결과
@@ -14,7 +15,7 @@
     POST   /api/attendance/timetable/import           시간표 자동으로 가져오기 (학사정보시스템 공개 조회) · GET 진행 상태
     PUT    /api/attendance/semester                   개강·종강·휴업일 직접 입력 {semester, start, end, holidays}
     GET    /api/attendance/periods · PUT · DELETE     교시 ↔ 시각 (C1 주 뷰 설정 — 학교 시간표 모듈이 기본)
-    GET    /api/attendance/today                      오늘 수업 + 위험 과목 (F10 브리핑·F9 대화용)
+    GET    /api/attendance/today                      오늘 수업 + 위험 과목 (C4 브리핑·F9 대화용)
     GET    /api/attendance/alerts                     만든 경고 알림 이력
 
 바꾸는 요청은 다시 계산한 과목(course)과 새로 생긴 경고(alerts — 토스트용)를 같이 돌려준다.
@@ -55,7 +56,8 @@ def _safe(fn: Callable[[], Any], default: Any) -> Any:
 
 def status_summary(get_courses: CoursesGetter, profile: Optional[dict] = None,
                    notify: Optional[service.Notify] = None) -> dict:
-    """/api/status 에 싣는 F3 칸 — 타일 숫자와 updatedAt(바뀌었을 때만 화면이 다시 부른다)."""
+    """/api/status 에 싣는 F3 칸 — 타일 숫자와 updatedAt(바뀌었을 때만 화면이 다시 부른다).
+    겸사겸사 '기본값을 출석으로'가 켜져 있고 날이 바뀌었으면 하루 한 번 채운다(service.fill_if_new_day, 2026-11-29)."""
     with store.connect() as con:
         s = service.status_summary(con, profile, _safe(get_courses, None), notify=notify)
     return {"available": True, **s, "import": jobs.state()}
@@ -75,6 +77,14 @@ def today() -> dict:
 def touch() -> None:
     with store.connect() as con:
         store.touch(con)
+
+
+def on_launch() -> Optional[dict]:
+    """앱을 켤 때 한 번 — 대시보드 백엔드가 뜰 때(lifespan) 부른다. '기본값을 출석으로'가 켜져 있으면 그 시각까지 끝난
+    이번 학기 수업 중 입력이 없는 것을 출석으로 적는다 (F3-R27). 꺼져 있으면 아무것도 하지 않는다.
+    켜 둔 채 날이 바뀌는 경우는 status_summary 가 맡는다."""
+    with store.connect() as con:
+        return service.on_launch(con)
 
 
 def build_router(get_courses: CoursesGetter, get_profile: ProfileGetter,
@@ -137,6 +147,15 @@ def build_router(get_courses: CoursesGetter, get_profile: ProfileGetter,
         def run():
             with store.connect() as con:
                 return service.patch_course(con, cid, body, semester=semester, notify=notify)
+        return _errors(run)
+
+    @r.put("/default-present")
+    def put_default_present(body: dict[str, Any] = Body(...)) -> dict:
+        def run():
+            if not isinstance(body.get("enabled"), bool):
+                raise service.Invalid("enabled 는 true/false 입니다")
+            with store.connect() as con:
+                return service.set_default_present(con, body["enabled"], revert=bool(body.get("revert")))
         return _errors(run)
 
     @r.post("/courses", status_code=201)
@@ -221,4 +240,4 @@ def build_router(get_courses: CoursesGetter, get_profile: ProfileGetter,
     return r
 
 
-__all__ = ["build_router", "status_summary", "calendar_events", "touch"]
+__all__ = ["build_router", "status_summary", "calendar_events", "touch", "on_launch"]

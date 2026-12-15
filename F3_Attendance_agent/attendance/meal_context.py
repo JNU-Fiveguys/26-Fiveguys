@@ -44,8 +44,9 @@ def _period_blocks(meetings: list[dict], weekday: int, state: str, pmap: session
         if not isinstance(room, str):
             raise ValueError("invalid room")
         periods = meeting["periods"]
+        # 0교시도 받는다 — F3 가 2026-11-27 부터 저장한다(08:00~08:50, config.MODULE_MWF). 막으면 0교시 과목이 있는 학생은 전체가 '읽을 수 없음'이 된다
         if not isinstance(periods, list) or not periods or any(
-            isinstance(p, bool) or not isinstance(p, int) or not 1 <= p <= 15 for p in periods
+            isinstance(p, bool) or not isinstance(p, int) or not 0 <= p <= 15 for p in periods
         ):
             raise ValueError("invalid periods")
         by_room.setdefault(room, set()).update(periods)

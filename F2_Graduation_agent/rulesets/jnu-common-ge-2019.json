@@ -1,0 +1,129 @@
+{
+  "id": "jnu:common:ge:2019",
+  "kind": "common",
+  "university": "전남대학교",
+  "appliesFrom": 2019,
+  "appliesTo": 2022,
+  "checks": [
+    {
+      "key": "ge_creative",
+      "label": "역량교양 창의",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "창의"
+      ],
+      "evidence": "전남대 교육과정 안내 — 2019학년도 이후 입학자: 역량교양 3개 영역에서 각 3학점 이상"
+    },
+    {
+      "key": "ge_emotion",
+      "label": "역량교양 감성",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "감성"
+      ],
+      "evidence": "전남대 교육과정 안내 — 2019학년도 이후 입학자: 역량교양 3개 영역에서 각 3학점 이상"
+    },
+    {
+      "key": "ge_community",
+      "label": "역량교양 공동체",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "공동체"
+      ],
+      "evidence": "전남대 교육과정 안내 — 2019학년도 이후 입학자: 역량교양 3개 영역에서 각 3학점 이상"
+    },
+    {
+      "key": "ge_expression",
+      "label": "균형교양 표현과소통",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "표현과소통",
+        "표현과 소통"
+      ],
+      "evidence": "전남대 교육과정 안내 — 2019학년도 이후 입학자: 균형교양 '표현과소통' 3학점 이상"
+    },
+    {
+      "key": "ge_career",
+      "label": "균형교양 진로와창업",
+      "minCredits": 2,
+      "field": "geArea",
+      "match": [
+        "진로와창업",
+        "진로와 창업"
+      ],
+      "evidence": "전남대 교육과정 안내 — 2019학년도 이후 입학자: 균형교양 '진로와창업' 2학점 이상"
+    },
+    {
+      "key": "ge_humanities",
+      "label": "인문학 교양",
+      "minCredits": 8,
+      "field": "geArea",
+      "match": [
+        "창의",
+        "감성",
+        "공동체",
+        "인간과사회",
+        "인간과 사회",
+        "표현과소통",
+        "표현과 소통"
+      ],
+      "evidence": "교육과정 편성 및 운영 지침 제10조제3항 — 인문학 관련 교양 8학점 이상. 인정 영역: 역량교양 창의·감성·공동체, 균형교양 인간과사회·표현과소통 (이 영역의 과목이 인문학 관련 교양이다)"
+    },
+    {
+      "key": "ge_series_nature",
+      "label": "계열 의무 · 자연과기술",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "자연과기술",
+        "자연과 기술"
+      ],
+      "series": [
+        "humanities",
+        "arts"
+      ],
+      "evidence": "전남대 교육과정 안내 — 인문사회계열·예체능계열은 균형교양 '자연과기술' 3학점 이상"
+    },
+    {
+      "key": "ge_series_human",
+      "label": "계열 의무 · 인간과사회",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "인간과사회",
+        "인간과 사회"
+      ],
+      "series": [
+        "science"
+      ],
+      "evidence": "전남대 교육과정 안내 — 이공계열은 균형교양 '인간과사회' 3학점 이상"
+    },
+    {
+      "key": "ge_series_basic_science",
+      "label": "계열 의무 · 기초과학",
+      "minCredits": 3,
+      "field": "geArea",
+      "match": [
+        "기초과학",
+        "기초 과학"
+      ],
+      "series": [
+        "science"
+      ],
+      "evidence": "전남대 교육과정 안내 — 이공계열은 기초교양 '기초과학' 3학점 이상"
+    }
+  ],
+  "notes": [
+    "교양 영역 조건은 학사정보시스템 기이수성적의 '교양영역' 칸으로 센다 — 그 칸이 비어 있으면 '확인 필요'로 표시한다"
+  ],
+  "source": {
+    "docName": "전남대 교육과정 안내 — 입학년도별 교양영역 이수 기준 (2019학년도 이후 입학자)",
+    "url": "https://www.jnu.ac.kr/MainUniLife/Curriculum/Curriculum",
+    "checkedAt": "2026-11-27"
+  },
+  "version": 1
+}
