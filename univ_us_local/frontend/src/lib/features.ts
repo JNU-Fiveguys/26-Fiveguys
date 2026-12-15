@@ -7,6 +7,7 @@ import {
   HandCoins,
   Landmark,
   MessageCircle,
+  School,
   Sun,
   Target,
   Trophy,
@@ -34,7 +35,9 @@ export const FEATURES: Feature[] = [
   { key: "scholarships", label: "장학", href: "/scholarships", icon: HandCoins, fid: "F11" },
   { key: "opportunities", label: "대외활동", href: "/opportunities", icon: Trophy, fid: "F12·F13" },
   { key: "briefing", label: "브리핑", href: "/briefing", icon: Sun, fid: "C4" }, // 공통 기능 (계획서의 F10 아침 브리핑)
-  { key: "chat", label: "대화", href: "/chat", icon: MessageCircle, fid: "F9·CA2" }, // 학사 탭(F9 내장 모델) + 캠퍼스 탭(CA2)
+  // 2026-12-15 대화를 둘로 나눴다 — 따로 쓰는 화면이라 타일도 따로 (11칸: 브리핑 타일이 두 칸을 쓴다, FeatureTiles).
+  { key: "chat", label: "학사 대화", href: "/chat", icon: MessageCircle, fid: "F9" }, // 이 PC 안의 내장 모델
+  { key: "campusChat", label: "캠퍼스 대화", href: "/campus/chat", icon: School, fid: "CA2" }, // 공개 안내 검색 · 연결한 AI
 ];
 
 export const SETTINGS = [

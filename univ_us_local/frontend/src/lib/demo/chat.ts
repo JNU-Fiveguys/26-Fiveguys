@@ -53,3 +53,7 @@ export const demoChat: ChatMsg[] = [
 ];
 
 export const CHAT_EXAMPLES = ["이번 주 마감 뭐 남았어?", "내일 오후 3시 스터디 2시간", "학사일정 열어줘"];
+
+// CA2 캠퍼스 대화 — 대시보드 카드의 예시 (모델 연결 전 '간단 모드'에서도 답이 나오는 공개 안내 질문).
+// 캠퍼스 대화 화면의 빈 상태 예시는 pages/CampusChatPage.tsx 가 따로 갖는다.
+export const CAMPUS_CHAT_EXAMPLES = ["오늘 학식 메뉴는 어디서 봐?", "교내 서점은 어디야?", "풋살장 예약은 며칠 전부터 돼?"];

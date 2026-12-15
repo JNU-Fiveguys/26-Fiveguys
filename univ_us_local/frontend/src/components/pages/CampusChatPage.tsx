@@ -1,16 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, FileText, KeyRound, MessageCircle, Send, Trash2 } from "lucide-react";
-import { PageHeader } from "@/components/ui/Layout";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowRight, FileText, KeyRound, School, Send, Trash2 } from "lucide-react";
+import { Page, PageHeader } from "@/components/ui/Layout";
 import { Banner } from "@/components/ui/Feedback";
 import { Chip } from "@/components/ui/Chip";
 import { useQueryValue } from "@/lib/useQueryState";
 import { assistantApi, type LinkCard, type LlmSettings, type MaterialCard, type Pending, type SourceCard } from "@/lib/assistant";
 
-// /chat 의 '캠퍼스' 탭 — 탭과 페이지 틀은 pages/ChatPage.tsx 가 그린다(modeTabs 로 탭을 받아 제목 아래에 놓는다).
-// 내 데이터로 답하는 대화 (CA2 대화 엔진 + 이 PC 에 모아 둔 학사일정·과제·시험·출결·졸업 학점·강의자료 도구).
+// /campus/chat — 캠퍼스 대화 (CA2 대화 엔진 + 이 PC 에 모아 둔 학사일정·과제·시험·출결·졸업 학점·강의자료 도구).
+// 학사 대화(F9 · 이 PC 안의 내장 모델)는 다른 화면이다 — /chat (pages/ChatPage.tsx). 둘은 서로 링크하지 않고 대시보드에서 따로 연다.
 // 모델 연결 전에는 공개 캠퍼스 자료를 검색한다. 강의자료 본문은 동의한 뒤에만 외부 AI 로 나간다. 알림 예약은 미리보기를 확인한다.
 // 대화 기록은 이 화면에만 있다.
 
@@ -45,7 +45,7 @@ const TOOL_LABEL: Record<string, string> = {
   search_materials: "강의자료를 훑는 중…",
 };
 
-export default function CampusChat({ modeTabs }: { modeTabs?: ReactNode } = {}) {
+export default function CampusChatPage() {
   const q = useQueryValue("q");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
@@ -167,10 +167,11 @@ export default function CampusChat({ modeTabs }: { modeTabs?: ReactNode } = {}) 
   };
 
   return (
-    <>
+    <Page>
       <PageHeader
-        icon={<MessageCircle />}
-        title="대화"
+        icon={<School />}
+        title="캠퍼스 대화"
+        subtitle="식당·시설·교통 같은 캠퍼스 생활을 묻습니다 · 공개 안내를 찾고, 연결한 AI 가 답합니다"
         actions={
           <>
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => {
@@ -187,7 +188,6 @@ export default function CampusChat({ modeTabs }: { modeTabs?: ReactNode } = {}) 
           </>
         }
       />
-      {modeTabs}
       {settingsError && (
         <Banner tone="warn" className="mb-4" action={
           <button type="button" className="btn btn-sm" disabled={settingsLoading} onClick={() => void loadSettings()}>
@@ -264,11 +264,11 @@ export default function CampusChat({ modeTabs }: { modeTabs?: ReactNode } = {}) 
             void send(text.trim());
           }}
         >
-          <label htmlFor="campus-chat-in" className="sr-only">
+          <label htmlFor="chat-in" className="sr-only">
             메시지
           </label>
           <textarea
-            id="campus-chat-in"
+            id="chat-in"
             rows={1}
             className="field min-h-[42px] flex-1 resize-none py-2.5"
             placeholder={settings?.configured ? "예) 운영체제 5주차 강의자료에서 교착 상태 설명해 줘" : "예) 백도에서 노트북 쓸 수 있는 열람실은 어디야?"}
@@ -287,7 +287,7 @@ export default function CampusChat({ modeTabs }: { modeTabs?: ReactNode } = {}) 
           </button>
         </form>
       </div>
-    </>
+    </Page>
   );
 }
 

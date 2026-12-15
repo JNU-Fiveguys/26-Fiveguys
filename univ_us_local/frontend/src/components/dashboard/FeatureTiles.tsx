@@ -22,6 +22,10 @@ interface TileData {
 
 const VALUE_TONE: Record<Tone, string> = { default: "text-text", warn: "text-warn-text", danger: "text-danger-text", ok: "text-ok-text" };
 
+// 타일 11개(2026-12-15 대화를 학사·캠퍼스로 나눔) — 브리핑(한 줄 요약이 긴 타일)이 두 칸을 써서 12칸이 된다:
+// 좁은 화면 2열 × 6줄 · 넓은 화면 6열 × 2줄이 꽉 찬다. 가운데(3열)에서는 브리핑도 한 칸이고 마지막 줄에 한 칸이 빈다.
+const WIDE = new Set(["briefing"]);
+
 export default function FeatureTiles() {
   const { list } = useAssignments();
   const { reviewCount, status: academicStatus } = useAcademic();
@@ -34,6 +38,7 @@ export default function FeatureTiles() {
   const act = status?.activity;
   const brf = status?.briefing; // C4 — 오늘 브리핑 (서버 스냅샷)
   const feedUnread = status?.eclass?.feed?.unread ?? 0; // E클래스 새 공지·자료 (안 읽음)
+  const chatSt = status?.chat; // F9 — 학사 대화(내장 모델) 상태
 
   const data = useMemo<Record<string, TileData>>(() => {
     const openList = list.filter(isOpen);
@@ -131,22 +136,35 @@ export default function FeatureTiles() {
             : brf.state === "pending"
               ? { value: "만드는 중", sub: `${(brf.waitingFor ?? []).join(" · ")} 수집이 끝나면 만듭니다` }
               : { value: `${brf.time ?? "08:00"} 예정`, sub: "지난 브리핑 보기" },
-      chat: { value: "물어보기", sub: "일정 등록 · 조회 · 이동", demo: false },
+      // F9 학사 대화 — 이 PC 안의 내장 모델이 답한다. 모델을 아직 안 받았으면 그것부터 알린다
+      chat:
+        chatSt?.llmConfigured || !chatSt?.local
+          ? { value: "물어보기", sub: "내장 모델 · 일정 등록 · 조회" }
+          : chatSt.local.state === "absent"
+            ? { value: "모델 받기", sub: "처음 한 번 · 이 PC 안에서 답합니다", tone: "warn" }
+            : chatSt.local.state === "downloading"
+              ? { value: "받는 중", sub: "대화 모델을 내려받고 있습니다" }
+              : chatSt.local.state === "unsupported"
+                ? { value: "—", sub: chatSt.local.message || "이 PC 에서는 쓸 수 없습니다" }
+                : { value: "물어보기", sub: "내장 모델 · 일정 등록 · 조회" },
+      // CA2 캠퍼스 대화 — 모델을 연결하기 전에도 공개 안내를 찾는다
+      campusChat: { value: "물어보기", sub: "식당 · 시설 · 교통 · 학생 지원" },
     };
-  }, [list, academicStatus, reviewCount, grad, attd, mats, exams, sch, act, brf, feedUnread]);
+  }, [list, academicStatus, reviewCount, grad, attd, mats, exams, sch, act, brf, feedUnread, chatSt]);
 
   return (
     <section aria-labelledby="features-title">
       <h2 id="features-title" className="mb-3 text-[13px] font-bold tracking-wide text-muted">
         기능
       </h2>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         {FEATURES.map((f, i) => {
           const d = data[f.key];
           const Icon = f.icon;
           return (
             <motion.li
               key={f.key}
+              className={WIDE.has(f.key) ? "col-span-2 md:col-span-1 xl:col-span-2" : undefined}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.03, type: "spring", bounce: 0, visualDuration: 0.3 }}
