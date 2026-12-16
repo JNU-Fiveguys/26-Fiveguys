@@ -1,6 +1,6 @@
 """대시보드(univ_us_local)에 붙이는 F3 API — FastAPI APIRouter. (Frontend-Route 8-7)
 
-    GET    /api/attendance/summary?semester=          학기 · 과목(설정·시간표·회차·집계) · 합계 · 교시 시각 · 학사경고
+    GET    /api/attendance/summary?semester=          학기 · 과목(설정·시간표·회차·집계) · 합계 · 교시 시각 · 학사경고 · 공결 신청 바로가기
     GET    /api/attendance/sessions?course=&from=&to= 회차 목록 (course 없으면 전체)
     PATCH  /api/attendance/sessions/{id}              출결 {attendance} · 휴강/되돌리기 {state} · 메모 {memo}
     POST   /api/attendance/sessions                   보강 추가 {courseId, date, periods, memo?}

@@ -33,6 +33,14 @@ def test_overview_current_semester_and_sync(db):
     assert view(db)["short"] == "운영체제론"
 
 
+def test_overview_carries_excused_apply_link(db):
+    # 공결 신청 바로가기 (F3-R28) — 학교 내 학사행정의 공결 신청 화면 주소 · 그 메뉴 경로 · 신청 기한. 지난 학기를 봐도 같이 온다
+    for o in (service.overview(db, eclass=ECLASS, now=NOW), service.overview(db, "2026-1", now=NOW)):
+        assert o["excusedApply"] == {"url": "https://hakstd.jnu.ac.kr/web/Suup/Suup230", "site": "전남대학교 내 학사행정",
+                                     "path": ["수업", "시간표조회", "공결 신청"],
+                                     "deadline": "사후 신청은 공결일 기준 2주 이내, 생리공결은 당일만"}
+
+
 def test_save_timetable_generates_by_day(db):
     service.sync_courses(db, "2026-2", ECLASS)
     res = service.save_timetable(db, {"courses": [{"courseId": "74245", "meetings": OS_MEETINGS}]}, semester="2026-2", now=NOW)

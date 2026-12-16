@@ -426,10 +426,17 @@ def academic_warning(con: sqlite3.Connection, profile: Optional[dict]) -> dict:
     return out
 
 
+def excused_apply() -> dict:
+    """공결(출석인정) 신청 바로가기 (F3-R28) — 학교 공결 신청 화면 주소 · 그 메뉴 경로 · 신청 기한 한 줄.
+    앱은 그 화면을 읽지 않고 링크만 연다. 여기 적는 '공결'은 내 기록일 뿐이고, 인정은 학교에 신청해야 받는다."""
+    return {"url": C.EXCUSED_APPLY_URL, "site": C.EXCUSED_APPLY_SITE, "path": list(C.EXCUSED_APPLY_PATH),
+            "deadline": C.EXCUSED_APPLY_DEADLINE}
+
+
 def overview(con: sqlite3.Connection, sid: Optional[str] = None, *, profile: Optional[dict] = None,
              eclass: Optional[list[dict]] = None, now: Optional[datetime] = None,
              notify: Optional[Notify] = None) -> dict:
-    """GET /api/attendance/summary — 학기 · 과목(설정·시간표·회차·집계) · 합계 · 교시 시각 · 학사경고."""
+    """GET /api/attendance/summary — 학기 · 과목(설정·시간표·회차·집계) · 합계 · 교시 시각 · 학사경고 · 공결 신청 바로가기."""
     now = now or datetime.now()
     fill_if_new_day(con, now)                   # 기본값 출석 — 켜 둔 채 날이 바뀌었으면 먼저 채운다 (F3-R27)
     cal = AC.load()
@@ -448,6 +455,7 @@ def overview(con: sqlite3.Connection, sid: Optional[str] = None, *, profile: Opt
     return {
         "semester": sem, "current": cur, "semesters": options, "courses": courses, "totals": _totals(courses),
         "periods": period_view(con), "academicWarning": academic_warning(con, profile),
+        "excusedApply": excused_apply(),
         "eclassCourses": None if eclass is None else len(eclass),
         "labels": {"attendance": {k or "none": v for k, v in ATTENDANCE_LABEL.items()}, "level": {
             k or "none": v for k, v in calc.LEVEL_LABEL.items()}},
