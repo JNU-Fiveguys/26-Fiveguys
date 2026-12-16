@@ -211,6 +211,14 @@ export interface PeriodView {
   weekdayModule: Record<string, "mwf" | "tt">;
 }
 
+/** 공결(출석인정) 신청 바로가기 (F3-R28, 2026-12-16) — 학교 공결 신청 화면 주소와 그 메뉴 경로. 앱은 링크만 연다 */
+export interface ExcusedApply {
+  url: string; // 학교 '내 학사행정'의 공결 신청 화면 — 로그인돼 있으면 바로 열리고, 아니면 로그인 화면을 거쳐 대시보드로 간다
+  site: string; // '전남대학교 내 학사행정'
+  path: string[]; // 로그인 화면을 거쳤을 때 찾아갈 메뉴 — ['수업', '시간표조회', '공결 신청']
+  deadline: string; // 신청 기한 한 줄 — '사후 신청은 공결일 기준 2주 이내, 생리공결은 당일만'
+}
+
 export interface AttAlert {
   courseId: string;
   name: string;
@@ -241,6 +249,7 @@ export interface AttendanceOverview {
   totals: AttTotals;
   periods: PeriodView;
   academicWarning: { threshold: number; scale: number; sourceUrl: string; gpa: { value: number; scale: number } | null; below: boolean | null; message: string | null };
+  excusedApply: ExcusedApply;
   notices: { available: boolean }; // e클래스 게시판(자동 휴강 원천)을 읽었는지
   defaultPresent: DefaultPresentState;
   eclassCourses: number | null;
@@ -328,6 +337,11 @@ export function ratioLabel(r: number): string {
 export function num(n: number | null | undefined): string {
   if (n === null || n === undefined) return "—";
   return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100);
+}
+
+/** 공결 신청 버튼의 안내 한 줄 — '전남대학교 내 학사행정의 공결 신청 화면을 엽니다 — 로그인 화면이 나오면 로그인한 뒤 메뉴에서 수업 › 시간표조회 › 공결 신청 (사후 신청은 공결일 기준 2주 이내, 생리공결은 당일만)' */
+export function excusedApplyHint(e: ExcusedApply): string {
+  return `${e.site}의 공결 신청 화면을 엽니다 — 로그인 화면이 나오면 로그인한 뒤 메뉴에서 ${e.path.join(" › ")} (${e.deadline})`;
 }
 
 export function meetingText(m: Meeting): string {

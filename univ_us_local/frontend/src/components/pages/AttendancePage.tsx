@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
-import { UserCheck } from "lucide-react";
+import { ExternalLink, UserCheck } from "lucide-react";
 import { Page, PageHeader } from "@/components/ui/Layout";
 import { Tabs } from "@/components/ui/Tabs";
 import { Banner, ErrorPanel, SkeletonCards } from "@/components/ui/Feedback";
@@ -12,7 +12,7 @@ import { TimetableEditor } from "@/components/attendance/TimetableEditor";
 import { DefaultPresentButton } from "@/components/attendance/DefaultPresentButton";
 import { useAttendance } from "@/lib/useAttendance";
 import { navigateQuery, useQueryParam, useQueryValue } from "@/lib/useQueryState";
-import { LEVEL_RANK, num, type AttCourse } from "@/lib/attendance";
+import { LEVEL_RANK, excusedApplyHint, num, type AttCourse } from "@/lib/attendance";
 import { fmtMD, parseLocal } from "@/lib/dates";
 
 // /attendance — 과목별 현황 / 이번 주 / 시간표 설정 (Frontend-Route 8절). 입력을 얼마나 쉽게 만드느냐가 화면의 전부다.
@@ -93,6 +93,11 @@ export default function AttendancePage() {
             <button type="button" className="btn btn-sm" onClick={() => setTab("timetable")}>
               시간표 설정
             </button>
+            {/* 공결 신청 바로가기 (F3-R28) — 여기 적는 '공결'은 내 기록일 뿐이고, 인정은 학교에 신청해야 받는다. 앱은 링크만 연다 */}
+            <a href={d.excusedApply.url} target="_blank" rel="noopener noreferrer" className="btn btn-sm" title={excusedApplyHint(d.excusedApply)}>
+              공결 신청
+              <ExternalLink aria-hidden />
+            </a>
           </>
         }
       />
